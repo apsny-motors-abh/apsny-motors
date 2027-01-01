@@ -19,15 +19,16 @@
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .brand-wrap { display: flex; align-items: center; gap: 10px; }
     .logo-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+      border: 2px solid #ef4444;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
       flex-shrink: 0;
+      overflow: hidden;
     }
     .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
     .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -157,9 +158,11 @@
   <div class="header">
     <div class="brand-wrap">
       <div class="logo-box">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+          <path d="M8 42L22 20L32 32L42 18L56 42H8Z" fill="#ef4444"/>
+          <path d="M22 20L27 26L22 28L18 26L22 20Z" fill="#ffffff"/>
+          <path d="M42 18L47 26L42 29L37 26L42 18Z" fill="#ffffff"/>
+          <rect x="8" y="45" width="48" height="4" rx="2" fill="#22c55e"/>
         </svg>
       </div>
       <div class="brand">
@@ -480,7 +483,6 @@ const ITEMS = RAW_ITEMS.map(([code, name, base, cat]) => {
   };
 }).sort((a, b) => {
   if (a.cat !== b.cat) return CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat);
-  if (a.price !== b.price) return a.price - b.price;
   return a.name.localeCompare(b.name, "ru");
 });
 
@@ -504,7 +506,7 @@ function renderCatalog() {
     return matchCat && matchQ;
   });
 
-  document.getElementById("countInfo").textContent = `Найдено позиций: ${filtered.length} (от дешёвых к дорогим)`;
+  document.getElementById("countInfo").textContent = `Найдено позиций: ${filtered.length} (по алфавиту)`;
   list.innerHTML = filtered.map(item => `
     <div class="item">
       <div class="item-info">
