@@ -211,11 +211,12 @@
 
 <script src="data.js"></script>
 <script>
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
+
 function calcPrice(basePrice, name, cat) {
   const lower = name.toLowerCase();
-  const is1L = /(^|[^0-9.,])1(?:[.,]0+)?\s*(л|l|кг|kg)\b/i.test(lower);
+  const is1L = /(^|[^0-9.,])1(?:[.,]0+)?\s*(?:л|l|кг|kg)(?![а-яёa-z0-9])/i.test(lower);
 
   if ((cat === "motor" || cat === "trans") && is1L) {
     return Math.round(basePrice + 500);
@@ -297,7 +298,6 @@ function renderCatalog() {
     '</div>'
   ).join("");
 }
-
 function addToCart(code) {
   const found = ITEMS.find(i => i.code === code);
   if (!found) return;
@@ -359,7 +359,7 @@ function sendVinOrder() {
   const phone = document.getElementById("vinPhone").value.trim();
   if (!car || !parts) { alert("Укажите автомобиль и нужные запчасти"); return; }
   const msg = "Запрос по VIN (APSNY MOTORS):\nАвто: " + car + "\nVIN/Frame: " + (vin || "не указан") + "\nЗапчасти: " + parts + "\nКонтакт: " + (phone || "не указан");
-  window.open("https://t.me/apsny_motors_manager?text=" + encodeURIComponent(msg), "_blank");
+  window.open("https://t.me" + encodeURIComponent(msg), "_blank");
 }
 
 function checkoutCart() {
@@ -368,12 +368,10 @@ function checkoutCart() {
   const lines = cart.map((i, idx) => (idx + 1) + ". " + i.name + " (" + i.code + ") — " + i.qty + " шт. × " + i.price + " ₽");
   const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const msg = "Новый заказ APSNY MOTORS:\n" + lines.join("\n") + "\n\nИтого: " + totalSum + " ₽\nКонтакт/Адрес: " + (phone || "не указан");
-  window.open("https://t.me/apsny_motors_manager?text="+encodeURIComponent(msg), "_blank");
+  window.open("https://t.me" + encodeURIComponent(msg), "_blank");
 }
 
 renderCatalog();
 </script>
-
-
 </body>
 </html>
