@@ -23,8 +23,8 @@
     .sub-brand { font-size: 11px; color: var(--muted); }
     .sound-btn {
       background: linear-gradient(135deg, #232730, #161920);
-      border: 1px solid var(--accent);
-      color: #fff;
+      border: 1px solid #d4af37;
+      color: #facc15;
       padding: 8px 12px;
       border-radius: 10px;
       font-size: 12px;
@@ -35,7 +35,7 @@
       gap: 6px;
       white-space: nowrap;
     }
-    .sound-btn.active { background: var(--accent); box-shadow: 0 0 14px rgba(229, 57, 53, 0.5); }
+    .sound-btn.active { background: linear-gradient(135deg, #b45309, #78350f); color: #fff; box-shadow: 0 0 14px rgba(212, 175, 55, 0.45); }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab-btn {
       flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
@@ -81,7 +81,7 @@
     <div class="sub-brand">Автозапчасти и масла • Абхазия</div>
   </div>
   <button id="g63Btn" class="sound-btn" onclick="toggleG63Sound()">
-    🔊 G63 AMG <span id="g63Timer">2:00</span>
+    🎷 Great Gatsby <span id="g63Timer">2:00</span>
   </button>
 </header>
 
@@ -259,13 +259,17 @@
     { sku: "RW6094", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 100мл (аэрозоль)", base: 213 },
     { sku: "RW6096", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 200мл (аэрозоль)", base: 293 }
   ];
-   let currentCat = "all";
+  let currentCat = "all";
   let cart = {};
+  const SVG_NS = "http:" + "w3.org";
 
   function calcPrice(p) {
     const base = p.base;
     if (p.cat === "oil" && /(^|\s)1\s*л(\s|$)/i.test(p.name)) {
       return Math.round(base + 500);
+    }
+    if (p.cat === "coolant" || p.cat === "filter" || p.cat === "chem") {
+      return Math.round(base * 2);
     }
     if (base < 1500) return Math.round(base + 1300);
     if (base >= 1500 && base < 2500) return Math.round(base + 1700);
@@ -323,7 +327,7 @@
 
     let svg = "";
     if (p.cat === "filter") {
-      svg = `<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">
+      svg = `<svg xmlns="${SVG_NS}" width="120" height="120" viewBox="0 0 120 120">
         <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#1f2937"/><stop offset="50%" stop-color="#4b5563"/><stop offset="100%" stop-color="#111827"/></linearGradient></defs>
         <rect width="120" height="120" rx="14" fill="#f3f4f6"/>
         <ellipse cx="60" cy="28" rx="32" ry="9" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>
@@ -334,7 +338,7 @@
         <text x="60" y="73" font-family="sans-serif" font-size="9" font-weight="700" fill="#111827" text-anchor="middle">${p.sku}</text>
       </svg>`;
     } else if (p.cat === "chem") {
-      svg = `<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">
+      svg = `<svg xmlns="${SVG_NS}" width="120" height="120" viewBox="0 0 120 120">
         <defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${st.body}"/><stop offset="65%" stop-color="${st.dark}"/><stop offset="100%" stop-color="#111827"/></linearGradient></defs>
         <rect width="120" height="120" rx="14" fill="#f3f4f6"/>
         <rect x="48" y="12" width="24" height="14" rx="3" fill="${st.cap}"/>
@@ -345,7 +349,7 @@
         <text x="60" y="86" font-family="sans-serif" font-size="8" font-weight="700" fill="#4b5563" text-anchor="middle">${vol}</text>
       </svg>`;
     } else {
-      svg = `<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">
+      svg = `<svg xmlns="${SVG_NS}" width="120" height="120" viewBox="0 0 120 120">
         <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${st.body}"/><stop offset="75%" stop-color="${st.body}"/><stop offset="100%" stop-color="${st.dark}"/></linearGradient></defs>
         <rect width="120" height="120" rx="14" fill="#f3f4f6"/>
         <rect x="36" y="13" width="18" height="10" rx="2" fill="${st.cap}"/>
@@ -479,7 +483,7 @@
   }
 
   function openTg(text) {
-    const url = "https://t.me" + MANAGER_USERNAME + "?text=" + encodeURIComponent(text);
+    const url = "https:" + "t.me" + MANAGER_USERNAME + "?text=" + encodeURIComponent(text);
     if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(url);
     else window.open(url, "_blank");
   }
@@ -525,9 +529,9 @@
   }
 
   let g63TimerInt = null, g63Seconds = 120, isPlaying = false;
-  let audioCtx = null, g63Nodes = [];
-  const g63Audio = new Audio("g63.mp3");
-  g63Audio.loop = true;
+  let audioCtx = null, gatsbyLoop = null;
+  const gatsbyAudio = new Audio("gatsby.mp3");
+  gatsbyAudio.loop = true;
 
   function startTimer() {
     isPlaying = true;
@@ -542,45 +546,81 @@
     }, 1000);
   }
 
-  function startSynthFallback() {
+  function startGatsbySynth() {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!audioCtx) audioCtx = new AudioContext();
     if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const lfo = audioCtx.createOscillator();
-    const lfoGain = audioCtx.createGain();
-    const filter = audioCtx.createBiquadFilter();
-    const master = audioCtx.createGain();
-    osc.type = "sawtooth"; osc.frequency.value = 44;
-    lfo.type = "sawtooth"; lfo.frequency.value = 13; lfoGain.gain.value = 16;
-    filter.type = "lowpass"; filter.frequency.value = 280;
-    master.gain.value = 0.25;
-    lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
-    osc.connect(filter); filter.connect(master); master.connect(audioCtx.destination);
-    osc.start(); lfo.start();
-    g63Nodes = [osc, lfo];
+
+    const playNote = (freq, time, dur, type = "sawtooth", vol = 0.14) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, time);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1400, time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.exponentialRampToValueAtTime(vol, time + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + dur + 0.02);
+    };
+
+    const playKick = (time) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(135, time);
+      osc.frequency.exponentialRampToValueAtTime(42, time + 0.18);
+      gain.gain.setValueAtTime(0.32, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.22);
+    };
+
+    const melody = [
+      [523.25, 0.0, 0.35], [622.25, 0.4, 0.35], [783.99, 0.8, 0.55],
+      [830.61, 1.45, 0.3], [783.99, 1.8, 0.35], [698.46, 2.2, 0.35],
+      [622.25, 2.6, 0.35], [587.33, 3.0, 0.55], [523.25, 3.6, 0.55]
+    ];
+    const bass = [130.81, 155.56, 196.00, 155.56, 174.61, 155.56, 146.83, 196.00];
+
+    const playBar = () => {
+      if (!isPlaying || !audioCtx) return;
+      const now = audioCtx.currentTime + 0.05;
+      for (let i = 0; i < 8; i++) {
+        playKick(now + i * 0.52);
+        playNote(bass[i], now + i * 0.52, 0.42, "triangle", 0.22);
+      }
+      melody.forEach(([f, offset, dur]) => playNote(f, now + offset, dur, "sawtooth", 0.13));
+    };
+
     startTimer();
+    playBar();
+    gatsbyLoop = setInterval(playBar, 4160);
   }
 
   function toggleG63Sound() {
     if (isPlaying) { stopG63Sound(); return; }
-    g63Audio.currentTime = 0;
-    g63Audio.play().then(() => {
+    gatsbyAudio.currentTime = 0;
+    gatsbyAudio.play().then(() => {
       startTimer();
     }).catch(() => {
-      startSynthFallback();
+      startGatsbySynth();
     });
   }
 
   function stopG63Sound() {
     isPlaying = false;
     clearInterval(g63TimerInt);
-    g63Audio.pause();
-    g63Audio.currentTime = 0;
-    if (g63Nodes.length) {
-      try { g63Nodes[0].stop(); g63Nodes[1].stop(); } catch (e) {}
-      g63Nodes = [];
-    }
+    clearInterval(gatsbyLoop);
+    gatsbyAudio.pause();
+    gatsbyAudio.currentTime = 0;
     document.getElementById("g63Btn").classList.remove("active");
     document.getElementById("g63Timer").textContent = "2:00";
   }
@@ -593,5 +633,3 @@
 </script>
 </body>
 </html>
- 
-  
