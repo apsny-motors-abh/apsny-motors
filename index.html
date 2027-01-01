@@ -209,10 +209,173 @@
     <button class="submit-btn" onclick="checkoutCart()">Оформить заказ</button>
   </div>
 
+<script src="data.js"></script>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) { tg.ready(); tg.expand(); }
 
+function calcPrice(basePrice, name, cat) {
+  const lower = name.toLowerCase();
+  const is1L = /(^|[^0-9.,])1\s*(л|кг)\b/i.test(lower);
+
+  if (cat === "filters" || cat === "brake" || cat === "chem" || cat === "trans") {
+    return Math.round(basePrice * 2);
+  }
+  if (cat === "anti") {
+    if (is1L) return Math.round(basePrice * 2);
+    return Math.round(basePrice + 1000);
+  }
+  if (is1L) {
+    return Math.round(basePrice + 500);
+  }
+  if (basePrice < 1500) return Math.round(basePrice + 1300);
+  if (basePrice < 2000) return Math.round(basePrice + 1200);
+  if (basePrice < 3500) return Math.round(basePrice + 1700);
+  if (basePrice < 5000) return Math.round(basePrice + 2000);
+  if (basePrice < 10000) return Math.round(basePrice + 3000);
+  return Math.round(basePrice * 2);
+}
+
+const CAT_ORDER = ["motor", "trans", "anti", "filters", "brake", "chem"];
+const CAT_LABELS = {
+  motor: "Моторные масла",
+  trans: "Трансмиссия / АКПП / ГУР",
+  anti: "Антифриз / Тосол",
+  filters: "Фильтры",
+  brake: "Тормозные жидкости",
+  chem: "Смазки и автохимия"
+};
+
+let ITEMS = [];
+if (typeof RAW_ITEMS !== "undefined") {
+  ITEMS = RAW_ITEMS.map(row => {
+    const code = row[0], cleanName = row[1].trim(), base = row[2], cat = row[3];
+    const brand = cleanName.split(/\s+/)[0].toUpperCase();
+    return { code, brand, name: cleanName, price: calcPrice(base, cleanName, cat), cat };
+  }).sort((a, b) => {
+    if (a.cat !== b.cat) return CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat);
+    const brandCmp = a.brand.localeCompare(b.brand, "ru");
+    if (brandCmp !== 0) return brandCmp;
+    return a.name.localeCompare(b.name, "ru");
+  });
+}
+
+let currentCat = "all";
+let cart = [];
+
+function setCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const list = document.getElementById("catalogList");
+  if (!ITEMS.length) {
+    list.innerHTML = '<div style="color:#ef4444;padding:14px;background:#1b1f27;border-radius:10px;">Файл data.js пока не загружен или содержит ошибку.</div>';
+    return;
+  }
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const filtered = ITEMS.filter(item => {
+    const matchCat = currentCat === "all" || item.cat === currentCat;
+    const matchQ = !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  document.getElementById("countInfo").textContent = "Найдено позиций: " + filtered.length + " (по брендам по алфавиту)";
+  list.innerHTML = filtered.map(item =>
+    '<div class="item">' +
+      '<div class="item-info">' +
+        '<div class="item-code">Арт: ' + item.code + '</div>' +
+        '<div class="item-name">' + item.name + '</div>' +
+        '<div class="item-cat">' + (CAT_LABELS[item.cat] || "") + '</div>' +
+      '</div>' +
+      '<div class="item-right">' +
+        '<div class="item-price">' + item.price.toLocaleString("ru-RU") + ' ₽</div>' +
+        '<button class="add-btn" onclick="addToCart(\'' + item.code + '\')">+ В корзину</button>' +
+      '</div>' +
+    '</div>'
+  ).join("");
+}
+
+function addToCart(code) {
+  const found = ITEMS.find(i => i.code === code);
+  if (!found) return;
+  const inCart = cart.find(c => c.code === code);
+  if (inCart) inCart.qty += 1;
+  else cart.push({ ...found, qty: 1 });
+  updateCartUI();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+}
+
+function changeQty(code, delta) {
+  const idx = cart.findIndex(c => c.code === code);
+  if (idx === -1) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+  const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById("cartCount").textContent = totalQty;
+  const cartList = document.getElementById("cartList");
+
+  if (!cart.length) {
+    cartList.innerHTML = '<p style="color:var(--muted);text-align:center;padding:24px 0;">Корзина пока пуста</p>';
+    document.getElementById("cartTotal").textContent = "";
+    return;
+  }
+
+  cartList.innerHTML = cart.map(item =>
+    '<div class="cart-row">' +
+      '<div style="flex:1;">' +
+        '<div style="font-size:13px;font-weight:600;">' + item.name + '</div>' +
+        '<div style="font-size:12px;color:#4ade80;">' + item.price.toLocaleString("ru-RU") + ' ₽ × ' + item.qty + ' шт.</div>' +
+      '</div>' +
+      '<div class="qty-controls">' +
+        '<button class="qty-btn" onclick="changeQty(\'' + item.code + '\', -1)">-</button>' +
+        '<span>' + item.qty + '</span>' +
+        '<button class="qty-btn" onclick="changeQty(\'' + item.code + '\', 1)">+</button>' +
+      '</div>' +
+    '</div>'
+  ).join("");
+  document.getElementById("cartTotal").textContent = "Итого: " + totalSum.toLocaleString("ru-RU") + " ₽";
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  if (name === "cart") updateCartUI();
+}
+
+function sendVinOrder() {
+  const car = document.getElementById("vinCar").value.trim();
+  const vin = document.getElementById("vinCode").value.trim();
+  const parts = document.getElementById("vinParts").value.trim();
+  const phone = document.getElementById("vinPhone").value.trim();
+  if (!car || !parts) { alert("Укажите автомобиль и нужные запчасти"); return; }
+  const msg = "Запрос по VIN (APSNY MOTORS):\nАвто: " + car + "\nVIN/Frame: " + (vin || "не указан") + "\nЗапчасти: " + parts + "\nКонтакт: " + (phone || "не указан");
+  window.open("https://t.me" + encodeURIComponent(msg), "_blank");
+}
+
+function checkoutCart() {
+  if (!cart.length) { alert("Добавьте товары в корзину"); return; }
+  const phone = document.getElementById("orderPhone").value.trim();
+  const lines = cart.map((i, idx) => (idx + 1) + ". " + i.name + " (" + i.code + ") — " + i.qty + " шт. × " + i.price + " ₽");
+  const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const msg = "Новый заказ APSNY MOTORS:\n" + lines.join("\n") + "\n\nИтого: " + totalSum + " ₽\nКонтакт/Адрес: " + (phone || "не указан");
+  window.open("https://t.me" + encodeURIComponent(msg), "_blank");
+}
+
+renderCatalog();
+</script>
+</body>
+</html>
 const RAW_ITEMS = [
   ["2359762", "ЛУКОЙЛ GENESIS ARMORTECH DPF/GPF 5W-40 нк 4л, шт", 3280, "motor"],
   ["3173877", "ЛУКОЙЛ GENESIS ARMORTECH DX1 синт. 5w30 4л, шт", 3159, "motor"],
@@ -224,17 +387,21 @@ const RAW_ITEMS = [
   ["2255947", "ЛУКОЙЛ GENESIS ARMORTECH синт. 5w40 SQ/CF 1л, шт", 996, "motor"],
   ["3409225", "ЛУКОЙЛ GENESIS ARMORTECH GC синт. 0w20 1л, шт", 1763, "motor"],
   ["3409230", "ЛУКОЙЛ GENESIS ARMORTECH GC синт. 0w20 4л, шт", 5644, "motor"],
+  ["1653681", "ЛУКОЙЛ Genesis Special ADV 5W40 60л, шт", 26445, "motor"],
+  ["3148646-60", "ЛУКОЙЛ GENESIS SPECIAL ADVANCED 5w30 SAE 60л, шт", 33756, "motor"],
   ["3148646", "ЛУКОЙЛ Genesis Universal SAE 10W-40 API SN 4л., шт", 2425, "motor"],
   ["3148644", "ЛУКОЙЛ Genesis Universal SAE 10W-40 API SN 1л., шт", 780, "motor"],
   ["3148631", "ЛУКОЙЛ Genesis Universal SAE 5W-40 API SN 4л., шт", 2750, "motor"],
   ["3148630", "ЛУКОЙЛ Genesis Universal SAE 5W-40 API SN 1л., шт", 835, "motor"],
   ["L531644TR1", "Kixx GX5 масло мотор. 10/40 SL 10W-40 Gold 4л, шт", 2635, "motor"],
   ["L5316AL1R1", "Kixx GX5 масло мотор. 10/40 SL 10W-40 1л, шт", 759, "motor"],
+  ["L210944TR1", "Kixx GX5 масло мот SN PLUS 10W-40 4л, шт", 2572, "motor"],
   ["L215444TR1", "Kixx GX7 масло моторное SP 5W-40 4л, шт", 3607, "motor"],
   ["L2154AL1R1", "Kixx GX7 масло моторное SP 5W-40 1л, шт", 1095, "motor"],
   ["L215344TR1", "Kixx GX7 масло моторное SP синт 5W-30 4л, шт", 3446, "motor"],
   ["L2153AL1R1", "Kixx GX7 масло моторное SP синт 5W-30 1л, шт", 1044, "motor"],
   ["L206144TE1", "Kixx HD1 10W-40 4л (4 шт), шт", 3919, "motor"],
+  ["L2061360E1", "Kixx HD1 10W-40 масло мот. CI-4/SL 6л (3шт), шт", 4291, "motor"],
   ["L2963AL1E1", "Kixx масло трансм. Gearsyn 75w90 GL4/GL5 1л, шт", 1550, "trans"],
   ["L296344TE1", "Kixx масло трансм. Gearsyn 75w90 GL4/GL5 4л, шт", 4916, "trans"],
   ["NRSL004", "NORD OIL Specific Line FORD|VOLVO 5w30 5л, шт", 1649, "motor"],
@@ -250,27 +417,63 @@ const RAW_ITEMS = [
   ["2389901319", "Gazpromneft Super 10W40 SG/CD п/с масло мот 5л, шт", 1744, "motor"],
   ["2389901318", "Gazpromneft Super 10W40 SG/CD п/с масло мот 4л, шт", 1359, "motor"],
   ["2389901317", "Gazpromneft Super 10W40 SG/CD п/с масло мот 1л, шт", 384, "motor"],
+  ["2389900038", "Gazpromneft Super 10W40 п/с масло мот 20л пластик, шт", 5499, "motor"],
+  ["2389901202", "Gazpromneft Super 10W40 п/с масло мот 205л (бочка), шт", 52000, "motor"],
   ["2389901316", "Gazpromneft Super 15W40 мин масло мот 5л, шт", 1594, "motor"],
   ["2389901318-1", "Gazpromneft Super 15W40 мин масло мот 4л, шт", 1245, "motor"],
   ["2389901317-1", "Gazpromneft Super 15W40 мин масло мот 1л, шт", 360, "motor"],
   ["2389901354", "Gazpromneft Diesel Extra 15w40 мин масло мот 5л, шт", 1641, "motor"],
   ["2389907799", "Gazpromneft Diesel Extra 15w40 мин масло мот 4л, шт", 1332, "motor"],
+  ["2389901232", "Gazpromneft Diesel Extra 15w40 мин масло мот 10л, шт", 3018, "motor"],
+  ["2389901235", "Gazpromneft Diesel Extra 15w40 мин масло мот 50л, шт", 13011, "motor"],
+  ["253142306", "Gazpromneft Diesel Extra 10w40 п/с масло мот 10 л, шт", 3289, "motor"],
+  ["2389901213", "Gazpromneft Diesel Premium 10w40 п/с масло мот 20 л, шт", 6583, "motor"],
+  ["2389900125", "Gazpromneft Premium L 10W40 SL/CF 4л, шт", 1236, "motor"],
+  ["2389900123", "Gazpromneft Premium L 5W40 SL/CF 5л, шт", 1737, "motor"],
+  ["2389900144", "Gazpromneft Premium N 5W40 SN/SF масло мот 4л, шт", 2392, "motor"],
+  ["2389907002", "Gazpromneft Premium N 5W40 синт масло мот 5л, шт", 2101, "motor"],
+  ["4650063115881", "Gazpromneft Premium N 5W40 синт. масло мот 1л, шт", 627, "motor"],
+  ["2389901403", "Gazpromneft М10Г2К 5л масло мот, шт", 1255, "motor"],
+  ["2389900058", "Gazpromneft М10Г2К 20л масло мот, шт", 5467, "motor"],
+  ["2389901260", "Gazpromneft М10Г2К 30л масло мот, шт", 6677, "motor"],
+  ["2389905162", "Gazpromneft HVLP-46 масло индустриальное гидравлическое 20 л, шт", 6963, "trans"],
+  ["253516863", "Gazpromneft 75/90 GL-4 масло трансм 1л, шт", 662, "trans"],
+  ["253516864", "Gazpromneft 75/90 GL-4 масло трансм 4л, шт", 2083, "trans"],
+  ["253516867", "Gazpromneft 75/90 GL-5 масло трансм 1л, шт", 912, "trans"],
+  ["253516868", "Gazpromneft 75/90 GL-5 масло трансм 4л, шт", 2846, "trans"],
   ["2389901366", "Gazpromneft Super 80/85 GL-4 масло трансм 4л, шт", 1554, "trans"],
   ["2389901365", "Gazpromneft Super 80/85 GL-4 масло трансм 1л, шт", 446, "trans"],
+  ["2389901362", "Gazpromneft Super 80/90 GL-5 масло трансм 4л, шт", 1593, "trans"],
   ["2389901364", "Gazpromneft Super T3 85/90 GL-5 масло трансм 4л, шт", 1684, "trans"],
   ["2389901363", "Gazpromneft Super T3 85/90 GL-5 масло трансм 1л, шт", 516, "trans"],
+  ["2389906557", "Gazpromneft Super T3 85/90 GL-5 масло трансм 5л, шт", 2015, "trans"],
   ["2389907091", "Gazpromneft Смазка Шрус 150гр, шт", 240, "chem"],
+  ["2389906762", "Gazpromneft Смазка LX EP2 18кг (+160С синяя ступичная), шт", 14802, "chem"],
+  ["2389901319-л", "Gazpromneft Смазка Литол-24 100 гр, шт", 99, "chem"],
+  ["2389901319-3", "Gazpromneft Смазка Литол-24 300 гр, шт", 221, "chem"],
+  ["2389906872", "Gazpromneft Смазка Литол-24 0,4 кг картуш, шт", 256, "chem"],
+  ["2389907256", "Gazpromneft Смазка Литол-24 0,8 кг, шт", 531, "chem"],
+  ["2389906897", "Gazpromneft Смазка Литол-24 10 л (8кг), шт", 4789, "chem"],
   ["253142027", "G-Energy Synthetic Active 5w30 масло мот 4 л, шт", 2831, "motor"],
+  ["253142406", "G-Energy Synthetic Active 5w30 масло мот 5 л, шт", 3370, "motor"],
+  ["253140207", "G-Energy Synthetic Active 5w30 масло мот 50л, шт", 26168, "motor"],
   ["253142411", "G-Energy Synthetic Active 5w40 масло мот 5 л, шт", 3565, "motor"],
   ["253142409", "G-Energy Synthetic Active 5w40 масло мот 1 л, шт", 785, "motor"],
   ["253142415", "G-Energy Synthetic Far East 5W-30 синтетическое 1 л, шт", 709, "motor"],
   ["253142415-4", "G-Energy Synthetic Far East 5W-30 синтетическое 4 л, шт", 2575, "motor"],
   ["253140266", "G-Energy Expert G 10w40 п/с масло мот 1 л, шт", 501, "motor"],
   ["253140267", "G-Energy Expert G 10w40 п/с масло мот 4 л, шт", 1438, "motor"],
+  ["253140684", "G-Energy Expert G 10w40 п/с масло мот 5 л, шт", 2932, "motor"],
+  ["253142243", "G-Energy Expert G 10w40 п/с масло мот 50л, шт", 17922, "motor"],
   ["666", "LUXE Антифриз GREEN LIFE (зеленый) G11 5кг, шт", 1373, "anti"],
   ["667", "LUXE Антифриз GREEN LIFE (зеленый) G11 1кг, шт", 200, "anti"],
+  ["672", "LUXE Антифриз GREEN LIFE (зеленый) G11 10кг, шт", 1838, "anti"],
+  ["695", "LUXE Антифриз GREEN LIFE (зеленый) G11 3кг, шт", 563, "anti"],
   ["673", "LUXE Антифриз RED LIFE (красный) G12+ 5кг, шт", 1392, "anti"],
   ["674", "LUXE Антифриз RED LIFE (красный) G12+ 1кг, шт", 202, "anti"],
+  ["668", "LUXE Антифриз RED LIFE (красный) G12+ 20кг, шт", 3454, "anti"],
+  ["699", "LUXE Антифриз RED LIFE (красный) G12+ 10кг, шт", 1857, "anti"],
+  ["641", "LUXE Антифриз RED LIFE (красный) G12+ 3кг, шт", 573, "anti"],
   ["664", "LUXE Антифриз BLUE LIFE (синий) G11 5кг, шт", 917, "anti"],
   ["665", "LUXE Антифриз BLUE LIFE (синий) G11 1кг, шт", 227, "anti"],
   ["698", "LUXE Антифриз YELLOW LIFE (желтый) G13 5кг, шт", 954, "anti"],
@@ -281,15 +484,31 @@ const RAW_ITEMS = [
   ["4602521", "UNIX Антифриз G12 красный 1кг, шт", 120, "anti"],
   ["4633167", "ЕВРАЗИЯ Антифриз G-11 Green 5кг, шт", 370, "anti"],
   ["4633150", "ЕВРАЗИЯ Антифриз G-11 Green 1кг, шт", 100, "anti"],
+  ["4633334", "ЕВРАЗИЯ Антифриз G-11 Green 3кг, шт", 260, "anti"],
   ["4609094", "ЕВРАЗИЯ Антифриз G-12 RED 5кг, шт", 370, "anti"],
   ["4632498", "ЕВРАЗИЯ Антифриз G-12 RED 1кг, шт", 100, "anti"],
+  ["4632504", "ЕВРАЗИЯ Антифриз G-12 RED 3кг, шт", 260, "anti"],
+  ["4651618", "ЕВРАЗИЯ Antifreeze EUROAZIA G11 синий 10кг, шт", 700, "anti"],
+  ["4634119", "ЕВРАЗИЯ Antifreeze EUROAZIA G11 синий 1кг, шт", 90, "anti"],
+  ["4635765", "ЕВРАЗИЯ Antifreeze EUROAZIA G11 синий 5кг, шт", 300, "anti"],
+  ["46051195", "ЕВРАЗИЯ Антифриз YELLOW 5кг (желтый), шт", 310, "anti"],
+  ["4632702", "ЕВРАЗИЯ ТОСОЛ -40 10кг, шт", 604, "anti"],
+  ["4632481", "ЕВРАЗИЯ ТОСОЛ -40 1кг, шт", 85, "anti"],
+  ["4630883", "ЕВРАЗИЯ ТОСОЛ -40 3кг, шт", 199, "anti"],
   ["700702", "СТАРЕКС Antifreeze Green-40 5л, шт", 309, "anti"],
   ["700655", "СТАРЕКС Antifreeze Green-40 1л, шт", 116, "anti"],
+  ["700656", "СТАРЕКС Antifreeze Green-40 5л (канистра), шт", 438, "anti"],
+  ["700898", "Спутник Антифриз G11 зеленый 3л, шт", 345, "anti"],
+  ["700999", "Спутник Антифриз G11 зеленый 5л, шт", 530, "anti"],
+  ["701001", "Спутник Антифриз G12 красный 1л, шт", 130, "anti"],
+  ["700897", "Спутник Антифриз G12 красный 3л, шт", 345, "anti"],
   ["1112110-004-0", "Ravenol TSI 10/40 п/с масло моторное 4л, шт", 4387, "motor"],
   ["oil1357", "ENEOS Super Gasoline 10w40 SL п/с моторное масло 4л, шт", 2679, "motor"],
   ["oil1354", "ENEOS Super Gasoline 10w40 SL п/с моторное масло 1л, шт", 809, "motor"],
   ["oil1358", "ENEOS Super Diesel 10w40 п/с моторное масло CG-4 4л, шт", 2902, "motor"],
   ["oil1330", "ENEOS Super Diesel 5w30 п/с моторное масло CG-4 1л, шт", 860, "motor"],
+  ["8809478942193", "ENEOS Gasoline Premium TOURING SN 5w30 синт.моторное масло 1л, шт", 983, "motor"],
+  ["8801252022015", "ENEOS Gasoline SN 0W20 Ecostage 100% синтетика 1л, шт", 1219, "motor"],
   ["oil1376", "ENEOS Gear 80w90 GL-5 4л, шт", 2902, "trans"],
   ["oil1372", "ENEOS Gear 80w90 GL-5 1л, шт", 886, "trans"],
   ["oil1305", "ENEOS ATF DEXTRON-III трансмис. масло для автом. коробок 1л, шт", 1061, "trans"],
@@ -299,15 +518,42 @@ const RAW_ITEMS = [
   ["36241", "BARDAHL XTC масло мот бенз/диз 10/40 SN/CF синт 1л, шт", 1279, "motor"],
   ["36162", "BARDAHL XTC масло мот бенз/диз 5/40 SN/CF синт 4л, шт", 5669, "motor"],
   ["36161", "BARDAHL XTC масло мот бенз/диз 5/40 SN/CF синт 1л, шт", 1767, "motor"],
+  ["35711", "BARDAHL XTC масло мот бенз/диз 5/30 SN/CF синт 1л, шт", 1890, "motor"],
+  ["35711-5", "BARDAHL XTC масло мот бенз/диз 5/30 SN/CF синт 5л, шт", 7874, "motor"],
+  ["CHEV-5W30", "CHEVRON AUTOBACS SAE 5W-30 API SN/CF ILSAC GF-5 синтетика 1л, шт", 1209, "motor"],
   ["ta3088", "TAUBERG 75W-90, GL-4/GL-5 4л, шт", 2425, "trans"],
+  ["ta3094", "Tauberg 80W-90, API GL-5 4л. мин, шт", 1900, "trans"],
   ["ta3149", "Tauberg ATF Universal 4л, шт", 3014, "trans"],
   ["ta3154", "Tauberg CVT 4л, шт", 3716, "trans"],
+  ["ta1014", "Tauberg WS (for Toyota/Lexus) АКПП 4л, шт", 3419, "trans"],
   ["ta3005", "Tauberg EXPERT бенз/диз 5W-40 SAE 5W-40, API SN/CF 4л, шт", 2784, "motor"],
+  ["ta3005-5", "Tauberg EXPERT 5W-30 SAE 5W-30, API SN/CF, ACEA A3/B4 4л, шт", 3001, "motor"],
   ["30011332001", "IDEMITSU ZEPRO GASOLINE 5W30 F-S SN/GF-5 синт. 1л, шт", 1829, "motor"],
   ["1101", "Mannol classic SAE 10w40 п/с мот.масло API SM/CF 4л, шт", 2393, "motor"],
   ["1100", "Mannol classic SAE 10w40 п/с мот.масло API SM/CF 1л, шт", 711, "motor"],
+  ["1155", "Mannol classic SAE 10w40 п/с мот.масло API SM/CF 5л, шт", 3161, "motor"],
   ["75054", "Mannol Molibden 10w40 п/с мот.мас с MoS2 4л пласт, шт", 2178, "motor"],
   ["75051", "Mannol Molibden 10w40 п/с мот.мас с MoS2 1л пласт, шт", 671, "motor"],
+  ["7103", "Mannol TS-3 UHPD EXTRA 10W40 60 л. Полусинтетическое моторное масло, шт", 24693, "motor"],
+  ["1220", "Mannol Universal 15w40 мин мот.масло 1л, шт", 665, "motor"],
+  ["1221", "Mannol Universal 15w40 мин мот.масло 5л, шт", 2333, "motor"],
+  ["1400", "Mannol 7202 4Takt Plus API п/с масло мотор.1л, шт", 575, "motor"],
+  ["1404", "Mannol 7204 2Takt Plus API п/с масло 1л, шт", 868, "motor"],
+  ["1412", "Mannol 7207 масло мот. лодочное 2Т API TD 1л, шт", 1109, "motor"],
+  ["1206", "Mannol 7402 масло мот. мин. Diesel 15W-40 API CG-4 5л, шт", 2712, "motor"],
+  ["1205", "Mannol 7402 масло мот. мин. Diesel 15W-40 API CG-4 1л, шт", 685, "motor"],
+  ["1281", "Mannol 7504 DIZEL Extra 10w40 п/с мот.мас с 10л, шт", 5233, "motor"],
+  ["1105", "Mannol 7504 DIZEL Extra 10w40 п/с мот.мас с 1л, шт", 717, "motor"],
+  ["1106", "Mannol 7504 DIZEL Extra 10w40 п/с мот.мас с 5л, шт", 2827, "motor"],
+  ["1135", "Mannol 7510 масло мот.Favorit 15w50 API SL/CF-4 5л, шт", 3266, "motor"],
+  ["1134", "Mannol 7510 масло мот.Favorit 15w50 API SL/CF-4 1л, шт", 641, "motor"],
+  ["7016", "Mannol 7511 Energy масло мот. 5W-30 API SN/CH-4 1л, шт", 709, "motor"],
+  ["7017", "Mannol 7511 Energy масло мот. 5W-30 API SN/CH-4 4л, шт", 2446, "motor"],
+  ["7709", "Mannol 7709 O.E.M. for Toyota Lexus 5W-30 1л, шт", 912, "motor"],
+  ["1197", "Mannol 7709 O.E.M. for Toyota Lexus 5W-30 SN+ 4л, шт", 2998, "motor"],
+  ["1059", "Mannol 7914 масло мот Energy Formula JP 5W-30 API SN 1л, шт", 772, "motor"],
+  ["1060", "Mannol 7914 масло мот Energy Formula JP 5W-30 API SN 4л, шт", 2658, "motor"],
+  ["1308", "Mannol 8106 Hypoid 80W-90 API GL4/GL5 1л, шт", 696, "trans"],
   ["1331", "Mannol 8205 ATF Dexron II Automatic Plus 4л, шт", 2015, "trans"],
   ["1330", "Mannol 8205 ATF Dexron II Automatic 1л, шт", 600, "trans"],
   ["1356M", "Mannol 8206 ATF Dexron III Automatic Plus 4л, шт", 2441, "trans"],
@@ -315,12 +561,17 @@ const RAW_ITEMS = [
   ["2480", "Mannol 8029/8094 LC-2 High Temperature Grease Смазка 230г, шт", 179, "chem"],
   ["2405", "Mannol 9904 Epoxi-Plast Клей эпоксидный по пластмассе 30гр, шт", 430, "chem"],
   ["2404", "Mannol 9905 Epoxi-Metal Клей Жидкий металл 30гр, шт", 400, "chem"],
+  ["9943045", "Mannol 9943 присадка в мот.масло Motor Doctor + Ester 0,45л, шт", 353, "chem"],
   ["4637509", "MICHI ATF III 4л, шт", 2350, "trans"],
   ["4637493", "MICHI ATF III 1л, шт", 600, "trans"],
   ["4637738", "MICHI ATF MULTIVEHICLE 4л, шт", 2500, "trans"],
   ["4637721", "MICHI ATF MULTIVEHICLE 1л, шт", 800, "trans"],
   ["4637325", "MICHI OPTIMAL 10W-40 A3/B4 п/с 4л, шт", 1605, "motor"],
   ["4637318", "MICHI OPTIMAL 10W-40 A3/B4 п/с 1л, шт", 522, "motor"],
+  ["4637431", "MICHI OPTIMAL M SL 20W-50 1л, шт", 502, "motor"],
+  ["4637448", "MICHI OPTIMAL M SL 20W-50 4л, шт", 1543, "motor"],
+  ["4637134", "MICHI SPECIAL 0/20 GF-6A /API SP 1л, шт", 760, "motor"],
+  ["4637141", "MICHI SPECIAL 0/20 GF-6A /API SP 4л, шт", 2340, "motor"],
   ["4637523", "MICHI SPECIAL 5/30 GF-6A /API SP 4л, шт", 2060, "motor"],
   ["4637516", "MICHI SPECIAL 5/30 GF-6A /API SP 1л, шт", 750, "motor"],
   ["4637462", "MICHI TRANSMISSION 75W-90 GL-5 4л, шт", 2560, "trans"],
@@ -329,20 +580,38 @@ const RAW_ITEMS = [
   ["4637479", "MICHI TRANSMISSION 80W-90 GL-5 1л, шт", 660, "trans"],
   ["4637226", "MICHI ULTRA 5W-40 A3/B4 4л, шт", 2060, "motor"],
   ["4637219", "MICHI ULTRA 5W-40 A3/B4 1л, шт", 670, "motor"],
+  ["4637264", "MICHI ULTRA 5W-30 GF-5 1л, шт", 640, "motor"],
+  ["4637221", "MICHI ULTRA 5W-30 GF-5 4л, шт", 1950, "motor"],
+  ["4637172", "MICHI ULTRA C3 5W-30 1л, шт", 820, "motor"],
+  ["4637289", "MICHI ULTRA C3 5W-30 4л, шт", 2500, "motor"],
   ["M1201", "Micking Diesel Oil PRO2 10W-40 полусинт CI-4/SL 4л, шт", 3293, "motor"],
   ["M1199", "Micking Diesel Oil PRO2 10W-40 полусинт CI-4/SL 1л, шт", 882, "motor"],
+  ["M1156", "Micking DIESEL Oil PRO1 5W-40 API CI-4/CH-4 синт. 4л, шт", 4520, "motor"],
+  ["M1194", "Micking Diesel Oil PRO2 5W-30 п/синт API CG-4/CF-4 1л, шт", 882, "motor"],
+  ["M1195", "Micking Diesel Oil PRO2 5W-30 п/синт API CG-4/CF-4 4л, шт", 3293, "motor"],
   ["M2156", "Micking Motor Oil EVO2 10W-40 полусинт API SN/CF A3/B4 4л, шт", 2846, "motor"],
   ["M2155", "Micking Motor Oil EVO2 10W-40 полусинт API SN/CF A3/B4 1л, шт", 771, "motor"],
+  ["M2107", "Micking Motor Oil EVO1 15W-40 API SL 4л, шт", 2299, "motor"],
+  ["M2117", "Micking Gasoline Oil MG1 0W-20 синт. API SP/RC 4л, шт", 2958, "motor"],
   ["M2128", "Micking Gasoline Oil MG1 5W-30 масло мотор. синт. API SP/RC 4л, шт", 3237, "motor"],
   ["M2127", "Micking Gasoline Oil MG1 5W-30 масло мотор. синт. API SP/RC 1л, шт", 1005, "motor"],
   ["M2134", "Micking Gasoline Oil MG1 5W-40 API SP синт. 4л, шт", 3460, "motor"],
   ["M2133", "Micking Gasoline Oil MG1 5W-40 API SP синт. 1л, шт", 1016, "motor"],
+  ["M2139", "Micking Gasoline Oil MG1 5W-50 API SP синт. 4л, шт", 3423, "motor"],
+  ["4073", "Micking MG1 PREMIUM TOURING 5W-30 синт. SN/RC 1л, шт", 860, "motor"],
+  ["4070", "Micking MG1 PREMIUM TOURING 5W-30 синт. SN/RC 4л, шт", 2958, "motor"],
+  ["4069", "Micking MG1 PREMIUM TOURING 5W-40 синт. SN/RC 1л, шт", 793, "motor"],
   ["M5117", "Micking Gear Oil 75W-90 GL-4 4л, шт", 4074, "trans"],
   ["M5116", "Micking Gear Oil 75W-90 GL-4 1л, шт", 1128, "trans"],
+  ["M5128", "Micking Масло трансмиссионное Gear Oil 75W-90 GL-5/MT-1 4л, шт", 4297, "trans"],
+  ["M4117", "Micking ATF DEXRON III 4л, шт", 3460, "trans"],
   ["M4136", "Micking Жидкость для вариатора CVTF MULTI 1л, шт", 1340, "trans"],
-  ["607027", "Mirax MX7 SAE 5W-30 API SL/CF A3/B4 4л, шт", 1747, "motor"],
+    ["607027", "Mirax MX7 SAE 5W-30 API SL/CF A3/B4 4л, шт", 1747, "motor"],
+  ["102362", "Mirax MX5 SAE 10W-40 API SL/CF A3/B4 4л+1л, шт", 1518, "motor"],
+  ["607052", "Mirax MX7 SAE 5W-40 API SL/CF A3/B4 4л+1л, шт", 1920, "motor"],
   ["152566", "Mobil Super 3000x1 5w40 масло мотор. синт. 4л, шт", 4409, "motor"],
   ["152624", "Mobil ULTRA 10w40 масло мотор. п/синт. 4л, шт", 2272, "motor"],
+  ["15CA24-1", "Mobil Super 3000x1 Formula FE 5w30 синт. ОАЭ 1л, шт", 680, "motor"],
   ["0470101", "MOLYGREEN HYBRID SP 0W-20 (4,0), шт", 6114, "motor"],
   ["0470170", "MOLYGREEN PREMIUM 5W30 SP/GF-6A/CF 4л, шт", 5394, "motor"],
   ["0470169", "MOLYGREEN PREMIUM 5W30 SP/GF-6A/CF 1л, шт", 1588, "motor"],
@@ -351,21 +620,37 @@ const RAW_ITEMS = [
   ["0470089", "MOLYGREEN SELECTION 5W-40 SN/CF 4л, шт", 4948, "motor"],
   ["0470088", "MOLYGREEN SELECTION 5W-40 SN/CF 1л, шт", 1451, "motor"],
   ["0470147", "MOLYGREEN SELECTION 10w40 SN/CF 1л, шт", 1315, "motor"],
+  ["0470146", "MOLYGREEN SELECTION 10w40 SN/CF 4л, шт", 4365, "motor"],
+  ["0470086", "MOLYGREEN SELECTION 5W-30 SP/GF-6A/CF 1л, шт", 1451, "motor"],
+  ["0470124", "MOLYGRREN CLEAN DIESEL 5W-30 DL-1 1л, шт", 1761, "motor"],
+  ["0470125", "MOLYGRREN CLEAN DIESEL 5W-30 DL-1 4л, шт", 5394, "motor"],
   ["0470166", "MOLYGRREN Premium CVTF 4л, шт", 5556, "trans"],
   ["4635925", "MOZER Luxe SAE 15w-40 SL/CF (минеральное) 5л, шт", 1410, "motor"],
+  ["4635444", "MOZER Luxe SAE 15w-40 SL/CF (минеральное) 1л, шт", 350, "motor"],
+  ["4636861", "MOZER Luxe SAE 20w-50 SL/CF (минеральное) 1л, шт", 350, "motor"],
+  ["4603269", "MOZER Luxe SAE 20w-50 SL/CF (минеральное) 5л, шт", 1415, "motor"],
   ["4635390", "MOZER Premium SAE 5w-30 API SL/CF A5/B5 4л, шт", 1600, "motor"],
   ["4635383", "MOZER Premium SAE 5w-30 API SL/CF A5/B5 1л, шт", 500, "motor"],
+  ["4636939", "MOZER Premium SAE 5w-30 API SN/CF 1л, шт", 500, "motor"],
+  ["4636304", "MOZER Premium SAE 5w-30 API SN/CF 4л, шт", 1600, "motor"],
+  ["4635499", "MOZER Premium SAE 5w-30 API SN/CF 55л, шт", 22523, "motor"],
   ["4636250", "MOZER Premium SAE 5w-40 API SN/CF 4л, шт", 1600, "motor"],
   ["4636298", "MOZER Premium SAE 5w-40 API SN/CF 1л, шт", 500, "motor"],
   ["4633754", "MOZER Super SAE 10w-40 API SG/CD 4л, шт", 1067, "motor"],
   ["4636847", "MOZER Super SAE 10w-40 API SG/CD 1л, шт", 325, "motor"],
+  ["4635505", "MOZER Super SAE 10w-40 API SG/CD 55л, шт", 14870, "motor"],
+  ["4607441", "MOZER Transmission Fluid ATF II (п/син.) 4л, шт", 1353, "trans"],
   ["4636885", "MOZER Transmission Fluid ATF III (п/син.) 4л, шт", 1380, "trans"],
   ["4607731", "MOZER Transmission Fluid ATF III (п/син.) 1л, шт", 410, "trans"],
   ["4636342", "MOZER трансм.масло Kinetic 80w90 API GL-5 (мин.) 4л, шт", 1265, "trans"],
   ["4636380", "MOZER трансм.масло Kinetic 80w90 API GL-5 (мин.) 1л, шт", 370, "trans"],
+  ["4607724", "MOZER трансм.масло SAE 80w90 API GL-4 (мин.) 4л, шт", 1290, "trans"],
+  ["4636922", "MOZER трансм.масло Universal SAE 75w90 API GL-4/GL-5 4л, шт", 2110, "trans"],
+  ["4637974", "MOZER трансм.масло Universal SAE 75w90 API GL-4/GL-5 1л, шт", 560, "trans"],
   ["4631958", "MOZER GREASE ep-2 blue 180 (400 g), шт", 270, "chem"],
   ["990554", "Sintec Antifreeze Euro G11 green -40 5кг, шт", 1119, "anti"],
   ["990571", "Sintec Antifreeze Euro G11 green -40 10кг, шт", 2195, "anti"],
+  ["990582", "Sintec Antifreeze Euro G11 green -40 10кг (канистра), шт", 1644, "anti"],
   ["614503", "Sintec Antifreeze Luxe G12+ red -40 5кг, шт", 1145, "anti"],
   ["614504", "Sintec Antifreeze Luxe G12+ red -40 10кг, шт", 1616, "anti"],
   ["990562", "Sintec Antifreeze MULTIFREEZE VIOLET 5кг, шт", 1060, "anti"],
@@ -374,26 +659,59 @@ const RAW_ITEMS = [
   ["600143", "SINTEC PLATIUM 7000 5W30 1л, шт", 590, "motor"],
   ["600139", "SINTEC PLATIUM 7000 5W40 4л, шт", 2444, "motor"],
   ["600138", "SINTEC PLATIUM 7000 5W40 1л, шт", 764, "motor"],
+  ["963265", "SINTEC SUPER 10W-40 60л, шт", 12555, "motor"],
   ["600240", "Sintec Super 3000 10w40 4л, шт", 1232, "motor"],
   ["600239", "Sintec Super 3000 10w40 1л, шт", 345, "motor"],
+  ["600293", "Sintec Super 3000 10w40 5л, шт", 1905, "motor"],
+  ["122442", "SINTEC TRUCK 10W-40 (Diesel) API CI-4/SL 20л, шт", 5833, "motor"],
+  ["631031", "Sintec Смазка Литол 100 гр, шт", 53, "chem"],
+  ["663322", "Sintec Смазка литол 250 гр, шт", 122, "chem"],
+  ["800404", "Sintec Смазка шрус 800 гр, шт", 522, "chem"],
   ["6056131", "TAKAYAMA Adaptec 5/30 4л GF-6A SP (металл), шт", 3174, "motor"],
   ["6056130", "TAKAYAMA Adaptec 5/30 1л GF-6A SP (металл), шт", 1032, "motor"],
+  ["605586", "TAKAYAMA Adaptec 5/40 A3/B4 SN/CF 1л железо, шт", 1071, "motor"],
+  ["605045", "TAKAYAMA Adaptec 5/40 A3/B4 SN/CF 4л железо, шт", 3295, "motor"],
   ["605591", "TAKAYAMA Safetec 10/40 Железо API SL/CF 4л, шт", 2483, "motor"],
   ["605590", "TAKAYAMA Safetec 10/40 Железо API SL 1л, шт", 875, "motor"],
   ["605525", "TAKAYAMA 10/40 4л пластик API SL/CF, шт", 2105, "motor"],
   ["605524", "TAKAYAMA 10/40 1л пластик API SN/CF, шт", 670, "motor"],
+  ["605528", "TAKAYAMA 5/40 1л пластик API SN/CF, шт", 740, "motor"],
   ["605141", "TAKAYAMA SAE 0W-20 ILSAC GF-6A API SP 4л+1л, шт", 2824, "motor"],
   ["605140", "TAKAYAMA SAE 0W-20 ILSAC GF-6A API SP 1л, шт", 1023, "motor"],
+  ["605600", "TAKAYAMA Transmission ATF III 1л, шт", 703, "trans"],
   ["1C404", "TOTACHI NIRO OPTIMA PRO Semi-sintetic 10w-40 4л, шт", 2288, "motor"],
   ["1C401", "TOTACHI NIRO OPTIMA PRO Semi-sintetic 10w-40 1л, шт", 603, "motor"],
+  ["1C460", "TOTACHI NIRO OPTIMA PRO Semi-sintetic 10w-40 60л, шт", 27454, "motor"],
   ["1C804", "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-30 4л, шт", 2288, "motor"],
   ["1C801", "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-30 1л, шт", 614, "motor"],
+  ["1C560", "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-30 60л, шт", 28905, "motor"],
   ["1C604", "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-40 4л, шт", 2288, "motor"],
   ["1C601", "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-40 1л, шт", 614, "motor"],
+  ["1C660", "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-40 60л, шт", 31248, "motor"],
   ["19804", "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 4л, шт", 2846, "motor"],
   ["19801", "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 1л, шт", 771, "motor"],
+  ["1G104", "TOTACHI NIRO LV SN 5w-30 масло мот 4л (Акция 4+1), шт", 2790, "motor"],
+  ["1G204", "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 4л (Акция 4+1), шт", 2902, "motor"],
   ["19604", "TOTACHI NIRO LV 10w-40 масло мот 4л, шт", 2177, "motor"],
   ["19601", "TOTACHI NIRO LV 10w-40 масло мот 1л, шт", 670, "motor"],
+  ["1D120", "TOTACHI NIRO HD Semi-sintetic ДИЗЕЛЬ 10w-40 (16,5кг/19л), шт", 9598, "motor"],
+  ["11206", "TOTACHI Diesel Eco Semi-Synthetic CI-4/CH-4/SL 10W-40 (6л.), шт", 4208, "motor"],
+  ["11101", "TOTACHI Diesel Eco Semi-Synthetic CI-4/CH-4/SL 5W-30 1л, шт", 1025, "motor"],
+  ["11104", "TOTACHI Diesel Eco Semi-Synthetic CI-4/CH-4/SL 5W-30 4л, шт", 3237, "motor"],
+  ["11701", "TOTACHI Diesel Premium Fully Synthetic CJ-4/SM 5W-40 1л, шт", 1079, "motor"],
+  ["11704", "TOTACHI Diesel Premium Fully Synthetic CJ-4/SM 5W-40 4л, шт", 3453, "motor"],
+  ["E1301", "TOTACHI Eco Diesel SN/CF 10w-40 масло мот 1 л, шт", 917, "motor"],
+  ["E1306", "TOTACHI Eco Diesel CK-4/CJ-4/SN 10w-40 п/с масло мот 6 л, шт", 4478, "motor"],
+  ["10901", "TOTACHI Gasoline Eco Semi-Synthetic SN/CF 10W-40 1л, шт", 810, "motor"],
+  ["10904", "TOTACHI Gasoline Eco Semi-Synthetic SN/CF 10W-40 4л, шт", 2697, "motor"],
+  ["E0301", "TOTACHI HYPER EcoDrive Fully Synthetic SP/GF6A 5W30 1л, шт", 925, "motor"],
+  ["E0304", "TOTACHI HYPER EcoDrive Fully Synthetic SP/GF6A 5W30 4л, шт", 3237, "motor"],
+  ["E0101", "TOTACHI HYPER EcoDrive Fully Synthetic SP/RC/GF6A 0W-20 1л, шт", 1079, "motor"],
+  ["E0104", "TOTACHI HYPER EcoDrive Fully Synthetic SP/RC/GF6A 0W-20 4л, шт", 3561, "motor"],
+  ["12104", "TOTACHI Ultima EcoDrive L SN/CF синт.5w-30 масло мот 4л Оригинальное, шт", 3561, "motor"],
+  ["12101", "TOTACHI Ultima EcoDrive L SN/CF синт.5w-30 масло мот 1л Оригинальное, шт", 1133, "motor"],
+  ["11904", "TOTACHI Grand Touring SN синт.5w-40 масло мот 4л, шт", 3830, "motor"],
+  ["11901", "TOTACHI Grand Touring SN синт.5w-40 масло мот 1л, шт", 1187, "motor"],
   ["20304", "TOTACHI ATF Z1 4л, шт", 4100, "trans"],
   ["20301", "TOTACHI ATF Z1 1л, шт", 1295, "trans"],
   ["20501", "TOTACHI ATF CVT MULTI-TYPE 1л, шт", 1468, "trans"],
@@ -401,6 +719,7 @@ const RAW_ITEMS = [
   ["4589904521461", "TOTACHI ATF DEXRON-VI 1л, шт", 1155, "trans"],
   ["20604", "TOTACHI ATF MULTI-VEHICLE 4л, шт", 3722, "trans"],
   ["20601", "TOTACHI ATF MULTI-VEHICLE 1л, шт", 1165, "trans"],
+  ["A3001", "TOTACHI ATF MULTI-VEHICLE LV 1л, шт", 1220, "trans"],
   ["20404", "TOTACHI ATF SP III 4л, шт", 3938, "trans"],
   ["20401", "TOTACHI ATF SP III 1л, шт", 1263, "trans"],
   ["21004", "TOTACHI ATF SP-IV 4л, шт", 3561, "trans"],
@@ -409,19 +728,20 @@ const RAW_ITEMS = [
   ["20201", "TOTACHI ATF TYPE T-IV 1л, шт", 1155, "trans"],
   ["20804", "TOTACHI ATF WS 4л, шт", 4531, "trans"],
   ["20801", "TOTACHI ATF WS 1л, шт", 1435, "trans"],
-  ["12104", "TOTACHI Ultima EcoDrive L SN/CF синт.5w-30 масло мот 4л Оригинальное, шт", 3561, "motor"],
-  ["12101", "TOTACHI Ultima EcoDrive L SN/CF синт.5w-30 масло мот 1л Оригинальное, шт", 1133, "motor"],
-  ["11904", "TOTACHI Grand Touring SN синт.5w-40 масло мот 4л, шт", 3830, "motor"],
-  ["11901", "TOTACHI Grand Touring SN синт.5w-40 масло мот 1л, шт", 1187, "motor"],
-  ["41605", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Green-40C 5л, шт", 1155, "anti"],
-  ["41601", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Green-40C 1л, шт", 295, "anti"],
-  ["41610", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Green-40C 10л, шт", 2086, "anti"],
-  ["41801", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Red-40C 1л, шт", 295, "anti"],
   ["22601", "TOTACHI NIRO PSF Жидкость ГУР 1л прозрачная, шт", 503, "trans"],
   ["G3304", "TOTACHI Масло синт.трансмисс. Ultima LSD Syn-Gear GL-5 75/90 (4л.), шт", 5017, "trans"],
   ["G3301", "TOTACHI Масло синт.трансмисс. Ultima LSD Syn-Gear GL-5 75/90 (1л.), шт", 1564, "trans"],
   ["G3504", "TOTACHI Масло трансмисс.Ultima Syn-Gear GL-4 75/90 4л, шт", 4693, "trans"],
   ["G3501", "TOTACHI Масло трансмисс.Ultima Syn-Gear GL-4 75/90 (1л.), шт", 1457, "trans"],
+  ["60901", "TOTACHI Масло трансмисс.Super Gear минерал. GL-5/MT-1 80/90 (1л.), шт", 590, "trans"],
+  ["60101", "TOTACHI Масло трансмисс.Super Hypoid Gear GL-4 80/90 1л, шт", 771, "trans"],
+  ["41605", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Green-40C 5л, шт", 1155, "anti"],
+  ["41601", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Green-40C 1л, шт", 295, "anti"],
+  ["41602", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Green-40C 2л, шт", 507, "anti"],
+  ["41610", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Green-40C 10л, шт", 2086, "anti"],
+  ["41801", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Red-40C 1л, шт", 295, "anti"],
+  ["90250", "TOTACHI Тормозная жидкость Brake Fluid DOT 4 0,5 л, шт", 291, "brake"],
+  ["90201", "TOTACHI Тормозная жидкость Brake Fluid DOT 4 1л, шт", 514, "brake"],
   ["TO-1190", "TOTACHI фильтр масляный TO-1190, шт", 236, "filters"],
   ["TC1031", "TOTACHI фильтр масляный TC-1031, шт", 250, "filters"],
   ["TC1033", "TOTACHI фильтр масляный TC-1033, шт", 260, "filters"],
@@ -429,48 +749,141 @@ const RAW_ITEMS = [
   ["9A1Z6", "TOTACHI 9A1Z6 очиститель тормозов BREAKE CLEANER (0,65л), шт", 346, "chem"],
   ["9A2Z1", "TOTACHI 9A2Z1 проникающая смазка MULTI-USE TG-40 (0,140 мл), шт", 173, "chem"],
   ["9B1Z6", "TOTACHI 9B1Z6 очиститель системы впуска и карбюратора CARB CLEAN (0,65Л), шт", 313, "chem"],
+  ["9D1Z6", "TOTACHI 9D1Z6 смазка проникающая MULTI-USE TG-40 (0,650 мл), шт", 335, "chem"],
+  ["9G240", "TOTACHI 9G240 Полироль пластика с матовым эффектом 0.4 л, шт", 378, "chem"],
+  ["9J135", "TOTACHI 9J135 проф медная смазка COOPER GREASE SPRAY (0,335л), шт", 281, "chem"],
+  ["9K135", "TOTACHI 9K135 силиконовая смазка SILICONE GREASE SPRAY (0,335л), шт", 270, "chem"],
+  ["9K165", "TOTACHI 9K165 жидкий ключ ANTI-RUST SPRAY (0,650 мл), шт", 324, "chem"],
+  ["9U152", "TOTACHI 9U152 Чернитель шин TIRE POLISH (0,65л), шт", 303, "chem"],
+  ["9W180", "TOTACHI 9W180 MULTI-PURPOSE FOAM CLIANER пенный очист. 650мл, шт", 329, "chem"],
+  ["71240", "TOTACHI смазка консистентная UNILIT GREASE EP2 (blue) 390г, шт", 508, "chem"],
+  ["70904", "TOTACHI смазка пластичная STAR EP2 (red) (397г), шт", 518, "chem"],
   ["0888010705", "TOYOTA Motor oil 5w30 SN п/с мотор.масло 4л ж/б, шт", 6027, "motor"],
   ["0888010706", "TOYOTA Motor oil 5w30 SP мотор.масло 1л Оригинальное, шт", 1730, "motor"],
   ["FV3504-4-E", "FAVORIT FORMEL SUPER 10W40 с молибденом п/с мот. масло 4л, шт", 927, "motor"],
   ["FV3504-5-E", "FAVORIT FORMEL SUPER 10W40 с молибденом п/с мот. масло 5л, шт", 1158, "motor"],
+  ["FV3202-1-E", "FAVORIT 2T Favorit Moto API TC 1л, шт", 356, "motor"],
+  ["FV8202-1-E", "FAVORIT DEXTRON II 1л, шт", 379, "trans"],
+  ["FV8202-4-E", "FAVORIT DEXTRON II 4л, шт", 1274, "trans"],
   ["71243K1YEU", "Petronas масло моторное SYNTIUM PRIME E 5/40 4л, шт", 4985, "motor"],
   ["71243E18EU", "Petronas масло моторное SYNTIUM PRIME E 5/40 1л, шт", 1201, "motor"],
   ["71235K1YEU", "Petronas Масло моторное SYNTIUM PRIME XS 5W-30 4L, шт", 4891, "motor"],
+  ["71232M12EU", "Petronas Масло моторное SYNTIUM PRIME DM 5W-30 5L, шт", 5801, "motor"],
+  ["71235M12EU", "Petronas Масло моторное SYNTIUM PRIME XS 5/30 5л, шт", 5029, "motor"],
+  ["71262MT2MY", "Petronas масло моторное SYNTIUM SUPREME XS 5W-30 5L, шт", 5465, "motor"],
+  ["9069", "Petronas Очиститель системы топливной DURANCE COMPLETE CLEANER 250 мл, шт", 986, "chem"],
+  ["9067", "Petronas Очиститель системы топливной DURANCE DIESEL INJECTORS CLIANER 250 мл, шт", 882, "chem"],
   ["60255/R", "REPSOL ELITE COMPETITION 5W40 API SN/CF 4л, шт", 3465, "motor"],
   ["60256/R", "REPSOL ELITE COMPETITION 5W40 API SN/CF 1л, шт", 1059, "motor"],
   ["6064/R", "REPSOL ELITE INJECTION 10W40 API SL/CF 4л, шт", 2210, "motor"],
   ["6065/R", "REPSOL ELITE INJECTION 10W40 API SL/CF 1л, шт", 651, "motor"],
+  ["60257/R", "REPSOL ELITE EVOLUTION 5W30 API 4л, шт", 4186, "motor"],
+  ["6107/R", "REPSOL ELITE COSMOS F FUEL ECONOMY 5W30 API SL/CF 1л, шт", 844, "motor"],
+  ["REWL099", "RewOil Quality FULL 5w40 (API SM/CF) 60л, шт", 16500, "motor"],
+  ["REWL086", "RewOil Quality Norm 5w30 п/синт. 60л, шт", 14500, "motor"],
+  ["REWL085", "RewOil Quality Norm 5w40 п/синт. 60л, шт", 14500, "motor"],
+  ["REWL055", "RewOil Quality Norm 5w40 синт. 20л, шт", 5000, "motor"],
   ["4605355", "UNIX Моторное масло 5w-40 SN/CF PLATINUM (син.) 4л, шт", 1300, "motor"],
   ["4605348", "UNIX Моторное масло 5w-40 SN/CF PLATINUM (син.) 1л, шт", 370, "motor"],
+  ["4605904-1", "UNIX Моторное масло 5w-40 SN/CF PLATINUM (син.) 5л, шт", 1600, "motor"],
   ["4636823", "UNIX Моторное масло 5w-30 SN/CF LUXE (син.) 4л, шт", 1300, "motor"],
   ["4636816", "UNIX Моторное масло 5w-30 SN/CF LUXE (син.) 1л, шт", 370, "motor"],
+  ["4637035", "UNIX Моторное масло 5w-30 SN/CF LUXE (син.) 50л, шт", 18730, "motor"],
   ["4602491", "UNIX Моторное масло Супер 10W-40 SG/CD 5л, шт", 1300, "motor"],
   ["4602484", "UNIX Моторное масло Супер 10W-40 SG/CD 1 л, шт", 330, "motor"],
+  ["4604792", "UNIX Моторное масло Супер 10W-40 SG/CD 50л, шт", 13050, "motor"],
+  ["4604808", "UNIX Моторное масло Супер 10W-40 SG/CD 216,5 л, шт", 51000, "motor"],
+  ["4601586", "UNIX Моторное масло мин 15W-40 API SF/CC 1л, шт", 290, "motor"],
+  ["4601227", "UNIX Моторное масло мин 15W-40 API SF/CC 4л, шт", 960, "motor"],
+  ["4601609", "UNIX Моторное масло мин 15W-40 API SF/CC 5л, шт", 1240, "motor"],
+  ["4602781", "UNIX Моторное масло мин 20W-50 API SF/CC 1л, шт", 300, "motor"],
+  ["4602804", "UNIX Моторное масло мин 20W-50 API SF/CC 4л, шт", 1140, "motor"],
+  ["4602798", "UNIX Моторное масло мин 20W-50 API SF/CC 5л, шт", 1400, "motor"],
+  ["4603337", "UNIX Масло SUPER 2T 1л, шт", 250, "motor"],
+  ["4605416", "UNIX Масло SUPER 4T SN/CI-4 п/с 1л, шт", 280, "motor"],
+  ["4605478", "UNIX Масло моторное DIESEL 10w-40 CI-4 (п/син.) 20л, шт", 5850, "motor"],
+  ["4632351", "UNIX Масло моторное DIESEL SAE 15W40 API CF-4 20л, шт", 5765, "motor"],
+  ["4605515", "UNIX Масло моторное TURBO DIESEL 10w-40 CF-4/CF/SJ 20л, шт", 4686, "motor"],
+  ["4605607", "UNIX Масло моторное М-10Г2К SAE 30 API CC 20л, шт", 4320, "motor"],
+  ["4600541", "UNIX Масло моторное М-10Г2К SAE 30 API CC 5л, шт", 1100, "motor"],
+  ["4600480", "UNIX Масло моторное М-10ДМ SAE 30 API CD 10л, шт", 2120, "motor"],
+  ["4605560", "UNIX Масло моторное М-10ДМ SAE 30 API CD 20л, шт", 4200, "motor"],
+  ["4600602", "UNIX Масло трансм. М-8В 20w-20 SD/CB 1л, шт", 240, "motor"],
+  ["4600626", "UNIX Масло трансм. М-8В 20w-20 SD/CB 5л, шт", 1100, "motor"],
+  ["4600657", "UNIX Промывочное масло МПА-2 5л, шт", 1090, "motor"],
   ["4605942", "UNIX Масло гидравл ATF DEXRON II 4л, шт", 1330, "trans"],
   ["4605249", "UNIX Масло гидравл ATF DEXRON III 1л, шт", 350, "trans"],
   ["4605904", "UNIX Масло гидравл ATF DEXRON III 4л, шт", 1300, "trans"],
   ["4600664", "UNIX Масло трансм. ТАД-17и SAE 80W-90 1л, шт", 240, "trans"],
+  ["4600671", "UNIX Масло трансм. ТАД-17и SAE 80W-90 3л, шт", 630, "trans"],
+  ["4600824", "UNIX Масло трансм. ТАД-17и SAE 80W-90 5л, шт", 1100, "trans"],
   ["4600688", "UNIX Масло трансм. ТАД-17и SAE 80W-90 10л, шт", 2050, "trans"],
+  ["4600695", "UNIX Масло трансм. ТЭП-15 SAE 90 1л, шт", 190, "trans"],
+  ["4600701", "UNIX Масло трансм. ТЭП-15 SAE 90 3л, шт", 510, "trans"],
+  ["460718", "UNIX Масло трансм. ТЭП-15 SAE 90 5л, шт", 820, "trans"],
+  ["4636458", "UNIX Масло цепное масло SAE 80w90 API GL-3 1л, шт", 300, "trans"],
+  ["4605423", "UNIX Масло гидравлическое МГЕ-46 10л, шт", 1960, "trans"],
+  ["4605447", "UNIX Масло гидравлическое МГЕ-46 30л, шт", 4300, "trans"],
+  ["4600466", "UNIX Масло индустриальное И-20А 10л, шт", 2180, "trans"],
+  ["4605232", "UNIX Масло индустриальное И-20А 1л, шт", 230, "trans"],
+  ["4600473", "UNIX Масло индустриальное И-20А 5л, шт", 1090, "trans"],
+  ["4602071", "UNIX Масло индустриальное И-40А 10л, шт", 2198, "trans"],
+  ["4630876", "UNIX Масло индустриальное И-40А 1л, шт", 235, "trans"],
   ["4632603", "UNIX Литол-24 100 гр, шт", 65, "chem"],
   ["4602187", "UNIX Литол-24 5кг, шт", 1590, "chem"],
+  ["4602200", "UNIX Солидол жировой 5кг, шт", 815, "chem"],
+  ["4602910", "UNIX Солидол жировой 800 гр, шт", 160, "chem"],
   ["4634126", "UNIX ШРУС 100 мл, шт", 88, "chem"],
+  ["4635864", "UNIX ШРУС 250 мл, шт", 177, "chem"],
+  ["4603290", "UNIX ШРУС 800 гр, шт", 490, "chem"],
   ["4606161", "WEZZER Масло трансм. 80W-90 API GL-4/GL-5 4л, шт", 900, "trans"],
   ["4606154", "WEZZER Масло трансм. 80W-90 API GL-4/GL-5 1л, шт", 220, "trans"],
   ["4608196", "WEZER Масло Жидкость ГУР 1л, шт", 255, "trans"],
+  ["4606086", "WEZZER SUPER 4T 10W40 SN/CI-4 (п/син.) 1л, шт", 280, "motor"],
+  ["4605867", "WEZZER Гидромасло марки Р 1л, шт", 255, "trans"],
+  ["4635086", "WEZZER Масло гидравлическое МГЕ-46В 10л, шт", 1970, "trans"],
+  ["4608615", "WEZZER Масло гидравлическое МГЕ-46В 20л, шт", 3880, "trans"],
+  ["4605812", "WEZZER Масло гидравлическое HVLP-46 20л, шт", 4060, "trans"],
   ["40601", "3ton TC-526 Смазка силиконовая 335 мл, шт", 251, "chem"],
   ["40316", "3ton TC-527 Быстрый Старт 520мл, шт", 307, "chem"],
   ["40319", "3ton TC-529 Очиститель тормозных дисков BRAKE PARTSCLEANER 520МЛ, шт", 238, "chem"],
   ["52186", "3ton TC-535 Проникающая смазка DG-40 520 мл, шт", 309, "chem"],
   ["40038", "3ton ТМ-301 5 минутная промывка 354мл, шт", 146, "chem"],
+  ["40235", "3ton ST-300 Country Масло цепное 0,5л, шт", 130, "chem"],
+  ["40238", "3ton ST-502 Country Масло 2Т п/с TC 1л, шт", 403, "motor"],
+  ["40240", "3ton ST-503 Country 4Т МИН. SAE 30 API SG/CD 1л, шт", 360, "motor"],
+  ["40242", "3ton ST-504 Country Масло 4Т п/с 10w40 SJ/CF 1л, шт", 460, "motor"],
+  ["40221", "3ton ST-506 Country Масло КОМПРЕСОРНОЕ 1л, шт", 376, "motor"],
+  ["55263", "3ton ST-508 Country Масло 2Т МИН. API TB 1л с дозатором, шт", 390, "motor"],
+  ["55279", "3ton ТР-127 Полироль фар 110гр, шт", 162, "chem"],
+  ["40053", "3ton ТМ-102 Очиститель двигателя 354 мл, шт", 142, "chem"],
+  ["55277", "3ton ТМ-123 Смазка редукторных передач 100 мл, шт", 189, "chem"],
+  ["52253", "3ton ТМ-545 Универсальный обезжириватель 1000 мл, шт", 264, "chem"],
+  ["52190", "3ton ТН-537 Очиститель-кондиционер кожи (спрей) 550 мл, шт", 163, "chem"],
+  ["40208", "3ton TC-528 Силиконовая смазка, аэрозоль 210 мл, шт", 181, "chem"],
+  ["52220", "3ton TC-545 Универсальный обезжириватель 520 мл, шт", 222, "chem"],
+  ["52245", "3ton TC-565 Очиститель электронных контактов 520мл, шт", 283, "chem"],
+  ["40207", "3ton TC-585 Антискотч удалитель наклеек и следов клея 520мл, шт", 281, "chem"],
+  ["40608", "3ton TC-905 Чернитель покрышек Black Tire 1000 мл, шт", 465, "chem"],
+  ["40020", "3ton ТТ-302 Очиститель инжектора 354мл, шт", 180, "chem"],
+  ["40013", "3ton ТТ-316 Очиститель дизельных форсунок 354 мл, шт", 156, "chem"],
   ["113140", "Grass Ср-во для бесконтактной мойки активная пена Active Foam Power 1л, шт", 486, "chem"],
   ["113121", "Grass Ср-во для бесконтактной мойки Розовая супер пена 6кг, шт", 2080, "chem"],
+  ["116100", "Grass Очиститель двигателя Motor Cleaner 1л, шт", 321, "chem"],
+  ["113120", "Grass Ср-во для бесконтактной мойки Розовая супер пена 6кг эконом, шт", 504, "chem"],
   ["320409", "Kangaroo Profoam ОЧИСТИТЕЛЬ УНИВЕРСАЛЬНЫЙ 2000 600мл, шт", 284, "chem"],
   ["320492", "Kangaroo Profoam ПЕННЫЙ ОЧИСТИТЕЛЬ ИНТЕРЬЕРА 780мл, шт", 829, "chem"],
   ["13-AB-R", "ABRO 13-AB-R Герметик прокладок прозрачный (США) 85 г, шт", 348, "chem"],
   ["6-AB-RW", "ABRO Герметик прокладок серый 999 85 г, шт", 377, "chem"],
+  ["CC-220-RU", "ABRO CC-220-RU Очиститель карбюратора 340г, шт", 347, "chem"],
+  ["FC-650-RW", "ABRO FC-650 Очиститель универсальный пенный 650мл, шт", 372, "chem"],
+  ["RV-495-R", "ABRO RV-495-R Клей для зеркала заднего вида 6 мл, шт", 270, "chem"],
   ["Ln2108", "LAVR 2108 Очиститель карбюратора присадка в бензин 0,310 мл, шт", 448, "chem"],
   ["Ln2109", "LAVR 2109 Очиститель инжекторов присадка в бензин 310 мл, шт", 538, "chem"],
   ["Ln2110", "LAVR 2110 Очиститель форсунок присадка в диз топливо 0,310 мл, шт", 538, "chem"],
+  ["Ln2127-L", "LAVR 2127-L Усилитель моторного топлива присадка в бензин 0,310 мл, шт", 582, "chem"],
+  ["2111", "LAVR Октан корректор в бензин на 40-60 л 310 мл, шт", 513, "chem"],
+  ["2099", "ВМП-АВТО ВЭЛВ Силиконовая смазка 410 мл, шт", 187, "chem"],
   ["172620", "ZIC X7 LS SAE 10W40 API SM/CF Синт.мот.масло 4л, шт", 4483, "motor"],
   ["132620", "ZIC X7 LS SAE 10W40 API SM/CF Синт.мот.масло 1л, шт", 909, "motor"],
   ["172607", "ZIC X7 Diesel SAE 10/40 API CI-4 Синт. моторное масло 6л, шт", 4588, "motor"],
@@ -480,6 +893,7 @@ const RAW_ITEMS = [
   ["132622", "ZIC X5 10W-40 п/с для бензиновых дв легковых авт 1л, шт", 695, "motor"],
   ["162660", "ZIC X5 DIESEL 10W-40 п/с для легкового и коммерч транс API CI-4 4л, шт", 2341, "motor"],
   ["132660", "ZIC X5 DIESEL 10W-40 п/с для легкового и коммерч транс API CI-4 1л, шт", 736, "motor"],
+  ["172660-6", "ZIC X5 DIESEL 10W-40 п/с масло мот 6л, шт", 3663, "motor"],
   ["15CA24", "Castrol Magnatec 10W-40 A3/B4 4 л п/с моторное масло, шт", 3583, "motor"],
   ["153EFD", "Castrol Magnatec Diesel 10w-40 B4 NEW 1 л моторное масло, шт", 945, "motor"],
   ["430700015", "FELIX жидкость ГУР минеральная гидравлическая 0,5л, шт", 248, "trans"],
@@ -490,6 +904,15 @@ const RAW_ITEMS = [
   ["762", "LUXE ф/в LX-409 ВАЗ инжек, шт", 239, "filters"],
   ["783/пр", "LUXE ф/м LX-01-М ВАЗ 2101-2107, шт", 250, "filters"],
   ["784/1", "LUXE ф/м LX-05-М ВАЗ 08-09, шт", 241, "filters"],
+  ["766", "LUXE ф/в LX-2141-В москвич 2141, шт", 140, "filters"],
+  ["763", "LUXE ф/в LX-402-В Волга ГАЗ 24-10 круглый, шт", 276, "filters"],
+  ["798", "LUXE ф/в LX-406-В Газель-Бизнес Евро-3, шт", 407, "filters"],
+  ["768", "LUXE Волга инж. LX-105-В инж. Волга NEW, шт", 362, "filters"],
+  ["779", "LUXE Газель Евро-3 LX-405-В Chrysler, шт", 334, "filters"],
+  ["782", "LUXE ф/в LX-3105-М Волга Газель 406, шт", 275, "filters"],
+  ["OC92021", "ABSEL ф/м OC 92021 (аналог SCT SM 102 LADA), шт", 300, "filters"],
+  ["OC9142", "ABSEL ф/м OC 9142 (аналог SCT SM 101 LADA), шт", 244, "filters"],
+  ["ST342", "SCT ф/топл. SCT 342 CHEVROLET/RENAULT/VW/LOGAN/AVEO/POLO, шт", 265, "filters"],
   ["SM101", "SCT ф/м SM 101 (LADA 21093/2110), шт", 249, "filters"],
   ["SM121", "SCT ф/м SM 121, шт", 306, "filters"],
   ["SM180", "SCT ф/м SM 180, шт", 285, "filters"],
@@ -497,6 +920,10 @@ const RAW_ITEMS = [
   ["7033_SP", "StepUp 7033 SP Жидкость ГУР 946мл, шт", 1322, "trans"],
   ["7039_HG", "Hi-Gear 7039 HG Жидкость ГУР 473мл, шт", 408, "trans"],
   ["7042_HG", "Hi-Gear 7042 HG Жидкость ГУР 1л, шт", 738, "trans"],
+  ["10011", "HighWay Масло моторное 2Т полусинтетика ТС 1л (синий), шт", 525, "motor"],
+  ["10017", "HighWay Масло моторное 4Т полусинтетика 10W40 SJ/CF 1л, шт", 567, "motor"],
+  ["4721/M", "STIHL Масло для двухтактных двигателей HP 1л, шт", 434, "motor"],
+  ["36588", "Аква Макс Вода дистиллированная 1л, шт", 50, "chem"],
   ["550046360", "Shell Helix HX7 10w40 масло полусинт 4л, шт", 2944, "motor"]
 ];
 function calcPrice(basePrice, name, cat) {
@@ -572,14 +999,97 @@ function renderCatalog() {
     return matchCat && matchQ;
   });
 
-  document.getElementById("countInfo").textContent = `Найдено позиций: \${filtered.length} (по брендам по алфавиту)`;
-  list.innerHTML = filtered.map(item => `
-    <div class="item">
-      <div class="item-info">
-        <div class="item-code">Арт: \${item.code}</div>
-        <div class="item-name">\${item.name}</div>
-        <div class="item-cat">\${CAT_LABELS[item.cat] || ""}</div>
-      </div>
-      <div class="item-right">
-        <div class="item-price">\${item.price.toLocaleString("ru-RU")} ₽</div>
-        
+  document.getElementById("countInfo").textContent = "Найдено позиций: " + filtered.length + " (по брендам по алфавиту)";
+  list.innerHTML = filtered.map(item =>
+    '<div class="item">' +
+      '<div class="item-info">' +
+        '<div class="item-code">Арт: ' + item.code + '</div>' +
+        '<div class="item-name">' + item.name + '</div>' +
+        '<div class="item-cat">' + (CAT_LABELS[item.cat] || "") + '</div>' +
+      '</div>' +
+      '<div class="item-right">' +
+        '<div class="item-price">' + item.price.toLocaleString("ru-RU") + ' ₽</div>' +
+        '<button class="add-btn" onclick="addToCart(\'' + item.code + '\')">+ В корзину</button>' +
+      '</div>' +
+    '</div>'
+  ).join("");
+}
+
+function addToCart(code) {
+  const found = ITEMS.find(i => i.code === code);
+  if (!found) return;
+  const inCart = cart.find(c => c.code === code);
+  if (inCart) inCart.qty += 1;
+  else cart.push({ ...found, qty: 1 });
+  updateCartUI();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+}
+
+function changeQty(code, delta) {
+  const idx = cart.findIndex(c => c.code === code);
+  if (idx === -1) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+  const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById("cartCount").textContent = totalQty;
+  const cartList = document.getElementById("cartList");
+
+  if (!cart.length) {
+    cartList.innerHTML = '<p style="color:var(--muted);text-align:center;padding:24px 0;">Корзина пока пуста</p>';
+    document.getElementById("cartTotal").textContent = "";
+    return;
+  }
+
+  cartList.innerHTML = cart.map(item =>
+    '<div class="cart-row">' +
+      '<div style="flex:1;">' +
+        '<div style="font-size:13px;font-weight:600;">' + item.name + '</div>' +
+        '<div style="font-size:12px;color:#4ade80;">' + item.price.toLocaleString("ru-RU") + ' ₽ × ' + item.qty + ' шт.</div>' +
+      '</div>' +
+      '<div class="qty-controls">' +
+        '<button class="qty-btn" onclick="changeQty(\'' + item.code + '\', -1)">-</button>' +
+        '<span>' + item.qty + '</span>' +
+        '<button class="qty-btn" onclick="changeQty(\'' + item.code + '\', 1)">+</button>' +
+      '</div>' +
+    '</div>'
+  ).join("");
+  document.getElementById("cartTotal").textContent = "Итого: " + totalSum.toLocaleString("ru-RU") + " ₽";
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  if (name === "cart") updateCartUI();
+}
+
+function sendVinOrder() {
+  const car = document.getElementById("vinCar").value.trim();
+  const vin = document.getElementById("vinCode").value.trim();
+  const parts = document.getElementById("vinParts").value.trim();
+  const phone = document.getElementById("vinPhone").value.trim();
+  if (!car || !parts) { alert("Укажите автомобиль и нужные запчасти"); return; }
+  const msg = "Запрос по VIN (APSNY MOTORS):\nАвто: " + car + "\nVIN/Frame: " + (vin || "не указан") + "\nЗапчасти: " + parts + "\nКонтакт: " + (phone || "не указан");
+  window.open("https://t.me" + encodeURIComponent(msg), "_blank");
+}
+
+function checkoutCart() {
+  if (!cart.length) { alert("Добавьте товары в корзину"); return; }
+  const phone = document.getElementById("orderPhone").value.trim();
+  const lines = cart.map((i, idx) => (idx + 1) + ". " + i.name + " (" + i.code + ") — " + i.qty + " шт. × " + i.price + " ₽");
+  const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const msg = "Новый заказ APSNY MOTORS:\n" + lines.join("\n") + "\n\nИтого: " + totalSum + " ₽\nКонтакт/Адрес: " + (phone || "не указан");
+  window.open("https://t.me" + encodeURIComponent(msg), "_blank");
+}
+
+renderCatalog();
+</script>
+</body>
+</html>
+
