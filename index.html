@@ -10,30 +10,23 @@
       s.src = ["https:", "", "telegram.org", "js", "telegram-web-app.js"].join("/");
       s.onload = function() {
         if (window.Telegram && window.Telegram.WebApp) {
-          window.Telegram.WebApp.ready();
-          window.Telegram.WebApp.expand();
+          Telegram.WebApp.ready();
+          Telegram.WebApp.expand();
         }
       };
       document.head.appendChild(s);
     })();
   </script>
   <style>
-    :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1c1e21;
-      --muted: #65676b;
-      --blue: #007aff;
-      --blue-dark: #005ecb;
-      --green-bg: #e7f8ed;
-      --green-text: #137333;
-      --border: #dce1e7;
-    }
+    :root { --bg: #f4f6f9; --card: #ffffff; --text: #1c1e21; --muted: #65676b; --blue: #007aff; --blue-dark: #005ecb; --green-bg: #e7f8ed; --green-text: #137333; --border: #dce1e7; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 14px 14px 92px; }
     header { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
-    header h1 { font-size: 18px; margin-bottom: 4px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    header h1 { font-size: 18px; }
     header p { font-size: 13px; color: var(--muted); }
+    .sound-toggle { background: #111827; color: #facc15; border: none; padding: 7px 11px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .sound-toggle.muted { background: #e5e7eb; color: #4b5563; }
     .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
     .vin-card { background: #eef5ff; border: 1.5px solid var(--blue); }
     .label { font-size: 13px; font-weight: 700; margin-bottom: 8px; display: block; }
@@ -58,23 +51,30 @@
     .part-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
     .part-price { font-size: 14.5px; font-weight: 800; color: var(--blue-dark); margin-top: 4px; }
     .add-btn { background: var(--green-bg); color: var(--green-text); border: none; padding: 8px 11px; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
-    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 10; }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 10; cursor: pointer; }
+    .cart-summary { flex: 1; }
     .primary-btn { background: var(--blue); color: #fff; border: none; padding: 12px 15px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
     .outline-btn { background: #fff; color: var(--blue); border: 1.5px solid var(--blue); padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 20; align-items: flex-end; }
     .modal.open { display: flex; }
-    .modal-body { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 16px; max-height: 85vh; overflow-y: auto; }
-    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; }
-    .del-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 4px 8px; font-weight: 600; white-space: nowrap; }
+    .modal-body { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 16px; max-height: 88vh; overflow-y: auto; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; }
+    .cart-item-info { flex: 1; line-height: 1.3; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: #f4f6f9; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .qty-val { font-weight: 700; min-width: 18px; text-align: center; }
+    .del-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 7px; padding: 6px 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .clear-btn { background: none; border: none; color: #b91c1c; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; }
   </style>
 </head>
 <body>
-
 <header>
-  <h1>APSNY MOTORS — Автозапчасти и масла</h1>
-  <p>Подбор по VIN и каталогу с ценами • Доставка по всей Абхазии</p>
+  <div class="header-top">
+    <h1>APSNY MOTORS</h1>
+    <button class="sound-toggle" id="sound-btn" type="button" onclick="toggleSound()">🔊 V8 5.5L: ВКЛ</button>
+  </div>
+  <p>Автозапчасти и масла • Подбор по VIN и прайсу • Доставка по Абхазии</p>
 </header>
-
 <div class="card vin-card">
   <span class="label">🔍 1. Подбор запчастей по VIN или номеру кузова (Frame)</span>
   <div class="sub-hint">Введите VIN (17 знаков) или номер кузова для японских авто (например: JZX100-0012345)</div>
@@ -82,7 +82,6 @@
   <input type="text" id="vin-part" placeholder="Какие запчасти нужны? (например: колодки, ремень ГРМ)" />
   <button class="primary-btn" style="width:100%;" onclick="quickVinOrder()">Узнать цену по VIN →</button>
 </div>
-
 <div class="card">
   <span class="label">2. Выберите автомобиль</span>
   <div class="row" style="margin-bottom:10px;">
@@ -103,7 +102,6 @@
   </select>
   <select id="model" style="margin-bottom:0;"></select>
 </div>
-
 <div class="card">
   <div class="section-header">
     <span class="label">3. Выберите узел или раздел прайса</span>
@@ -120,38 +118,36 @@
   </div>
   <div class="grid" id="nodes"></div>
 </div>
-
 <div class="card">
   <span class="label">🔎 Быстрый поиск по прайсу (масла, антифриз, фильтры, химия)</span>
   <input type="text" id="price-search" placeholder="Например: Totachi, ZIC, Mannol, Sintec, G12, SCT..." oninput="searchPrice()" style="margin-bottom:6px;" />
   <div id="search-results"></div>
 </div>
-
 <div class="card" id="catalog-card" style="display:none;">
   <span class="label" id="node-title">Раздел</span>
   <div class="schema-box" id="schema-box"></div>
   <div id="parts-list"></div>
 </div>
-
 <div class="card">
   <span class="label">Не нашли нужную деталь в прайсе?</span>
   <input type="text" id="custom-part" placeholder="Напишите название детали (например: рулевая рейка)" />
   <button class="outline-btn" onclick="addCustomPart()">+ Добавить свою деталь в заявку</button>
 </div>
-
-<div class="cart-bar">
-  <div>
-    <div style="font-size:12px; color:var(--muted);" id="cart-count">0 позиций</div>
+<div class="cart-bar" onclick="openCart()">
+  <div class="cart-summary">
+    <div style="font-size:12px; color:var(--muted);" id="cart-count">В заявке: 0 позиций</div>
     <div style="font-weight:800; font-size:15px; color:var(--blue-dark);" id="cart-total">0 ₽</div>
   </div>
-  <button class="primary-btn" onclick="openCart()">Оформить заявку →</button>
+  <button class="primary-btn" type="button">Заявка →</button>
 </div>
-
-<div class="modal" id="cart-modal">
+<div class="modal" id="cart-modal" onclick="if(event.target===this) closeCart()">
   <div class="modal-body">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
       <h3 style="font-size:17px;">Ваша заявка (<span id="modal-total">0 ₽</span>)</h3>
-      <button onclick="closeCart()" style="border:none; background:none; font-size:20px;">✕</button>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="clear-btn" onclick="clearCart()">Очистить всё</button>
+        <button onclick="closeCart()" style="border:none; background:none; font-size:20px; cursor:pointer;">✕</button>
+      </div>
     </div>
     <div id="cart-items"></div>
     <div style="margin-top:12px;">
@@ -175,21 +171,89 @@
     </div>
   </div>
 </div>
-
 <script>
+  let soundEnabled = localStorage.getItem("apsny_v8_muted") !== "1";
+  let v8PlayedThisSession = false;
+  let activeAudioCtx = null;
+
+  function updateSoundButton() {
+    const btn = document.getElementById("sound-btn");
+    if (!btn) return;
+    btn.textContent = soundEnabled ? "🔊 V8 5.5L: ВКЛ" : "🔇 Звук ВЫКЛ";
+    btn.classList.toggle("muted", !soundEnabled);
+  }
+
+  function stopV8Sound() {
+    if (activeAudioCtx) { try { activeAudioCtx.close(); } catch (e) {} activeAudioCtx = null; }
+  }
+
+  function playV8Sound(force) {
+    if (!soundEnabled || (!force && v8PlayedThisSession)) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+      stopV8Sound();
+      const ctx = new AudioCtx();
+      activeAudioCtx = ctx;
+      if (ctx.state === "suspended") ctx.resume();
+      if (ctx.state !== "running" && !force) return;
+      v8PlayedThisSession = true;
+      const now = ctx.currentTime, duration = 2.7;
+      const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), subOsc = ctx.createOscillator();
+      osc1.type = "sawtooth"; osc2.type = "sawtooth"; subOsc.type = "triangle";
+
+      osc1.frequency.setValueAtTime(52, now); osc1.frequency.exponentialRampToValueAtTime(165, now + 1.5);
+      osc1.frequency.setValueAtTime(112, now + 1.58); osc1.frequency.exponentialRampToValueAtTime(215, now + 2.45);
+      osc1.frequency.exponentialRampToValueAtTime(75, now + duration);
+
+      osc2.frequency.setValueAtTime(53.5, now); osc2.frequency.exponentialRampToValueAtTime(168, now + 1.5);
+      osc2.frequency.setValueAtTime(114, now + 1.58); osc2.frequency.exponentialRampToValueAtTime(219, now + 2.45);
+      osc2.frequency.exponentialRampToValueAtTime(77, now + duration);
+
+      subOsc.frequency.setValueAtTime(26, now); subOsc.frequency.exponentialRampToValueAtTime(82, now + 1.5);
+      subOsc.frequency.setValueAtTime(56, now + 1.58); subOsc.frequency.exponentialRampToValueAtTime(107, now + 2.45);
+      subOsc.frequency.exponentialRampToValueAtTime(38, now + duration);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass"; filter.Q.value = 3.2;
+      filter.frequency.setValueAtTime(190, now); filter.frequency.exponentialRampToValueAtTime(820, now + 1.5);
+      filter.frequency.setValueAtTime(520, now + 1.58); filter.frequency.exponentialRampToValueAtTime(1150, now + 2.45);
+      filter.frequency.exponentialRampToValueAtTime(220, now + duration);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.01, now); gain.gain.linearRampToValueAtTime(0.26, now + 0.15);
+      gain.gain.setValueAtTime(0.28, now + 1.48); gain.gain.linearRampToValueAtTime(0.14, now + 1.55);
+      gain.gain.linearRampToValueAtTime(0.32, now + 1.7); gain.gain.linearRampToValueAtTime(0.30, now + 2.4);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc1.connect(filter); osc2.connect(filter); subOsc.connect(filter);
+      filter.connect(gain); gain.connect(ctx.destination);
+      osc1.start(now); osc2.start(now); subOsc.start(now);
+      osc1.stop(now + duration); osc2.stop(now + duration); subOsc.stop(now + duration);
+      setTimeout(function() { if (activeAudioCtx === ctx) stopV8Sound(); }, duration * 1000 + 120);
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem("apsny_v8_muted", soundEnabled ? "0" : "1");
+    updateSoundButton();
+    if (soundEnabled) playV8Sound(true); else stopV8Sound();
+  }
+
+  updateSoundButton();
+  window.addEventListener("load", function() { playV8Sound(false); });
+  ["touchstart", "click"].forEach(function(evt) {
+    document.addEventListener(evt, function unlockV8(e) {
+      if (e.target && e.target.id === "sound-btn") return;
+      if (soundEnabled && !v8PlayedThisSession) playV8Sound(true);
+    }, { once: true });
+  });
+
   const MARKUP_PERCENT = 80;
   const MANAGER_USERNAME = "apsny_motors_manager";
-
-  function calcPrice(basePrice) {
-    if (!basePrice) return 0;
-    const raw = basePrice * (1 + MARKUP_PERCENT / 100);
-    return Math.ceil(raw / 10) * 10;
-  }
-
-  function formatRub(num) {
-    if (!num) return "Цена по запросу (VIN)";
-    return num.toLocaleString("ru-RU") + " ₽";
-  }
+  function calcPrice(b) { return b ? Math.ceil((b * (1 + MARKUP_PERCENT / 100)) / 10) * 10 : 0; }
+  function formatRub(n) { return n ? n.toLocaleString("ru-RU") + " ₽" : "Цена по запросу (VIN)"; }
 
   const priceCatalog = [
     { cat: "oils", sub: "Моторные масла", code: "0888010705", name: "TOYOTA Motor oil 5W-30 SN (4л ж/б, Япония)", base: 6027 },
@@ -227,7 +291,10 @@
     { cat: "oils", sub: "Моторные масла", code: "6055/R", name: "REPSOL ELITE COMPETITION 5W-40 API SN/CF (4л)", base: 3465 },
     { cat: "oils", sub: "Моторные масла", code: "4605355", name: "UNIX Моторное масло 5W-40 SN/CF PLATINUM синт. (4л)", base: 1300 },
     { cat: "oils", sub: "Моторные масла", code: "4636823", name: "UNIX Моторное масло 5W-30 SN/CF LUXE синт. (4л)", base: 1300 },
-
+    { cat: "oils", sub: "Моторные масла", code: "4636816", name: "UNIX Моторное масло 5W-30 SN/CF LUXE синт. (1л)", base: 370 },
+    { cat: "oils", sub: "Моторные масла", code: "4605348", name: "UNIX Моторное масло 5W-40 SN/CF PLATINUM синт. (1л)", base: 370 },
+    { cat: "oils", sub: "Моторные масла", code: "4602484", name: "UNIX Моторное масло Супер 10W-40 SG/CD (1л)", base: 330 },
+    { cat: "oils", sub: "Моторные масла", code: "4601586", name: "UNIX Моторное масло мин 15W-40 API SF/CC (1л)", base: 290 },
     { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "20304", name: "TOTACHI ATF Z1 для Honda (4л)", base: 4100 },
     { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "20501", name: "TOTACHI ATF CVT MULTI-TYPE для вариатора (1л)", base: 1468 },
     { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "20904", name: "TOTACHI ATF DEXRON-VI (4л)", base: 3690 },
@@ -241,7 +308,7 @@
     { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "4637509", name: "MICHI ATF III (4л)", base: 2350 },
     { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "4637462", name: "MICHI TRANSMISSION 75W-90 GL-5 (4л)", base: 2560 },
     { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "2389901366", name: "Gazpromneft Super 80W-85 GL-4 трансм. (4л)", base: 1554 },
-
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "4605249", name: "UNIX Масло гидравл ATF DEXRON III (1л)", base: 350 },
     { cat: "cooling", sub: "Антифриз и тосол", code: "41605", name: "TOTACHI Антифриз SuperLong Life Green -40C (5л)", base: 1155 },
     { cat: "cooling", sub: "Антифриз и тосол", code: "41801", name: "TOTACHI Антифриз SuperLong Life Red -40C (1л)", base: 378 },
     { cat: "cooling", sub: "Антифриз и тосол", code: "614503", name: "Sintec Antifreeze Luxe G12+ красный -40 (5кг)", base: 1145 },
@@ -254,7 +321,6 @@
     { cat: "cooling", sub: "Антифриз и тосол", code: "666", name: "LUXE Антифриз GREEN LIFE G11 зелёный (5кг)", base: 1373 },
     { cat: "cooling", sub: "Антифриз и тосол", code: "800600", name: "Антифриз SIBIRIA красный G12 (5л)", base: 882 },
     { cat: "cooling", sub: "Антифриз и тосол", code: "800216", name: "Антифриз SIBIRIA зелёный (5л)", base: 804 },
-
     { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "90250", name: "TOTACHI Тормозная жидкость Brake Fluid DOT-4 (0,5л)", base: 291 },
     { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "90251", name: "TOTACHI Тормозная жидкость Brake Fluid DOT-4 (1л)", base: 514 },
     { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "800717", name: "Тормозная жидкость Дзержинская DOT-4 (0,5л)", base: 149 },
@@ -263,7 +329,6 @@
     { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "22601", name: "TOTACHI NIRO PSF Жидкость ГУР (1л)", base: 503 },
     { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "430700016", name: "FELIX Жидкость ГУР минеральная гидравлическая (1л)", base: 427 },
     { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "7042_HG", name: "Hi-Gear 7042 HG Жидкость ГУР (1л)", base: 738 },
-
     { cat: "engine", sub: "Фильтры в наличии", code: "TO-1190", name: "Фильтр масляный TO-1190 TOTACHI", base: 236 },
     { cat: "engine", sub: "Фильтры в наличии", code: "TC1031", name: "Фильтр масляный TC-1031 TOTACHI", base: 255 },
     { cat: "engine", sub: "Фильтры в наличии", code: "TC1033", name: "Фильтр масляный TC-1033 TOTACHI", base: 260 },
@@ -276,7 +341,6 @@
     { cat: "engine", sub: "Фильтры в наличии", code: "762", name: "Фильтр воздушный LUXE LX-409 ВАЗ инжектор", base: 239 },
     { cat: "engine", sub: "Фильтры в наличии", code: "767", name: "Фильтр воздушный LUXE Волга инжектор LX-105-В", base: 362 },
     { cat: "engine", sub: "Фильтры в наличии", code: "783/пр", name: "Фильтр масляный LUXE LX-01-М ВАЗ 2101-2107", base: 250 },
-
     { cat: "chem", sub: "Автохимия и смазки", code: "9A1Z6", name: "TOTACHI Очиститель тормозов BREAKE CLEANER (0,65л)", base: 346 },
     { cat: "chem", sub: "Автохимия и смазки", code: "9B1Z6", name: "TOTACHI Очиститель впуска и карбюратора CARB CLEAN (0,65л)", base: 313 },
     { cat: "chem", sub: "Автохимия и смазки", code: "9D1Z6", name: "TOTACHI Смазка проникающая MULTI-USE TG-40 (0,65л)", base: 335 },
@@ -305,223 +369,103 @@
   };
 
   const nodesData = {
-    "oils": {
-      title: "Масла и АКПП (Прайс)",
-      svg: `<svg viewBox="0 0 300 100"><rect x="65" y="12" width="52" height="76" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><rect x="60" y="32" width="62" height="5" rx="2" fill="#1e3a8a"/><rect x="60" y="64" width="62" height="5" rx="2" fill="#1e3a8a"/><path d="M91 40C91 40 82 48 82 53C82 57.5 86 61 91 61C96 61 100 57.5 100 53C100 48 91 40 91 40Z" fill="#facc15"/><text x="91" y="25" font-size="11" text-anchor="middle" fill="#fff" font-weight="bold">OIL</text><rect x="155" y="22" width="46" height="62" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="178" y="57" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">ATF</text><rect x="215" y="22" width="46" height="62" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="238" y="57" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">CVT</text></svg>`,
-      usePriceCat: "oils"
-    },
-    "cooling": {
-      title: "Антифризы и тосол",
-      svg: `<svg viewBox="0 0 300 100"><rect x="75" y="15" width="110" height="70" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="130" y="54" font-size="13" text-anchor="middle" fill="#1e40af" font-weight="bold">G11 / G12 / Тосол</text><circle cx="230" cy="50" r="22" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="230" y="54" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">-40°C</text></svg>`,
-      usePriceCat: "cooling"
-    },
-    "brakes": {
-      title: "Тормозная и ГУР",
-      svg: `<svg viewBox="0 0 300 100"><circle cx="120" cy="50" r="36" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><circle cx="120" cy="50" r="14" fill="#fff" stroke="#475569" stroke-width="2"/><rect x="180" y="22" width="54" height="58" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="207" y="55" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">DOT-4</text></svg>`,
-      usePriceCat: "brakes",
-      extraParts: [
-        { name: "Тормозные колодки передние / задние (подбор по авто)", desc: "NIBK / Sangsin / TRW / Оригинал", base: 0 },
-        { name: "Тормозные диски (подбор по авто)", desc: "Brembo / TRW / ATE / Оригинал", base: 0 }
-      ]
-    },
-    "engine": {
-      title: "Фильтры и двигатель",
-      svg: `<svg viewBox="0 0 300 100"><rect x="70" y="22" width="160" height="56" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="45" cy="50" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="45" y="54" font-size="10" text-anchor="middle" fill="#1e40af" font-weight="bold">ГРМ</text><circle cx="255" cy="50" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="255" y="54" font-size="10" text-anchor="middle" fill="#1e40af" font-weight="bold">ТО</text></svg>`,
-      usePriceCat: "engine",
-      extraParts: [
-        { name: "Комплект ГРМ / свечи / прокладки (подбор по VIN)", desc: "Оригинал и проверенные аналоги", base: 0 }
-      ]
-    },
-    "chem": {
-      title: "Автохимия и смазки",
-      svg: `<svg viewBox="0 0 300 100"><rect x="85" y="20" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="107" y="56" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">LAVR</text><rect x="145" y="20" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="167" y="56" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">RW-40</text><rect x="205" y="20" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="227" y="56" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">ABRO</text></svg>`,
-      usePriceCat: "chem"
-    },
-    "suspension": {
-      title: "Ходовая и кузов (VIN)",
-      svg: `<svg viewBox="0 0 300 100"><line x1="40" y1="80" x2="260" y2="80" stroke="#475569" stroke-width="4"/><rect x="85" y="18" width="24" height="60" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><polygon points="130,77 210,77 185,50" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><circle cx="235" cy="60" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/></svg>`,
-      extraParts: [
-        { name: "Амортизаторы передние / задние", desc: "KYB / Sachs / Оригинал — расчёт по VIN", base: 0 },
-        { name: "Рычаги подвески / шаровые / сайлентблоки", desc: "CTR / Lemforder / 555 — расчёт по VIN", base: 0 },
-        { name: "Ступичный подшипник / стойки стабилизатора", desc: "Koyo / NSK / SKF — расчёт по VIN", base: 0 },
-        { name: "Кузовные детали, оптика, радиаторы, АКБ", desc: "Новые и контрактные под заказ", base: 0 }
-      ]
-    }
+    "oils": { title: "Масла и АКПП (Прайс)", svg: `<svg viewBox="0 0 300 100"><rect x="65" y="12" width="52" height="76" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><rect x="60" y="32" width="62" height="5" rx="2" fill="#1e3a8a"/><rect x="60" y="64" width="62" height="5" rx="2" fill="#1e3a8a"/><path d="M91 40C91 40 82 48 82 53C82 57.5 86 61 91 61C96 61 100 57.5 100 53C100 48 91 40 91 40Z" fill="#facc15"/><text x="91" y="25" font-size="11" text-anchor="middle" fill="#fff" font-weight="bold">OIL</text><rect x="155" y="22" width="46" height="62" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="178" y="57" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">ATF</text><rect x="215" y="22" width="46" height="62" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="238" y="57" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">CVT</text></svg>`, usePriceCat: "oils" },
+    "cooling": { title: "Антифризы и тосол", svg: `<svg viewBox="0 0 300 100"><rect x="75" y="15" width="110" height="70" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="130" y="54" font-size="13" text-anchor="middle" fill="#1e40af" font-weight="bold">G11 / G12 / Тосол</text><circle cx="230" cy="50" r="22" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="230" y="54" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">-40°C</text></svg>`, usePriceCat: "cooling" },
+    "brakes": { title: "Тормозная и ГУР", svg: `<svg viewBox="0 0 300 100"><circle cx="120" cy="50" r="36" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><circle cx="120" cy="50" r="14" fill="#fff" stroke="#475569" stroke-width="2"/><rect x="180" y="22" width="54" height="58" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="207" y="55" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">DOT-4</text></svg>`, usePriceCat: "brakes", extraParts: [{ name: "Тормозные колодки передние / задние (подбор по авто)", desc: "NIBK / Sangsin / TRW / Оригинал", base: 0 }, { name: "Тормозные диски (подбор по авто)", desc: "Brembo / TRW / ATE / Оригинал", base: 0 }] },
+    "engine": { title: "Фильтры и двигатель", svg: `<svg viewBox="0 0 300 100"><rect x="70" y="22" width="160" height="56" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="45" cy="50" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="45" y="54" font-size="10" text-anchor="middle" fill="#1e40af" font-weight="bold">ГРМ</text><circle cx="255" cy="50" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="255" y="54" font-size="10" text-anchor="middle" fill="#1e40af" font-weight="bold">ТО</text></svg>`, usePriceCat: "engine", extraParts: [{ name: "Комплект ГРМ / свечи / прокладки (подбор по VIN)", desc: "Оригинал и проверенные аналоги", base: 0 }] },
+    "chem": { title: "Автохимия и смазки", svg: `<svg viewBox="0 0 300 100"><rect x="85" y="20" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="107" y="56" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">LAVR</text><rect x="145" y="20" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="167" y="56" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">RW-40</text><rect x="205" y="20" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="227" y="56" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">ABRO</text></svg>`, usePriceCat: "chem" },
+    "suspension": { title: "Ходовая и кузов (VIN)", svg: `<svg viewBox="0 0 300 100"><line x1="40" y1="80" x2="260" y2="80" stroke="#475569" stroke-width="4"/><rect x="85" y="18" width="24" height="60" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><polygon points="130,77 210,77 185,50" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><circle cx="235" cy="60" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/></svg>`, extraParts: [{ name: "Амортизаторы передние / задние", desc: "KYB / Sachs / Оригинал — расчёт по VIN", base: 0 }, { name: "Рычаги подвески / шаровые / сайлентблоки", desc: "CTR / Lemforder / 555 — расчёт по VIN", base: 0 }, { name: "Ступичный подшипник / стойки стабилизатора", desc: "Koyo / NSK / SKF — расчёт по VIN", base: 0 }, { name: "Кузовные детали, оптика, радиаторы, АКБ", desc: "Новые и контрактные под заказ", base: 0 }] }
   };
 
-  let wheel = "Левый руль";
-  let cart = [];
-
-  function setWheel(val) {
-    wheel = val;
-    document.getElementById("wheel-left").classList.toggle("active", val === "Левый руль");
-    document.getElementById("wheel-right").classList.toggle("active", val === "Правый руль");
-  }
-
-  function updateModels() {
-    const brand = document.getElementById("brand").value;
-    const modelSelect = document.getElementById("model");
-    modelSelect.innerHTML = modelsByBrand[brand].map(m => `<option value="${m}">${m}</option>`).join("");
-  }
-
-  function renderNodes() {
-    const container = document.getElementById("nodes");
-    container.innerHTML = Object.keys(nodesData).map(key =>
-      `<button class="node-btn" id="btn-${key}" onclick="selectNode('${key}')">${nodesData[key].title}</button>`
-    ).join("");
-  }
+  let wheel = "Левый руль", cart = [];
+  function sortByLowestPrice(items) { return items.slice().sort((a, b) => (a.base > 0 ? a.base : 9999999) - (b.base > 0 ? b.base : 9999999)); }
+  function setWheel(val) { wheel = val; document.getElementById("wheel-left").classList.toggle("active", val === "Левый руль"); document.getElementById("wheel-right").classList.toggle("active", val === "Правый руль"); }
+  function updateModels() { const b = document.getElementById("brand").value; document.getElementById("model").innerHTML = modelsByBrand[b].map(m => `<option value="${m}">${m}</option>`).join(""); }
+  function renderNodes() { document.getElementById("nodes").innerHTML = Object.keys(nodesData).map(k => `<button class="node-btn" id="btn-${k}" onclick="selectNode('${k}')">${nodesData[k].title}</button>`).join(""); }
 
   function renderPartCard(item) {
-    const finalPrice = calcPrice(item.base);
-    const subText = item.code ? `Артикул: ${item.code} • ${item.sub || ""}` : (item.desc || "");
-    const safeName = item.name.replace(/'/g, "\\'");
-    return `
-      <div class="part-item">
-        <div class="part-info">
-          <div class="part-name">${item.name}</div>
-          <div class="part-sub">${subText}</div>
-          <div class="part-price">${formatRub(finalPrice)}</div>
-        </div>
-        <button class="add-btn" onclick="addToCart('${safeName}', ${finalPrice})">+ В заявку</button>
-      </div>
-    `;
+    const fp = calcPrice(item.base);
+    const sub = item.code ? `Артикул: ${item.code} • ${item.sub || ""}` : (item.desc || "");
+    const safe = item.name.replace(/'/g, "\\'");
+    return `<div class="part-item"><div class="part-info"><div class="part-name">${item.name}</div><div class="part-sub">${sub}</div><div class="part-price">${formatRub(fp)}</div></div><button class="add-btn" onclick="addToCart('${safe}', ${fp})">+ В заявку</button></div>`;
   }
 
   function selectNode(key) {
     document.querySelectorAll(".node-btn").forEach(b => b.classList.remove("active"));
-    const activeBtn = document.getElementById("btn-" + key);
-    if (activeBtn) activeBtn.classList.add("active");
+    const ab = document.getElementById("btn-" + key); if (ab) ab.classList.add("active");
     const node = nodesData[key];
     document.getElementById("catalog-card").style.display = "block";
-    document.getElementById("node-title").textContent = node.title;
+    document.getElementById("node-title").textContent = node.title + " (от меньшей цены)";
     document.getElementById("schema-box").innerHTML = node.svg;
-
-    let items = [];
-    if (node.usePriceCat) {
-      items = priceCatalog.filter(p => p.cat === node.usePriceCat);
-    }
-    if (node.extraParts) {
-      items = items.concat(node.extraParts);
-    }
-    document.getElementById("parts-list").innerHTML = items.map(renderPartCard).join("");
+    let items = node.usePriceCat ? priceCatalog.filter(p => p.cat === node.usePriceCat) : [];
+    if (node.extraParts) items = items.concat(node.extraParts);
+    document.getElementById("parts-list").innerHTML = sortByLowestPrice(items).map(renderPartCard).join("");
     document.getElementById("catalog-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function searchPrice() {
     const q = document.getElementById("price-search").value.trim().toLowerCase();
     const box = document.getElementById("search-results");
-    if (q.length < 2) {
-      box.innerHTML = "";
-      return;
-    }
-    const found = priceCatalog.filter(p =>
-      p.name.toLowerCase().includes(q) ||
-      p.code.toLowerCase().includes(q) ||
-      p.sub.toLowerCase().includes(q)
-    );
-    if (found.length === 0) {
-      box.innerHTML = `<div class="sub-hint" style="margin-top:6px;">Ничего не найдено. Добавьте нужную деталь в поле ниже или отправьте VIN.</div>`;
-      return;
-    }
-    box.innerHTML = found.slice(0, 15).map(renderPartCard).join("");
+    if (q.length < 2) { box.innerHTML = ""; return; }
+    const found = sortByLowestPrice(priceCatalog.filter(p => p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || p.sub.toLowerCase().includes(q)));
+    box.innerHTML = found.length === 0 ? `<div class="sub-hint" style="margin-top:6px;">Ничего не найдено. Добавьте деталь ниже или отправьте VIN.</div>` : found.slice(0, 15).map(renderPartCard).join("");
   }
 
   function addToCart(name, price) {
-    cart.push({ name: name, price: price || 0 });
+    const ex = cart.find(i => i.name === name && i.price === (price || 0));
+    if (ex) ex.qty += 1; else cart.push({ name: name, price: price || 0, qty: 1 });
     updateCartUI();
-    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) {
-      Telegram.WebApp.HapticFeedback.impactOccurred("light");
-    }
+    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) Telegram.WebApp.HapticFeedback.impactOccurred("light");
   }
 
-  function addCustomPart() {
-    const input = document.getElementById("custom-part");
-    const val = input.value.trim();
-    if (!val) return alert("Напишите название детали");
-    cart.push({ name: val, price: 0 });
-    input.value = "";
-    updateCartUI();
-  }
-
-  function getTotalSum() {
-    return cart.reduce((acc, item) => acc + (item.price || 0), 0);
-  }
+  function addCustomPart() { const inp = document.getElementById("custom-part"), v = inp.value.trim(); if (!v) return alert("Напишите название детали"); addToCart(v, 0); inp.value = ""; }
+  function getTotalCount() { return cart.reduce((a, i) => a + i.qty, 0); }
+  function getTotalSum() { return cart.reduce((a, i) => a + (i.price || 0) * i.qty, 0); }
 
   function updateCartUI() {
-    document.getElementById("cart-count").textContent = cart.length + " позиций";
-    const total = getTotalSum();
-    document.getElementById("cart-total").textContent = total > 0 ? total.toLocaleString("ru-RU") + " ₽" : "Расчёт по VIN";
+    const c = getTotalCount(), t = getTotalSum();
+    document.getElementById("cart-count").textContent = c > 0 ? `В заявке: ${c} шт. (нажмите, чтобы открыть)` : "В заявке: 0 позиций";
+    document.getElementById("cart-total").textContent = t > 0 ? t.toLocaleString("ru-RU") + " ₽" : "0 ₽";
   }
 
-  function openCart() {
-    if (cart.length === 0) return alert("Добавьте хотя бы одну позицию в заявку");
-    const total = getTotalSum();
-    document.getElementById("modal-total").textContent = total > 0 ? total.toLocaleString("ru-RU") + " ₽" : "по запросу";
-    const itemsDiv = document.getElementById("cart-items");
-    itemsDiv.innerHTML = cart.map((item, idx) => `
-      <div class="cart-row">
-        <span>${idx + 1}. ${item.name} — <b>${item.price > 0 ? item.price.toLocaleString("ru-RU") + " ₽" : "по VIN"}</b></span>
-        <button class="del-btn" onclick="removeItem(${idx})">Удалить</button>
-      </div>
-    `).join("");
-    document.getElementById("cart-modal").classList.add("open");
+  function renderCartModal() {
+    const t = getTotalSum();
+    document.getElementById("modal-total").textContent = t > 0 ? t.toLocaleString("ru-RU") + " ₽" : "по запросу";
+    const div = document.getElementById("cart-items");
+    if (cart.length === 0) { div.innerHTML = `<div class="sub-hint" style="padding:12px 0;">Заявка пуста. Выберите масла или детали из каталога.</div>`; return; }
+    div.innerHTML = cart.map((item, idx) => {
+      const s = item.price > 0 ? (item.price * item.qty).toLocaleString("ru-RU") + " ₽" : "по VIN";
+      return `<div class="cart-row"><div class="cart-item-info"><div><b>${idx + 1}. ${item.name}</b></div><div style="color:var(--blue-dark); font-weight:700; margin-top:2px;">${s}</div></div><div class="qty-controls"><button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button><span class="qty-val">${item.qty}</span><button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button><button class="del-btn" onclick="removeItem(${idx})">✕</button></div></div>`;
+    }).join("");
   }
 
-  function closeCart() {
-    document.getElementById("cart-modal").classList.remove("open");
-  }
-
-  function removeItem(idx) {
-    cart.splice(idx, 1);
-    updateCartUI();
-    if (cart.length === 0) closeCart();
-    else openCart();
-  }
+  function openCart() { renderCartModal(); document.getElementById("cart-modal").classList.add("open"); }
+  function closeCart() { document.getElementById("cart-modal").classList.remove("open"); }
+  function changeQty(idx, d) { cart[idx].qty += d; if (cart[idx].qty <= 0) cart.splice(idx, 1); updateCartUI(); renderCartModal(); }
+  function removeItem(idx) { cart.splice(idx, 1); updateCartUI(); renderCartModal(); }
+  function clearCart() { cart = []; updateCartUI(); renderCartModal(); }
 
   function openTelegramChat(text) {
     const url = ["https:", "", "t.me", MANAGER_USERNAME].join("/") + "?text=" + encodeURIComponent(text);
-    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
-      Telegram.WebApp.openTelegramLink(url);
-    } else {
-      window.open(url, "_blank");
-    }
+    if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) Telegram.WebApp.openTelegramLink(url);
+    else window.open(url, "_blank");
   }
 
   function quickVinOrder() {
     const vin = document.getElementById("vin").value.trim().toUpperCase();
     const part = document.getElementById("vin-part").value.trim();
     if (!vin) return alert("Введите VIN или номер кузова (Frame)");
-    const text = [
-      "🔍 ПОДБОР ПО VIN / FRAME — APSNY MOTORS",
-      `VIN / Frame: ${vin}`,
-      `Что нужно: ${part || "Нужна консультация менеджера"}`
-    ].join("\n");
-    openTelegramChat(text);
+    openTelegramChat(["🔍 ПОДБОР ПО VIN / FRAME — APSNY MOTORS", "VIN / Frame: " + vin, "Что нужно: " + (part || "Нужна консультация менеджера")].join("\n"));
   }
 
   function sendOrder() {
-    const brand = document.getElementById("brand").value;
-    const model = document.getElementById("model").value;
+    if (cart.length === 0) return alert("Добавьте хотя бы одну позицию в заявку");
+    const brand = document.getElementById("brand").value, model = document.getElementById("model").value;
     const vin = document.getElementById("vin").value.trim().toUpperCase() || "Не указан";
-    const city = document.getElementById("city").value;
-    const phone = document.getElementById("phone").value.trim() || "Не указан";
-    const tier = document.getElementById("tier").value;
-    const total = getTotalSum();
-
-    const text = [
-      "🚗 НОВАЯ ЗАЯВКА — APSNY MOTORS",
-      `Авто: ${brand} ${model} (${wheel})`,
-      `VIN / Frame: ${vin}`,
-      `Город: ${city}`,
-      `Телефон: ${phone}`,
-      `Вариант: ${tier}`,
-      "",
-      "Выбранные позиции:",
-      ...cart.map((item, i) => `${i + 1}. ${item.name} (${item.price > 0 ? item.price.toLocaleString("ru-RU") + " ₽" : "расчёт по VIN"})`),
-      "",
-      total > 0 ? `Итого по прайсу: ${total.toLocaleString("ru-RU")} ₽` : "Итого: расчёт по VIN"
-    ].join("\n");
-
+    const city = document.getElementById("city").value, phone = document.getElementById("phone").value.trim() || "Не указан";
+    const tier = document.getElementById("tier").value, total = getTotalSum();
+    const lines = cart.map((item, i) => `${i + 1}. ${item.name} × ${item.qty} шт. (${item.price > 0 ? (item.price * item.qty).toLocaleString("ru-RU") + " ₽" : "расчёт по VIN"})`);
+    const text = ["🚗 НОВАЯ ЗАЯВКА — APSNY MOTORS", `Авто: ${brand} ${model} (${wheel})`, `VIN / Frame: ${vin}`, `Город: ${city}`, `Телефон: ${phone}`, `Вариант: ${tier}`, "", "Выбранные позиции:"].concat(lines).concat(["", total > 0 ? `Итого по прайсу: ${total.toLocaleString("ru-RU")} ₽` : "Итого: расчёт по VIN"]).join("\n");
     openTelegramChat(text);
   }
 
