@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>APSNY MOTORS — Автозапчасти в Абхазии</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -13,6 +12,8 @@
       --muted: #65676b;
       --blue: #007aff;
       --blue-dark: #005ecb;
+      --green-bg: #e7f8ed;
+      --green-text: #137333;
       --border: #dce1e7;
     }
 
@@ -133,19 +134,48 @@
       text-transform: uppercase;
     }
 
+    .vin-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .vin-box input {
+      margin-bottom: 0;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .car-detected {
+      display: none;
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .car-status {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
     .wheel-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .wheel-btn {
-      padding: 12px;
+      padding: 11px;
       border: 1.5px solid var(--border);
       border-radius: 12px;
       background: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       color: var(--text);
@@ -175,14 +205,14 @@
 
     textarea {
       resize: vertical;
-      min-height: 90px;
+      min-height: 85px;
     }
 
     .quick-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .tag {
@@ -193,10 +223,6 @@
       font-size: 13px;
       color: var(--text);
       cursor: pointer;
-    }
-
-    .tag:active {
-      background: #dce1e7;
     }
 
     .btn-submit {
@@ -218,7 +244,7 @@
   <div class="welcome-screen" id="welcomeScreen">
     <div class="badge">АБХАЗИЯ • В НАЛИЧИИ И ПОД ЗАКАЗ</div>
     <h1>APSNY MOTORS</h1>
-    <p>Подбор автозапчастей для автомобилей с правым и левым рулём. Узнайте цену и наличие за 5 минут.</p>
+    <p>Подбор автозапчастей для правого и левого руля. Узнайте цену и наличие за 5 минут.</p>
     <button class="btn-blue" onclick="openShop()">ОТКРЫТЬ МАГАЗИН</button>
   </div>
 
@@ -229,15 +255,19 @@
     </div>
 
     <div class="card">
-      <span class="label">1. Расположение руля</span>
+      <span class="label">1. VIN или номер кузова из техпаспорта</span>
+      <div class="vin-box">
+        <input type="text" id="vinCode" placeholder="Например: GRX120-0012345 или 17 знаков VIN" oninput="detectCar(this.value)" />
+      </div>
+      <div class="car-status" id="carStatus">Введите код из техпаспорта — авто определится автоматически</div>
+      <div class="car-detected" id="carDetected"></div>
+
+      <span class="label">2. Автомобиль и руль</span>
       <div class="wheel-switch">
         <button type="button" class="wheel-btn active" id="btnRight" onclick="setWheel('Правый руль (Япония)')">🇯🇵 Правый руль</button>
         <button type="button" class="wheel-btn" id="btnLeft" onclick="setWheel('Левый руль')">🌍 Левый руль</button>
       </div>
-
-      <span class="label">2. Автомобиль</span>
-      <input type="text" id="carModel" placeholder="Марка, модель и год (напр. Toyota Camry 2015)" />
-      <input type="text" id="vinCode" placeholder="VIN или номер кузова / Frame (если есть)" />
+      <input type="text" id="carModel" placeholder="Марка, модель и год (заполнится само или вручную)" />
 
       <span class="label">3. Какие запчасти нужны?</span>
       <div class="quick-tags">
@@ -266,10 +296,46 @@
   </div>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    (function() {
+      const s = document.createElement('script');
+      s.src = ['https://', 'telegram', '.org/js/', 'telegram-web-app.js'].join('');
+      s.onload = function() {
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.expand();
+        }
+      };
+      document.head.appendChild(s);
+    })();
 
     let selectedWheel = 'Правый руль (Япония)';
+    let vinTimer = null;
+
+    const jdmFrames = {
+      'GRX120': 'Toyota Mark X (120)', 'GRX121': 'Toyota Mark X (120)', 'GRX130': 'Toyota Mark X (130)',
+      'JZX90': 'Toyota Mark II / Chaser / Cresta (90)', 'JZX100': 'Toyota Mark II / Chaser / Cresta (100)', 'JZX110': 'Toyota Mark II (110)',
+      'ACV30': 'Toyota Camry (30)', 'ACV40': 'Toyota Camry (40)', 'AVV50': 'Toyota Camry (50)', 'AXVH70': 'Toyota Camry (70)',
+      'ZVW30': 'Toyota Prius (30)', 'ZVW50': 'Toyota Prius (50)', 'NHW20': 'Toyota Prius (20)',
+      'NCP50': 'Toyota Probox / Succeed', 'NCP51': 'Toyota Probox / Succeed', 'NCP58': 'Toyota Probox / Succeed',
+      'NZE121': 'Toyota Corolla / Fielder', 'NZE141': 'Toyota Corolla / Fielder', 'NZE161': 'Toyota Corolla / Fielder',
+      'ZRR70': 'Toyota Noah / Voxy (70)', 'ZRR80': 'Toyota Noah / Voxy (80)', 'AZR60': 'Toyota Noah / Voxy (60)',
+      'ANH10': 'Toyota Alphard (10)', 'ANH20': 'Toyota Alphard / Vellfire (20)', 'AGH30': 'Toyota Alphard / Vellfire (30)',
+      'GRS180': 'Toyota Crown (180)', 'GRS182': 'Toyota Crown (180)', 'GRS200': 'Toyota Crown (200)', 'GRS210': 'Toyota Crown (210)',
+      'MCU30': 'Toyota Harrier (30)', 'ACU30': 'Toyota Harrier (30)', 'ZSU60': 'Toyota Harrier (60)',
+      'KSP90': 'Toyota Vitz', 'SCP90': 'Toyota Vitz', 'NSP130': 'Toyota Vitz',
+      'NHP10': 'Toyota Aqua', 'ZGE20': 'Toyota Wish', 'ZNE10': 'Toyota Wish',
+      'UZJ100': 'Toyota Land Cruiser 100', 'URJ202': 'Toyota Land Cruiser 200', 'GRJ120': 'Toyota Land Cruiser Prado 120', 'TRJ150': 'Toyota Land Cruiser Prado 150',
+      'GSE20': 'Lexus IS250', 'GRS191': 'Lexus GS350', 'USF40': 'Lexus LS460', 'GGL10': 'Lexus RX350',
+      'GD1': 'Honda Fit', 'GE6': 'Honda Fit', 'GK3': 'Honda Fit', 'GP5': 'Honda Fit Hybrid',
+      'GB3': 'Honda Freed', 'GB5': 'Honda Freed', 'RG1': 'Honda Stepwgn', 'RK1': 'Honda Stepwgn', 'RP3': 'Honda Stepwgn',
+      'RB1': 'Honda Odyssey', 'RB3': 'Honda Odyssey', 'RC1': 'Honda Odyssey',
+      'CU2': 'Honda Accord', 'CL7': 'Honda Accord', 'RU3': 'Honda Vezel',
+      'C25': 'Nissan Serena', 'C26': 'Nissan Serena', 'C27': 'Nissan Serena',
+      'E51': 'Nissan Elgrand', 'E52': 'Nissan Elgrand', 'J31': 'Nissan Teana', 'J32': 'Nissan Teana',
+      'T31': 'Nissan X-Trail', 'T32': 'Nissan X-Trail', 'Z11': 'Nissan Cube', 'Z12': 'Nissan Cube', 'E12': 'Nissan Note', 'ZE0': 'Nissan Leaf',
+      'BP5': 'Subaru Legacy', 'BL5': 'Subaru Legacy B4', 'BR9': 'Subaru Legacy', 'SH5': 'Subaru Forester', 'SJ5': 'Subaru Forester', 'SG5': 'Subaru Forester',
+      'DE3FS': 'Mazda Demio', 'DJ3FS': 'Mazda Demio', 'GH5FS': 'Mazda Atenza', 'GJ2FP': 'Mazda Atenza', 'KE2FW': 'Mazda CX-5',
+      'CV5W': 'Mitsubishi Delica D:5', 'CW5W': 'Mitsubishi Outlander', 'GF7W': 'Mitsubishi Outlander'
+    };
 
     function openShop() {
       document.getElementById('welcomeScreen').style.display = 'none';
@@ -292,9 +358,67 @@
       area.value = area.value ? area.value + ', ' + text : text;
     }
 
+    function showFound(text, isRightHand) {
+      const box = document.getElementById('carDetected');
+      const status = document.getElementById('carStatus');
+      box.style.display = 'block';
+      box.textContent = '✅ Найдено: ' + text;
+      status.style.display = 'none';
+      document.getElementById('carModel').value = text;
+      setWheel(isRightHand ? 'Правый руль (Япония)' : 'Левый руль');
+    }
+
+    function detectCar(raw) {
+      clearTimeout(vinTimer);
+      const code = raw.trim().toUpperCase().replace(/\s+/g, '');
+      const box = document.getElementById('carDetected');
+      const status = document.getElementById('carStatus');
+
+      if (!code) {
+        box.style.display = 'none';
+        status.style.display = 'block';
+        status.textContent = 'Введите код из техпаспорта — авто определится автоматически';
+        return;
+      }
+
+      const prefix = code.split('-')[0];
+      if (jdmFrames[prefix]) {
+        showFound(jdmFrames[prefix], true);
+        return;
+      }
+
+      if (code.length === 17 && !code.includes('-')) {
+        status.style.display = 'block';
+        status.textContent = '⏳ Ищем автомобиль по VIN...';
+        vinTimer = setTimeout(() => {
+          const vinApi = ['https://', 'vpic.nhtsa.', 'dot.gov/api/vehicles/DecodeVinValues/', code, '?format=json'].join('');
+          fetch(vinApi)
+            .then(r => r.json())
+            .then(data => {
+              const item = data.Results && data.Results[0];
+              if (item && item.Make && item.Model) {
+                const carName = `${item.Make} ${item.Model} ${item.ModelYear || ''}`.trim();
+                showFound(carName, false);
+              } else {
+                box.style.display = 'none';
+                status.style.display = 'block';
+                status.textContent = 'Не удалось определить автоматически — напишите марку вручную ниже';
+              }
+            })
+            .catch(() => {
+              status.textContent = 'Введите марку и модель вручную ниже';
+            });
+        }, 400);
+      } else {
+        box.style.display = 'none';
+        status.style.display = 'block';
+        status.textContent = 'Продолжайте ввод (17 знаков VIN или номер кузова, напр. GRX120-...)';
+      }
+    }
+
     function sendOrder() {
       const car = document.getElementById('carModel').value.trim();
-      const vin = document.getElementById('vinCode').value.trim();
+      const vin = document.getElementById('vinCode').value.trim().toUpperCase();
       const parts = document.getElementById('partsList').value.trim();
       const city = document.getElementById('city').value;
 
@@ -305,16 +429,18 @@
 
       const message =
         `🚗 Заявка APSNY MOTORS\n` +
-        `• Руль: ${selectedWheel}\n` +
-        `• Авто: ${car}\n` +
         `• VIN/Кузов: ${vin || 'Не указан'}\n` +
+        `• Авто: ${car}\n` +
+        `• Руль: ${selectedWheel}\n` +
         `• Запчасти: ${parts}\n` +
         `• Город: ${city}`;
 
-      const domain = 't.me';
-      const user = 'apsny_motors_manager';
-      const url = `https://${domain}/${user}?text=${encodeURIComponent(message)}`;
-      tg.openTelegramLink(url);
+      const url = ['https://', 't.me/', 'apsny_motors_manager?text=', encodeURIComponent(message)].join('');
+      if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
     }
   </script>
 </body>
