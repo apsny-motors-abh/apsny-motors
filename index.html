@@ -43,6 +43,8 @@
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .node-btn { padding: 12px 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff; text-align: left; font-size: 13px; font-weight: 600; cursor: pointer; }
     .node-btn.active { border-color: var(--blue); background: #eef5ff; color: var(--blue-dark); }
+    .node-btn.full-span { grid-column: 1 / -1; background: #f0f9ff; border-color: #7dd3fc; color: #0369a1; text-align: center; }
+    .node-btn.full-span.active { background: var(--blue); color: #fff; border-color: var(--blue); }
     .schema-box { background: #f8fafc; border: 1px dashed var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; text-align: center; }
     .schema-box svg { max-width: 100%; height: 105px; }
     .part-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -104,7 +106,7 @@
 </div>
 <div class="card">
   <div class="section-header">
-    <span class="label">3. Выберите узел или раздел прайса</span>
+    <span class="label">3. Весь прайс-лист и подбор по узлам</span>
     <div class="barrel-badge" onclick="selectNode('oils')">
       <svg width="26" height="32" viewBox="0 0 36 44" fill="none">
         <rect x="6" y="4" width="24" height="36" rx="3" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
@@ -116,12 +118,9 @@
       <span>Прайс масел</span>
     </div>
   </div>
-  <div class="grid" id="nodes"></div>
-</div>
-<div class="card">
-  <span class="label">🔎 Быстрый поиск по прайсу (масла, антифриз, фильтры, химия)</span>
-  <input type="text" id="price-search" placeholder="Например: Totachi, ZIC, Mannol, Sintec, G12, SCT..." oninput="searchPrice()" style="margin-bottom:6px;" />
+  <input type="text" id="price-search" placeholder="🔎 Поиск по всему прайсу: Totachi, ZIC, Mannol, G12, фильтр..." oninput="searchPrice()" style="margin-bottom:10px;" />
   <div id="search-results"></div>
+  <div class="grid" id="nodes"></div>
 </div>
 <div class="card" id="catalog-card" style="display:none;">
   <span class="label" id="node-title">Раздел</span>
@@ -173,8 +172,7 @@
 </div>
 <script>
   let soundEnabled = localStorage.getItem("apsny_g63_muted") !== "1";
-  let g63Started = false;
-  let activeAudioCtx = null;
+  let g63Audio = null;
   let g63StopTimer = null;
 
   function updateSoundButton() {
@@ -184,137 +182,87 @@
     btn.classList.toggle("muted", !soundEnabled);
   }
 
-  function stopG63Sound() {
-    if (g63StopTimer) { clearTimeout(g63StopTimer); g63StopTimer = null; }
-    if (activeAudioCtx) { try { activeAudioCtx.close(); } catch (e) {} activeAudioCtx = null; }
+  function buildG63DataUri() {
+    const sampleRate = 16000;
+    const loopSec = 6;
+    const numSamples = sampleRate * loopSec;
+    const bytes = new Uint8Array(44 + numSamples * 2);
+    const view = new DataView(bytes.buffer);
+
+    function writeStr(off, s) {
+      for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+    }
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + numSamples * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, numSamples * 2, true);
+
+    let p1 = 0, p2 = 0, p3 = 0;
+    for (let i = 0; i < numSamples; i++) {
+      const t = i / sampleRate;
+      let rpm = 950;
+      if (t < 1.6) rpm = 1000 + (t / 1.6) * 4800;
+      else if (t < 3.4) rpm = 3300 + ((t - 1.6) / 1.8) * 3100;
+      else if (t < 4.5) rpm = 6400 - ((t - 3.4) / 1.1) * 5400;
+      else if (t < 5.2) rpm = 1000 + ((t - 4.5) / 0.7) * 4300;
+      else rpm = 5300 - ((t - 5.2) / 0.8) * 4350;
+
+      const fBase = 65 + (rpm / 6400) * 185;
+      const rumble = 1 + 0.07 * Math.sin(2 * Math.PI * 15 * t);
+      p1 += (fBase * rumble) / sampleRate;
+      p2 += (fBase * 2.01 * rumble) / sampleRate;
+      p3 += (fBase * 3.02) / sampleRate;
+
+      const saw1 = 2 * (p1 - Math.floor(p1)) - 1;
+      const saw2 = 2 * (p2 - Math.floor(p2)) - 1;
+      const sq3 = Math.sin(2 * Math.PI * p3) > 0 ? 0.55 : -0.55;
+      const crackle = ((t > 3.4 && t < 4.2) || (t > 5.2 && t < 5.8)) && Math.sin(t * 110) > 0.82 ? 0.5 : 0;
+
+      let s = (saw1 * 0.45 + saw2 * 0.35 + sq3 * 0.25 + crackle) * 0.9;
+      if (s > 1) s = 1;
+      if (s < -1) s = -1;
+      view.setInt16(44 + i * 2, s * 32767, true);
+    }
+
+    let bin = "";
+    const chunk = 8192;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return "data:audio/wav;base64," + btoa(bin);
   }
 
-  function playG63Sound(force) {
-    if (!soundEnabled || (!force && g63Started)) return;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
+  function stopG63Sound() {
+    if (g63StopTimer) { clearTimeout(g63StopTimer); g63StopTimer = null; }
+    if (g63Audio) { try { g63Audio.pause(); g63Audio.currentTime = 0; } catch (e) {} }
+  }
+
+  function playG63Sound() {
+    if (!soundEnabled) return;
     try {
-      stopG63Sound();
-      const ctx = new AudioCtx();
-      activeAudioCtx = ctx;
-      if (ctx.state === "suspended") ctx.resume();
-      if (ctx.state !== "running" && !force) return;
-      g63Started = true;
-
-      const now = ctx.currentTime;
-      const duration = 120;
-
-      const exhaustL = ctx.createOscillator();
-      const exhaustR = ctx.createOscillator();
-      const subV8 = ctx.createOscillator();
-      const growlOver = ctx.createOscillator();
-
-      exhaustL.type = "sawtooth";
-      exhaustR.type = "sawtooth";
-      subV8.type = "triangle";
-      growlOver.type = "square";
-
-      const rumbleLfo = ctx.createOscillator();
-      const rumbleGain = ctx.createGain();
-      rumbleLfo.frequency.value = 13.5;
-      rumbleGain.gain.value = 4.2;
-      rumbleLfo.connect(rumbleGain);
-      rumbleGain.connect(exhaustL.frequency);
-      rumbleGain.connect(exhaustR.frequency);
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.Q.value = 4.4;
-
-      const overGain = ctx.createGain();
-      overGain.gain.value = 0.08;
-
-      const masterGain = ctx.createGain();
-      masterGain.gain.setValueAtTime(0.01, now);
-      masterGain.gain.linearRampToValueAtTime(0.28, now + 0.3);
-
-      let t = now;
-      while (t < now + duration) {
-        exhaustL.frequency.setValueAtTime(41, t);
-        exhaustL.frequency.exponentialRampToValueAtTime(162, t + 2.2);
-        exhaustL.frequency.setValueAtTime(104, t + 2.35);
-        exhaustL.frequency.exponentialRampToValueAtTime(195, t + 4.9);
-        exhaustL.frequency.setValueAtTime(124, t + 5.05);
-        exhaustL.frequency.exponentialRampToValueAtTime(175, t + 7.2);
-        exhaustL.frequency.exponentialRampToValueAtTime(43, t + 8.8);
-
-        exhaustR.frequency.setValueAtTime(42.8, t);
-        exhaustR.frequency.exponentialRampToValueAtTime(165, t + 2.2);
-        exhaustR.frequency.setValueAtTime(106.5, t + 2.35);
-        exhaustR.frequency.exponentialRampToValueAtTime(198, t + 4.9);
-        exhaustR.frequency.setValueAtTime(126.5, t + 5.05);
-        exhaustR.frequency.exponentialRampToValueAtTime(178, t + 7.2);
-        exhaustR.frequency.exponentialRampToValueAtTime(44.8, t + 8.8);
-
-        subV8.frequency.setValueAtTime(20.5, t);
-        subV8.frequency.exponentialRampToValueAtTime(81, t + 2.2);
-        subV8.frequency.setValueAtTime(52, t + 2.35);
-        subV8.frequency.exponentialRampToValueAtTime(97.5, t + 4.9);
-        subV8.frequency.setValueAtTime(62, t + 5.05);
-        subV8.frequency.exponentialRampToValueAtTime(87.5, t + 7.2);
-        subV8.frequency.exponentialRampToValueAtTime(21.5, t + 8.8);
-
-        growlOver.frequency.setValueAtTime(82, t);
-        growlOver.frequency.exponentialRampToValueAtTime(324, t + 2.2);
-        growlOver.frequency.setValueAtTime(208, t + 2.35);
-        growlOver.frequency.exponentialRampToValueAtTime(390, t + 4.9);
-        growlOver.frequency.exponentialRampToValueAtTime(86, t + 8.8);
-
-        filter.frequency.setValueAtTime(175, t);
-        filter.frequency.exponentialRampToValueAtTime(860, t + 2.2);
-        filter.frequency.setValueAtTime(490, t + 2.35);
-        filter.frequency.exponentialRampToValueAtTime(1080, t + 4.9);
-        filter.frequency.exponentialRampToValueAtTime(195, t + 8.8);
-
-        exhaustL.frequency.setValueAtTime(43, t + 9.2);
-        exhaustL.frequency.exponentialRampToValueAtTime(145, t + 9.85);
-        exhaustL.frequency.exponentialRampToValueAtTime(52, t + 10.45);
-        exhaustL.frequency.exponentialRampToValueAtTime(158, t + 11.0);
-        exhaustL.frequency.exponentialRampToValueAtTime(42, t + 11.8);
-
-        exhaustR.frequency.setValueAtTime(44.8, t + 9.2);
-        exhaustR.frequency.exponentialRampToValueAtTime(148, t + 9.85);
-        exhaustR.frequency.exponentialRampToValueAtTime(53.8, t + 10.45);
-        exhaustR.frequency.exponentialRampToValueAtTime(161, t + 11.0);
-        exhaustR.frequency.exponentialRampToValueAtTime(43.8, t + 11.8);
-
-        subV8.frequency.setValueAtTime(21.5, t + 9.2);
-        subV8.frequency.exponentialRampToValueAtTime(72.5, t + 9.85);
-        subV8.frequency.exponentialRampToValueAtTime(26, t + 10.45);
-        subV8.frequency.exponentialRampToValueAtTime(79, t + 11.0);
-        subV8.frequency.exponentialRampToValueAtTime(21, t + 11.8);
-
-        filter.frequency.setValueAtTime(190, t + 9.2);
-        filter.frequency.exponentialRampToValueAtTime(760, t + 9.85);
-        filter.frequency.exponentialRampToValueAtTime(240, t + 10.45);
-        filter.frequency.exponentialRampToValueAtTime(860, t + 11.0);
-        filter.frequency.exponentialRampToValueAtTime(185, t + 11.8);
-
-        t += 12.0;
+      if (!g63Audio) {
+        g63Audio = new Audio(buildG63DataUri());
+        g63Audio.setAttribute("playsinline", "");
+        g63Audio.loop = true;
+        g63Audio.volume = 1.0;
       }
-
-      masterGain.gain.setValueAtTime(0.28, now + duration - 1.5);
-      masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-      exhaustL.connect(filter);
-      exhaustR.connect(filter);
-      subV8.connect(filter);
-      growlOver.connect(overGain);
-      overGain.connect(filter);
-      filter.connect(masterGain);
-      masterGain.connect(ctx.destination);
-
-      rumbleLfo.start(now); exhaustL.start(now); exhaustR.start(now); subV8.start(now); growlOver.start(now);
-      rumbleLfo.stop(now + duration); exhaustL.stop(now + duration); exhaustR.stop(now + duration); subV8.stop(now + duration); growlOver.stop(now + duration);
-
-      g63StopTimer = setTimeout(function() {
-        if (activeAudioCtx === ctx) stopG63Sound();
-      }, duration * 1000 + 200);
+      if (!g63Audio.paused) return;
+      const p = g63Audio.play();
+      if (p && p.then) {
+        p.then(function() {
+          if (g63StopTimer) clearTimeout(g63StopTimer);
+          g63StopTimer = setTimeout(stopG63Sound, 120000);
+        }).catch(function() {});
+      }
     } catch (e) {}
   }
 
@@ -322,34 +270,25 @@
     soundEnabled = !soundEnabled;
     localStorage.setItem("apsny_g63_muted", soundEnabled ? "0" : "1");
     updateSoundButton();
-    if (soundEnabled) playG63Sound(true);
+    if (soundEnabled) playG63Sound();
     else stopG63Sound();
   }
 
   updateSoundButton();
-  window.addEventListener("load", function() { playG63Sound(false); });
+  window.addEventListener("load", playG63Sound);
   ["touchstart", "click"].forEach(function(evt) {
-    document.addEventListener(evt, function unlockG63(e) {
+    document.addEventListener(evt, function(e) {
       if (e.target && e.target.id === "sound-btn") return;
-      if (soundEnabled && !g63Started) playG63Sound(true);
-    }, { once: true });
+      if (soundEnabled && (!g63Audio || g63Audio.paused)) playG63Sound();
+    });
   });
 
   const MANAGER_USERNAME = "apsny_motors_manager";
-
   function calcPrice(basePrice) {
     if (!basePrice) return 0;
-    let finalRaw = basePrice;
-    if (basePrice < 1500) {
-      finalRaw = basePrice + 1300;
-    } else if (basePrice < 2500) {
-      finalRaw = basePrice + 2000;
-    } else {
-      finalRaw = basePrice * 2;
-    }
+    let finalRaw = basePrice < 1500 ? basePrice + 1300 : (basePrice < 2500 ? basePrice + 2000 : basePrice * 2);
     return Math.ceil(finalRaw / 10) * 10;
   }
-
   function formatRub(n) { return n ? n.toLocaleString("ru-RU") + " ₽" : "Цена по запросу (VIN)"; }
   const priceCatalog = [
     { cat: "oils", sub: "Моторные масла", code: "0888010705", name: "TOYOTA Motor oil 5W-30 SN (4л ж/б, Япония)", base: 6027 },
@@ -450,7 +389,6 @@
     { cat: "chem", sub: "Автохимия и смазки", code: "4635864", name: "UNIX ШРУС смазка (250 мл)", base: 177 },
     { cat: "chem", sub: "Автохимия и смазки", code: "13-AB-R", name: "ABRO Герметик прокладок прозрачный США (85 г)", base: 348 }
   ];
-
   const modelsByBrand = {
     "Toyota": ["Camry", "Corolla", "RAV4", "Land Cruiser Prado", "Land Cruiser 200", "Prius", "Alphard", "Mark X"],
     "Mercedes-Benz": ["G-Class (G63 / G55 AMG)", "E-Class (W211/W212/W213)", "C-Class (W204/W205)", "S-Class (W221/W222)", "ML / GLE", "Sprinter"],
@@ -465,6 +403,7 @@
   };
 
   const nodesData = {
+    "all": { title: "📋 Весь прайс-лист (все позиции)", fullSpan: true, svg: `<svg viewBox="0 0 300 100"><rect x="45" y="18" width="210" height="64" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="150" y="48" font-size="13" text-anchor="middle" fill="#1e40af" font-weight="bold">ПОЛНЫЙ ПРАЙС-ЛИСТ APSNY MOTORS</text><text x="150" y="66" font-size="10.5" text-anchor="middle" fill="#3b82f6">Масла • АКПП • Антифриз • Фильтры • Автохимия</text></svg>`, usePriceCat: "all" },
     "oils": { title: "Масла и АКПП (Прайс)", svg: `<svg viewBox="0 0 300 100"><rect x="65" y="12" width="52" height="76" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><rect x="60" y="32" width="62" height="5" rx="2" fill="#1e3a8a"/><rect x="60" y="64" width="62" height="5" rx="2" fill="#1e3a8a"/><path d="M91 40C91 40 82 48 82 53C82 57.5 86 61 91 61C96 61 100 57.5 100 53C100 48 91 40 91 40Z" fill="#facc15"/><text x="91" y="25" font-size="11" text-anchor="middle" fill="#fff" font-weight="bold">OIL</text><rect x="155" y="22" width="46" height="62" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="178" y="57" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">ATF</text><rect x="215" y="22" width="46" height="62" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="238" y="57" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">CVT</text></svg>`, usePriceCat: "oils" },
     "cooling": { title: "Антифризы и тосол", svg: `<svg viewBox="0 0 300 100"><rect x="75" y="15" width="110" height="70" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="130" y="54" font-size="13" text-anchor="middle" fill="#1e40af" font-weight="bold">G11 / G12 / Тосол</text><circle cx="230" cy="50" r="22" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="230" y="54" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">-40°C</text></svg>`, usePriceCat: "cooling" },
     "brakes": { title: "Тормозная и ГУР", svg: `<svg viewBox="0 0 300 100"><circle cx="120" cy="50" r="36" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><circle cx="120" cy="50" r="14" fill="#fff" stroke="#475569" stroke-width="2"/><rect x="180" y="22" width="54" height="58" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="207" y="55" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">DOT-4</text></svg>`, usePriceCat: "brakes", extraParts: [{ name: "Тормозные колодки передние / задние (подбор по авто)", desc: "NIBK / Sangsin / TRW / Оригинал", base: 0 }, { name: "Тормозные диски (подбор по авто)", desc: "Brembo / TRW / ATE / Оригинал", base: 0 }] },
@@ -477,7 +416,7 @@
   function sortByLowestPrice(items) { return items.slice().sort((a, b) => (a.base > 0 ? a.base : 9999999) - (b.base > 0 ? b.base : 9999999)); }
   function setWheel(val) { wheel = val; document.getElementById("wheel-left").classList.toggle("active", val === "Левый руль"); document.getElementById("wheel-right").classList.toggle("active", val === "Правый руль"); }
   function updateModels() { const b = document.getElementById("brand").value; document.getElementById("model").innerHTML = modelsByBrand[b].map(m => `<option value="${m}">${m}</option>`).join(""); }
-  function renderNodes() { document.getElementById("nodes").innerHTML = Object.keys(nodesData).map(k => `<button class="node-btn" id="btn-${k}" onclick="selectNode('${k}')">${nodesData[k].title}</button>`).join(""); }
+  function renderNodes() { document.getElementById("nodes").innerHTML = Object.keys(nodesData).map(k => `<button class="node-btn${nodesData[k].fullSpan ? " full-span" : ""}" id="btn-${k}" onclick="selectNode('${k}')">${nodesData[k].title}</button>`).join(""); }
 
   function renderPartCard(item) {
     const fp = calcPrice(item.base);
@@ -493,7 +432,9 @@
     document.getElementById("catalog-card").style.display = "block";
     document.getElementById("node-title").textContent = node.title + " (от меньшей цены)";
     document.getElementById("schema-box").innerHTML = node.svg;
-    let items = node.usePriceCat ? priceCatalog.filter(p => p.cat === node.usePriceCat) : [];
+    let items = [];
+    if (node.usePriceCat === "all") items = priceCatalog.slice();
+    else if (node.usePriceCat) items = priceCatalog.filter(p => p.cat === node.usePriceCat);
     if (node.extraParts) items = items.concat(node.extraParts);
     document.getElementById("parts-list").innerHTML = sortByLowestPrice(items).map(renderPartCard).join("");
     document.getElementById("catalog-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -504,7 +445,7 @@
     const box = document.getElementById("search-results");
     if (q.length < 2) { box.innerHTML = ""; return; }
     const found = sortByLowestPrice(priceCatalog.filter(p => p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || p.sub.toLowerCase().includes(q)));
-    box.innerHTML = found.length === 0 ? `<div class="sub-hint" style="margin-top:6px;">Ничего не найдено. Добавьте деталь ниже или отправьте VIN.</div>` : found.slice(0, 15).map(renderPartCard).join("");
+    box.innerHTML = found.length === 0 ? `<div class="sub-hint" style="margin-bottom:8px;">Ничего не найдено. Добавьте деталь ниже или отправьте VIN.</div>` : found.slice(0, 20).map(renderPartCard).join("");
   }
 
   function addToCart(name, price) {
@@ -521,4 +462,20 @@
   function updateCartUI() {
     const c = getTotalCount(), t = getTotalSum();
     document.getElementById("cart-count").textContent = c > 0 ? `В заявке: ${c} шт. (нажмите, чтобы открыть)` : "В заявке: 0 позиций";
-    document.getElementById("cart-total").textContent
+    document.getElementById("cart-total").textContent = t > 0 ? t.toLocaleString("ru-RU") + " ₽" : "0 ₽";
+  }
+
+  function renderCartModal() {
+    const t = getTotalSum();
+    document.getElementById("modal-total").textContent = t > 0 ? t.toLocaleString("ru-RU") + " ₽" : "по запросу";
+    const div = document.getElementById("cart-items");
+    if (cart.length === 0) { div.innerHTML = `<div class="sub-hint" style="padding:12px 0;">Заявка пуста. Выберите масла или детали из каталога.</div>`; return; }
+    div.innerHTML = cart.map((item, idx) => {
+      const s = item.price > 0 ? (item.price * item.qty).toLocaleString("ru-RU") + " ₽" : "по VIN";
+      return `<div class="cart-row"><div class="cart-item-info"><div><b>${idx + 1}. ${item.name}</b></div><div style="color:var(--blue-dark); font-weight:700; margin-top:2px;">${s}</div></div><div class="qty-controls"><button class="qty-btn" onclick="changeQty(${idx}, -1)">−</button><span class="qty-val">${item.qty}</span><button class="qty-btn" onclick="changeQty(${idx}, 1)">+</button><button class="del-btn" onclick="removeItem(${idx})">✕</button></div></div>`;
+    }).join("");
+  }
+
+  function openCart() { renderCartModal(); document.getElementById("cart-modal").classList.add("open"); }
+  function closeCart() { document.getElementById("cart-modal").classList.remove("open"); }
+  function changeQty(idx, d) { cart[idx].qty +=
