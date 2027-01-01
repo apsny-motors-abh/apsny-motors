@@ -109,7 +109,7 @@
     <h3 style="margin-bottom: 10px; font-size: 16px;">🚙 Запрос запчастей по VIN / Кузову</h3>
     <select id="vinWheel">
       <option value="Левый руль (Европа / США / Корея)">Левый руль (Европа / США / Корея)</option>
-      <option value="Правый руль (Япония — Frame)">Правый руль (Япония — Frame)</option>
+      <option value="Правый руль (Оригинальное — Frame)">Правый руль (Оригинальное — Frame)</option>
     </select>
     <input type="text" id="vinCode" placeholder="Введите VIN (17 знаков) или номер кузова (Frame)">
     <input type="text" id="vinCar" placeholder="Марка, модель, год, объём двигателя">
@@ -208,10 +208,6 @@
     { sku: "1197", cat: "oil", brand: "Mannol", name: "MANNOL 7709 O.E.M. for Toyota Lexus 5W-30 4л", base: 2998 },
     { sku: "1059", cat: "oil", brand: "Mannol", name: "MANNOL 7914 Energy Formula JP 5W-30 SN 1л", base: 772 },
     { sku: "1060", cat: "oil", brand: "Mannol", name: "MANNOL 7914 Energy Formula JP 5W-30 SN 4л", base: 2658 },
-    { sku: "12101", cat: "oil", brand: "TOTACHI", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт 1л", base: 1133 },
-    { sku: "12104", cat: "oil", brand: "TOTACHI", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт 4л", base: 3561 },
-    { sku: "11901", cat: "oil", brand: "TOTACHI", name: "TOTACHI Grand Touring SN 5W-40 синт 1л", base: 1187 },
-    { sku: "11904", cat: "oil", brand: "TOTACHI", name: "TOTACHI Grand Touring SN 5W-40 синт 4л", base: 3830 },
     { sku: "322235", cat: "oil", brand: "ROLF", name: "ROLF DYNAMIC 10W-40 SL/CF п/синт 1л", base: 473 },
     { sku: "322232", cat: "oil", brand: "ROLF", name: "ROLF ENERGY 10W-40 A3/B4 SL/CF 1л металл", base: 722 },
     { sku: "322227", cat: "oil", brand: "ROLF", name: "ROLF ENERGY 10W-40 A3/B4 SL/CF 4л металл", base: 2153 },
@@ -230,17 +226,71 @@
     { sku: "600144", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-30 4л", base: 2217 },
     { sku: "600138", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-40 1л", base: 764 },
     { sku: "600139", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-40 4л", base: 2444 },
+    { sku: "1C401", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Semi-sintetic 10w-40 1л", base: 603 },
+    { sku: "1C404", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Semi-sintetic 10w-40 4л", base: 2086 },
+    { sku: "1C801", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-30 1л", base: 614 },
+    { sku: "1C804", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-30 4л", base: 2288 },
+    { sku: "1C601", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-40 1л", base: 614 },
+    { sku: "1C604", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-40 4л", base: 2288 },
+    { sku: "19601", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV 10w-40 масло мот API SN 1л", base: 670 },
+    { sku: "19604", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV 10w-40 масло мот 4л", base: 2177 },
+    { sku: "19001", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV SN 5w-30 GF-5 масло мот 1л", base: 804 },
+    { sku: "1G104", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV SN 5w-30 масло мот 4л (Акция 4+1)", base: 2790 },
+    { sku: "19801", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 1л", base: 771 },
+    { sku: "19804", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 4л", base: 2846 },
+    { sku: "1G204", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 4л (Акция 4+1)", base: 2902 },
+    { sku: "10901", cat: "oil", brand: "TOTACHI", name: "TOTACHI Gasoline Eco Semi-Synthetic SN/CF 10W-40 1л", base: 810 },
+    { sku: "10904", cat: "oil", brand: "TOTACHI", name: "TOTACHI Gasoline Eco Semi-Synthetic SN/CF 10W-40 4л", base: 2697 },
+    { sku: "E1301", cat: "oil", brand: "TOTACHI", name: "TOTACHI Eco Diesel SN/CF 10w-40 масло мот 1 л Оригинальное", base: 917 },
+    { sku: "E1306", cat: "oil", brand: "TOTACHI", name: "TOTACHI Eco Diesel CK-4/CJ-4/SN 10w-40 п/с масло мот 6 л Оригинальное", base: 4478 },
+    { sku: "E0301/1D401", cat: "oil", brand: "TOTACHI", name: "TOTACHI HYPER EcoDrive Fully Synthetic SP/GF6A 5W30 1 л", base: 936 },
+    { sku: "E0304", cat: "oil", brand: "TOTACHI", name: "TOTACHI HYPER EcoDrive Fully Synthetic SP/GF6A 5W30 4л", base: 3237 },
+    { sku: "11101", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Eco Semi-Synthetic CI-4/CH-4/SL 5W-30 1л", base: 1025 },
+    { sku: "11104", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Eco Semi-Synthetic CI-4/CH-4/SL 5W-30 4л", base: 3237 },
+    { sku: "11206", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Eco Semi-Synthetic CI-4/CH-4/SL 10W-40 6л", base: 4208 },
+    { sku: "E0101", cat: "oil", brand: "TOTACHI", name: "TOTACHI HYPER EcoDrive Fully Synthetic SP/RC/GF6A 0W-20 1л", base: 1079 },
+    { sku: "E0104", cat: "oil", brand: "TOTACHI", name: "TOTACHI HYPER EcoDrive Fully Synthetic SP/RC/GF6A 0W-20 4л", base: 3561 },
+    { sku: "11701", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Premium Fully Synthetic CJ-4/SM 5W-40 1л", base: 1079 },
+    { sku: "11704", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Premium Fully Synthetic CJ-4/SM 5W-40 4л", base: 3453 },
+    { sku: "11706", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Premium Fully Synthetic CJ-4/SM 5W-40 6л", base: 5287 },
+    { sku: "12101", cat: "oil", brand: "TOTACHI", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт 1л", base: 1133 },
+    { sku: "12104", cat: "oil", brand: "TOTACHI", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт 4л", base: 3561 },
+    { sku: "12105", cat: "oil", brand: "TOTACHI", name: "TOTACHI Ultima EcoDrive L SN/CF синт.5w-30 масло мот 4л+1л Оригинальное", base: 3561 },
+    { sku: "11901", cat: "oil", brand: "TOTACHI", name: "TOTACHI Grand Touring SN 5W-40 синт 1л", base: 1187 },
+    { sku: "11904", cat: "oil", brand: "TOTACHI", name: "TOTACHI Grand Touring SN 5W-40 синт 4л", base: 3830 },
+    { sku: "11905", cat: "oil", brand: "TOTACHI", name: "TOTACHI Grand Touring SN синт.5w-40 масло мот 4л акция 4+1=5л", base: 3830 },
+    { sku: "22601", cat: "trans", brand: "TOTACHI", name: "TOTACHI NIRO PSF Жидкость ГУР 1л прозрачная", base: 503 },
+    { sku: "60901", cat: "trans", brand: "TOTACHI", name: "TOTACHI NIRO трансмисс.Super Gear минерал. GL-5/MT-1 80/90 1л", base: 592 },
+    { sku: "60101", cat: "trans", brand: "TOTACHI", name: "TOTACHI Масло трансмисс.Super Hypoid Gear GL-4 80/90 1л", base: 771 },
+    { sku: "21001", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF SP-IV 1л", base: 1069 },
+    { sku: "21004", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF SP-IV 4л", base: 3561 },
+    { sku: "20201", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF TYPE T-IV 1л", base: 1155 },
+    { sku: "20204", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF TYPE T-IV 4л", base: 3668 },
+    { sku: "4589904521461", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF DEXRON-VI 1л", base: 1155 },
+    { sku: "20904", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF DEXRON-VI 4л", base: 3690 },
+    { sku: "20601", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF MULTI-VEHICLE 1л", base: 1165 },
+    { sku: "20604", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF MULTI-VEHICLE 4л", base: 3722 },
+    { sku: "A3001", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF MULTI-VEHICLE LV 1Л", base: 1220 },
+    { sku: "20401", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF SP III 1л", base: 1263 },
+    { sku: "20404", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF SP III 4л", base: 3938 },
     { sku: "20301", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF Z1 1л", base: 1295 },
     { sku: "20304", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF Z1 4л", base: 4100 },
-    { sku: "20501", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF CVT MULTI-TYPE 1л", base: 1468 },
-    { sku: "20904", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF DEXRON-VI 4л", base: 3690 },
-    { sku: "20204", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF TYPE T-IV 4л", base: 3668 },
+    { sku: "20801", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF WS 1л", base: 1435 },
     { sku: "20804", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF WS 4л", base: 4531 },
+    { sku: "G3501", cat: "trans", brand: "TOTACHI", name: "TOTACHI Масло трансмисс.Ultima Syn-Gear GL-4 75/90 1л", base: 1457 },
+    { sku: "G3504", cat: "trans", brand: "TOTACHI", name: "TOTACHI Масло трансмисс.Ultima Syn-Gear GL-4 75/90 4л", base: 4693 },
+    { sku: "20501", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF CVT MULTI-TYPE 1л", base: 1468 },
+    { sku: "21501", cat: "trans", brand: "TOTACHI", name: "TOTACHI DCTF Multi-Type (робот) 1л", base: 1511 },
+    { sku: "G3301", cat: "trans", brand: "TOTACHI", name: "TOTACHI Масло синт. трансмисс. Ultima LSD Syn-Gear GL-5 75/90 1л", base: 1564 },
+    { sku: "G3304", cat: "trans", brand: "TOTACHI", name: "TOTACHI Масло синт. трансмисс. Ultima LSD Syn-Gear GL-5 75/90 4л", base: 5017 },
+    { sku: "20104", cat: "trans", brand: "TOTACHI", name: "TOTACHI NIRO ATF DEXRON III 4л", base: 2232 },
     { sku: "1330", cat: "trans", brand: "Mannol", name: "Mannol 8205 ATF Dexron II 1л", base: 600 },
     { sku: "1331", cat: "trans", brand: "Mannol", name: "Mannol 8205 ATF Dexron II 4л", base: 2015 },
     { sku: "1335", cat: "trans", brand: "Mannol", name: "Mannol 8206 ATF Dexron III 1л", base: 613 },
     { sku: "1356M", cat: "trans", brand: "Mannol", name: "Mannol 8206 ATF Dexron III 4л", base: 2441 },
     { sku: "41601", cat: "coolant", brand: "TOTACHI", name: "TOTACHI АНТИФРИЗ SuperLong Life Green -40C 1л", base: 295 },
+    { sku: "41801", cat: "coolant", brand: "TOTACHI", name: "TOTACHI АНТИФРИЗ SuperLong Life Coolant Red-40C 1л", base: 295 },
+    { sku: "41602", cat: "coolant", brand: "TOTACHI", name: "TOTACHI АНТИФРИЗ SuperLong Life Green -40C 2л", base: 507 },
     { sku: "41605", cat: "coolant", brand: "TOTACHI", name: "TOTACHI АНТИФРИЗ SuperLong Life Green -40C 5л", base: 1155 },
     { sku: "430206020", cat: "coolant", brand: "FELIX", name: "Антифриз FELIX CARBOX G12 красный 10кг", base: 2916 },
     { sku: "430206026", cat: "coolant", brand: "FELIX", name: "Антифриз Felix Energy G12 желтый 1кг", base: 278 },
@@ -248,14 +298,25 @@
     { sku: "90251", cat: "coolant", brand: "TOTACHI", name: "TOTACHI Тормозная жидкость Brake Fluid DOT 4 1л", base: 514 },
     { sku: "800717", cat: "coolant", brand: "Дзержинская", name: "Тормозная жидкость Дзержинская DOT 4 0.5л", base: 149 },
     { sku: "800720", cat: "coolant", brand: "Дзержинская", name: "Тормозная жидкость Дзержинская DOT 4 1л", base: 297 },
+    { sku: "TO-1190", cat: "filter", brand: "TOTACHI", name: "Фильтр масляный TO-1190 TOTACHI", base: 236 },
     { sku: "TC-1031", cat: "filter", brand: "TOTACHI", name: "Фильтр масляный TC-1031 TOTACHI", base: 260 },
+    { sku: "TC1033", cat: "filter", brand: "TOTACHI", name: "Фильтр масляный TC-1033 TOTACHI", base: 260 },
     { sku: "TC-1096", cat: "filter", brand: "TOTACHI", name: "Фильтр масляный TC-1096 TOTACHI", base: 307 },
     { sku: "SM101", cat: "filter", brand: "SCT", name: "Фильтр масляный SCT SM 101 (LADA 21093/2110)", base: 249 },
     { sku: "SM121", cat: "filter", brand: "SCT", name: "Фильтр масляный SCT SM 121", base: 306 },
     { sku: "761/к", cat: "filter", brand: "LUXE", name: "Фильтр воздушный LUXE LX-2101-В ВАЗ 2101-2115", base: 140 },
-    { sku: "9A1Z6", cat: "chem", brand: "TOTACHI", name: "TOTACHI очиститель тормозов BREAKE CLEANER 650мл", base: 346 },
     { sku: "9A2Z1", cat: "chem", brand: "TOTACHI", name: "TOTACHI проникающая смазка MULTI-USE TG-40 140мл", base: 173 },
+    { sku: "9G240", cat: "chem", brand: "TOTACHI", name: "Полироль пластика с матовым эффектом TOTACHI COCKPIT POLISH MATT 0.4л", base: 238 },
+    { sku: "9K135", cat: "chem", brand: "TOTACHI", name: "TOTACHI силиконовая смазка SILICONE GREASE SPRAY (0.335л)", base: 270 },
+    { sku: "9J135", cat: "chem", brand: "TOTACHI", name: "TOTACHI проф медная смазка спрей COOPER GREASE SPRAY (0.335л)", base: 281 },
+    { sku: "9U152", cat: "chem", brand: "TOTACHI", name: "TOTACHI Чернитель шин TIRE POLISH (0.65л)", base: 303 },
     { sku: "9B1Z6", cat: "chem", brand: "TOTACHI", name: "TOTACHI очиститель карбюратора CARB CLEAN 650мл", base: 313 },
+    { sku: "9K165", cat: "chem", brand: "TOTACHI", name: "TOTACHI жидкий ключ ANTI-RUST SPRAY (0.650 мл)", base: 324 },
+    { sku: "9W180", cat: "chem", brand: "TOTACHI", name: "TOTACHI MULTI-PRURPOSE FOAM CLIANER Универсальный пенный очист. 650мл", base: 329 },
+    { sku: "9D1Z6", cat: "chem", brand: "TOTACHI", name: "TOTACHI смазка проникающая MULTI-USE TG-40 (0.650 мл)", base: 335 },
+    { sku: "9A1Z6", cat: "chem", brand: "TOTACHI", name: "TOTACHI очиститель тормозов BREAKE CLEANER 650мл", base: 346 },
+    { sku: "71240", cat: "chem", brand: "TOTACHI", name: "TOTACHI смазка консистентная UNILIT GREASE EP2 (Blue) 390г", base: 508 },
+    { sku: "70904", cat: "chem", brand: "TOTACHI", name: "TOTACHI смазка пластичная STAR EP2 (red) (397г)", base: 518 },
     { sku: "RW6094", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 100мл (аэрозоль)", base: 213 },
     { sku: "RW6096", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 200мл (аэрозоль)", base: 293 }
   ];
@@ -265,7 +326,18 @@
 
   function calcPrice(p) {
     const base = p.base;
-    if (p.cat === "oil" && /(^|\s)1\s*л(\s|$)/i.test(p.name)) {
+    const nameLow = p.name.toLowerCase();
+
+    if (nameLow.includes("антифриз") || nameLow.includes("antifreeze")) {
+      if (/(^|\s)1\s*(?:л|кг)(\s|\$)/i.test(p.name)) {
+        return Math.round(base * 2);
+      }
+      return Math.round(base + 1000);
+    }
+    if (nameLow.includes("гидравл") || nameLow.includes("гур") || nameLow.includes("psf")) {
+      return Math.round(base * 2);
+    }
+    if (p.cat === "oil" && /(^|\s)1\s*л(\s|\$)/i.test(p.name)) {
       return Math.round(base + 500);
     }
     if (p.cat === "coolant" || p.cat === "filter" || p.cat === "chem") {
@@ -320,7 +392,7 @@
     };
     const st = styles[b] || { body: "#374151", dark: "#1f2937", cap: "#e53935", label: "#ffffff", text: "#111827", accent: "#e53935" };
 
-    const viscMatch = p.name.match(/(\d+W-\d+|ATF|CVT|DEXRON|DOT\s*4|G12|GREEN)/i);
+    const viscMatch = p.name.match(/(\d+W-?\d+|ATF|CVT|DEXRON|DOT\s*4|G12|GREEN|PSF|DCTF|GEAR)/i);
     const visc = viscMatch ? viscMatch[0].toUpperCase() : (p.cat === "filter" ? "FILTER" : "PRO");
     const volMatch = p.name.match(/(\d+(?:\.\d+)?\s*(?:л|кг|мл))/i);
     const vol = volMatch ? volMatch[0].toUpperCase() : "";
@@ -438,198 +510,4 @@
       const prod = PRODUCTS.find(p => p.sku === sku);
       if (prod) {
         count += cart[sku];
-        total += calcPrice(prod) * cart[sku];
-      }
-    });
-    document.getElementById("cartCountTop").textContent = count;
-    document.getElementById("barCount").textContent = count + " шт.";
-    document.getElementById("barTotal").textContent = total.toLocaleString("ru-RU") + " ₽";
-    const isCartTab = !document.getElementById("secCart").classList.contains("hidden");
-    document.getElementById("bottomBar").classList.toggle("hidden", count === 0 || isCartTab);
-  }
-
-  function renderCart() {
-    const box = document.getElementById("cartList");
-    const checkout = document.getElementById("cartCheckout");
-    const skus = Object.keys(cart);
-
-    if (!skus.length) {
-      box.innerHTML = `<div style="color:var(--muted); text-align:center; padding:20px;">Корзина пуста. Добавьте масла или жидкости из прайс-листа.</div>`;
-      checkout.classList.add("hidden");
-      return;
-    }
-
-    let total = 0;
-    box.innerHTML = skus.map(sku => {
-      const p = PRODUCTS.find(x => x.sku === sku);
-      const price = calcPrice(p);
-      const sum = price * cart[sku];
-      total += sum;
-      return `
-        <div class="item">
-          <div>
-            <div class="item-title">${p.name}</div>
-            <div class="item-meta">${price.toLocaleString("ru-RU")} ₽ × ${cart[sku]} шт. = <strong style="color:var(--green)">${sum.toLocaleString("ru-RU")} ₽</strong></div>
-          </div>
-          <div class="qty-box">
-            <button class="btn-outline" onclick="changeQty('${sku}', -1)">−</button>
-            <strong>${cart[sku]}</strong>
-            <button class="btn-outline" onclick="changeQty('${sku}', 1)">+</button>
-            <button class="btn-outline" style="color:var(--accent); border-color:var(--accent);" onclick="removeItem('${sku}')">✕</button>
-          </div>
-        </div>`;
-    }).join("") + `<div style="padding-top:12px; font-size:17px; font-weight:800; text-align:right;">Итого: <span style="color:var(--green)">${total.toLocaleString("ru-RU")} ₽</span></div>`;
-    checkout.classList.remove("hidden");
-  }
-
-  function openTg(text) {
-    const url = "https:" + "t.me" + MANAGER_USERNAME + "?text=" + encodeURIComponent(text);
-    if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(url);
-    else window.open(url, "_blank");
-  }
-
-  function sendCartOrder() {
-    const phone = document.getElementById("clientPhone").value.trim() || "Не указан";
-    const city = document.getElementById("clientCity").value;
-    let total = 0;
-    const lines = Object.keys(cart).map((sku, idx) => {
-      const p = PRODUCTS.find(x => x.sku === sku);
-      const price = calcPrice(p);
-      const sum = price * cart[sku];
-      total += sum;
-      return `${idx + 1}. ${p.name} (арт. ${sku}) — ${cart[sku]} шт. × ${price} ₽ = ${sum} ₽`;
-    });
-
-    const msg = `🛒 ЗАКАЗ ИЗ КАТАЛОГА APSNY MOTORS\n\n` +
-      lines.join("\n") +
-      `\n\n💰 Итого: ${total.toLocaleString("ru-RU")} ₽\n📍 Доставка: ${city}\n📞 Контакт: ${phone}`;
-    openTg(msg);
-  }
-
-  function addQuickPart(partName) {
-    const field = document.getElementById("vinParts");
-    const current = field.value.trim();
-    if (!current) field.value = partName;
-    else if (!current.includes(partName)) field.value = current + ", " + partName;
-  }
-
-  function sendVinOrder() {
-    const wheel = document.getElementById("vinWheel").value;
-    const vin = document.getElementById("vinCode").value.trim();
-    const car = document.getElementById("vinCar").value.trim();
-    const parts = document.getElementById("vinParts").value.trim();
-
-    if (!vin && !car) { alert("Укажите VIN / Frame или модель автомобиля"); return; }
-    const msg = `🚙 ЗАПРОС ПОДБОРА ПО VIN (APSNY MOTORS)\n\n` +
-      `🚘 Расположение руля: ${wheel}\n` +
-      `🔢 VIN / Frame: ${vin || "Не указан"}\n` +
-      `🚗 Автомобиль: ${car || "Не указан"}\n` +
-      `🛠 Нужные детали: ${parts || "Не указаны"}`;
-    openTg(msg);
-  }
-
-  let g63TimerInt = null, g63Seconds = 120, isPlaying = false;
-  let audioCtx = null, gatsbyLoop = null;
-  const gatsbyAudio = new Audio("gatsby.mp3");
-  gatsbyAudio.loop = true;
-
-  function startTimer() {
-    isPlaying = true;
-    g63Seconds = 120;
-    document.getElementById("g63Btn").classList.add("active");
-    g63TimerInt = setInterval(() => {
-      g63Seconds--;
-      const m = Math.floor(g63Seconds / 60);
-      const s = String(g63Seconds % 60).padStart(2, "0");
-      document.getElementById("g63Timer").textContent = `${m}:${s}`;
-      if (g63Seconds <= 0) stopG63Sound();
-    }, 1000);
-  }
-
-  function startGatsbySynth() {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx) audioCtx = new AudioContext();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-
-    const playNote = (freq, time, dur, type = "sawtooth", vol = 0.14) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, time);
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(1400, time);
-      gain.gain.setValueAtTime(0.001, time);
-      gain.gain.exponentialRampToValueAtTime(vol, time + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(time);
-      osc.stop(time + dur + 0.02);
-    };
-
-    const playKick = (time) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(135, time);
-      osc.frequency.exponentialRampToValueAtTime(42, time + 0.18);
-      gain.gain.setValueAtTime(0.32, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(time);
-      osc.stop(time + 0.22);
-    };
-
-    const melody = [
-      [523.25, 0.0, 0.35], [622.25, 0.4, 0.35], [783.99, 0.8, 0.55],
-      [830.61, 1.45, 0.3], [783.99, 1.8, 0.35], [698.46, 2.2, 0.35],
-      [622.25, 2.6, 0.35], [587.33, 3.0, 0.55], [523.25, 3.6, 0.55]
-    ];
-    const bass = [130.81, 155.56, 196.00, 155.56, 174.61, 155.56, 146.83, 196.00];
-
-    const playBar = () => {
-      if (!isPlaying || !audioCtx) return;
-      const now = audioCtx.currentTime + 0.05;
-      for (let i = 0; i < 8; i++) {
-        playKick(now + i * 0.52);
-        playNote(bass[i], now + i * 0.52, 0.42, "triangle", 0.22);
-      }
-      melody.forEach(([f, offset, dur]) => playNote(f, now + offset, dur, "sawtooth", 0.13));
-    };
-
-    startTimer();
-    playBar();
-    gatsbyLoop = setInterval(playBar, 4160);
-  }
-
-  function toggleG63Sound() {
-    if (isPlaying) { stopG63Sound(); return; }
-    gatsbyAudio.currentTime = 0;
-    gatsbyAudio.play().then(() => {
-      startTimer();
-    }).catch(() => {
-      startGatsbySynth();
-    });
-  }
-
-  function stopG63Sound() {
-    isPlaying = false;
-    clearInterval(g63TimerInt);
-    clearInterval(gatsbyLoop);
-    gatsbyAudio.pause();
-    gatsbyAudio.currentTime = 0;
-    document.getElementById("g63Btn").classList.remove("active");
-    document.getElementById("g63Timer").textContent = "2:00";
-  }
-
-  if (window.Telegram && window.Telegram.WebApp) {
-    window.Telegram.WebApp.ready();
-    window.Telegram.WebApp.expand();
-  }
-  renderCatalog();
-</script>
-</body>
-</html>
+        total += calcPrice
