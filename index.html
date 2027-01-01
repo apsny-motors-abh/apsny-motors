@@ -320,16 +320,16 @@
     { sku: "RW6094", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 100мл (аэрозоль)", base: 213 },
     { sku: "RW6096", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 200мл (аэрозоль)", base: 293 }
   ];
-  let currentCat = "all";
+    let currentCat = "all";
   let cart = {};
-  const SVG_NS = "http:" + "w3.org";
+  const SVG_NS = "http://w3.org";
 
   function calcPrice(p) {
     const base = p.base;
     const nameLow = p.name.toLowerCase();
 
     if (nameLow.includes("антифриз") || nameLow.includes("antifreeze")) {
-      if (/(^|\s)1\s*(?:л|кг)(\s|\$)/i.test(p.name)) {
+      if (/(^|\s)1\s*(?:л|кг)(\s|$)/i.test(p.name)) {
         return Math.round(base * 2);
       }
       return Math.round(base + 1000);
@@ -337,7 +337,7 @@
     if (nameLow.includes("гидравл") || nameLow.includes("гур") || nameLow.includes("psf")) {
       return Math.round(base * 2);
     }
-    if (p.cat === "oil" && /(^|\s)1\s*л(\s|\$)/i.test(p.name)) {
+    if (p.cat === "oil" && /(^|\s)1\s*л(\s|$)/i.test(p.name)) {
       return Math.round(base + 500);
     }
     if (p.cat === "coolant" || p.cat === "filter" || p.cat === "chem") {
@@ -510,4 +510,198 @@
       const prod = PRODUCTS.find(p => p.sku === sku);
       if (prod) {
         count += cart[sku];
-        total += calcPrice
+        total += calcPrice(prod) * cart[sku];
+      }
+    });
+    document.getElementById("cartCountTop").textContent = count;
+    document.getElementById("barCount").textContent = count + " шт.";
+    document.getElementById("barTotal").textContent = total.toLocaleString("ru-RU") + " ₽";
+    const isCartTab = !document.getElementById("secCart").classList.contains("hidden");
+    document.getElementById("bottomBar").classList.toggle("hidden", count === 0 || isCartTab);
+  }
+
+  function renderCart() {
+    const box = document.getElementById("cartList");
+    const checkout = document.getElementById("cartCheckout");
+    const skus = Object.keys(cart);
+
+    if (!skus.length) {
+      box.innerHTML = `<div style="color:var(--muted); text-align:center; padding:20px;">Корзина пуста. Добавьте масла или жидкости из прайс-листа.</div>`;
+      checkout.classList.add("hidden");
+      return;
+    }
+
+    let total = 0;
+    box.innerHTML = skus.map(sku => {
+      const p = PRODUCTS.find(x => x.sku === sku);
+      const price = calcPrice(p);
+      const sum = price * cart[sku];
+      total += sum;
+      return `
+        <div class="item">
+          <div>
+            <div class="item-title">${p.name}</div>
+            <div class="item-meta">${price.toLocaleString("ru-RU")} ₽ × ${cart[sku]} шт. = <strong style="color:var(--green)">${sum.toLocaleString("ru-RU")} ₽</strong></div>
+          </div>
+          <div class="qty-box">
+            <button class="btn-outline" onclick="changeQty('${sku}', -1)">−</button>
+            <strong>${cart[sku]}</strong>
+            <button class="btn-outline" onclick="changeQty('${sku}', 1)">+</button>
+            <button class="btn-outline" style="color:var(--accent); border-color:var(--accent);" onclick="removeItem('${sku}')">✕</button>
+          </div>
+        </div>`;
+    }).join("") + `<div style="padding-top:12px; font-size:17px; font-weight:800; text-align:right;">Итого: <span style="color:var(--green)">${total.toLocaleString("ru-RU")} ₽</span></div>`;
+    checkout.classList.remove("hidden");
+  }
+
+  function openTg(text) {
+    const url = "https://t.me" + MANAGER_USERNAME + "?text=" + encodeURIComponent(text);
+    if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(url);
+    else window.open(url, "_blank");
+  }
+
+  function sendCartOrder() {
+    const phone = document.getElementById("clientPhone").value.trim() || "Не указан";
+    const city = document.getElementById("clientCity").value;
+    let total = 0;
+    const lines = Object.keys(cart).map((sku, idx) => {
+      const p = PRODUCTS.find(x => x.sku === sku);
+      const price = calcPrice(p);
+      const sum = price * cart[sku];
+      total += sum;
+      return `${idx + 1}. ${p.name} (арт. ${sku}) — ${cart[sku]} шт. × ${price} ₽ = ${sum} ₽`;
+    });
+
+    const msg = `🛒 ЗАКАЗ ИЗ КАТАЛОГА APSNY MOTORS\n\n` +
+      lines.join("\n") +
+      `\n\n💰 Итого: ${total.toLocaleString("ru-RU")} ₽\n📍 Доставка: ${city}\n📞 Контакт: ${phone}`;
+    openTg(msg);
+  }
+
+  function addQuickPart(partName) {
+    const field = document.getElementById("vinParts");
+    const current = field.value.trim();
+    if (!current) field.value = partName;
+    else if (!current.includes(partName)) field.value = current + ", " + partName;
+  }
+
+  function sendVinOrder() {
+    const wheel = document.getElementById("vinWheel").value;
+    const vin = document.getElementById("vinCode").value.trim();
+    const car = document.getElementById("vinCar").value.trim();
+    const parts = document.getElementById("vinParts").value.trim();
+
+    if (!vin && !car) { alert("Укажите VIN / Frame или модель автомобиля"); return; }
+    const msg = `🚙 ЗАПРОС ПОДБОРА ПО VIN (APSNY MOTORS)\n\n` +
+      `🚘 Расположение руля: ${wheel}\n` +
+      `🔢 VIN / Frame: ${vin || "Не указан"}\n` +
+      `🚗 Автомобиль: ${car || "Не указан"}\n` +
+      `🛠 Нужные детали: ${parts || "Не указаны"}`;
+    openTg(msg);
+  }
+
+  let g63TimerInt = null, g63Seconds = 120, isPlaying = false;
+  let audioCtx = null, gatsbyLoop = null;
+  const gatsbyAudio = new Audio("gatsby.mp3");
+  gatsbyAudio.loop = true;
+
+  function startTimer() {
+    isPlaying = true;
+    g63Seconds = 120;
+    document.getElementById("g63Btn").classList.add("active");
+    g63TimerInt = setInterval(() => {
+      g63Seconds--;
+      const m = Math.floor(g63Seconds / 60);
+      const s = String(g63Seconds % 60).padStart(2, "0");
+      document.getElementById("g63Timer").textContent = `${m}:${s}`;
+      if (g63Seconds <= 0) stopG63Sound();
+    }, 1000);
+  }
+
+  function startGatsbySynth() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const playNote = (freq, time, dur, type = "sawtooth", vol = 0.14) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, time);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(1400, time);
+      gain.gain.setValueAtTime(0.001, time);
+      gain.gain.exponentialRampToValueAtTime(vol, time + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + dur + 0.02);
+    };
+
+    const playKick = (time) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(135, time);
+      osc.frequency.exponentialRampToValueAtTime(42, time + 0.18);
+      gain.gain.setValueAtTime(0.32, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.22);
+    };
+
+    const melody = [
+      [523.25, 0.0, 0.35], [622.25, 0.4, 0.35], [783.99, 0.8, 0.55],
+      [830.61, 1.45, 0.3], [783.99, 1.8, 0.35], [698.46, 2.2, 0.35],
+      [622.25, 2.6, 0.35], [587.33, 3.0, 0.55], [523.25, 3.6, 0.55]
+    ];
+    const bass = [130.81, 155.56, 196.00, 155.56, 174.61, 155.56, 146.83, 196.00];
+
+    const playBar = () => {
+      if (!isPlaying || !audioCtx) return;
+      const now = audioCtx.currentTime + 0.05;
+      for (let i = 0; i < 8; i++) {
+        playKick(now + i * 0.52);
+        playNote(bass[i], now + i * 0.52, 0.42, "triangle", 0.22);
+      }
+      melody.forEach(([f, offset, dur]) => playNote(f, now + offset, dur, "sawtooth", 0.13));
+    };
+
+    startTimer();
+    playBar();
+    gatsbyLoop = setInterval(playBar, 4160);
+  }
+
+  function toggleG63Sound() {
+    if (isPlaying) { stopG63Sound(); return; }
+    gatsbyAudio.currentTime = 0;
+    gatsbyAudio.play().then(() => {
+      startTimer();
+    }).catch(() => {
+      startGatsbySynth();
+    });
+  }
+
+  function stopG63Sound() {
+    isPlaying = false;
+    clearInterval(g63TimerInt);
+    clearInterval(gatsbyLoop);
+    gatsbyAudio.pause();
+    gatsbyAudio.currentTime = 0;
+    document.getElementById("g63Btn").classList.remove("active");
+    document.getElementById("g63Timer").textContent = "2:00";
+  }
+
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.expand();
+  }
+  renderCatalog();
+</script>
+</body>
+</html>
