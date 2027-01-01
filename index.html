@@ -443,7 +443,7 @@
     }
 
     function sendToTelegram(text) {
-      const url = "https://t.me/apsny_auto_garazh?text=" +encodeURIComponent(text);
+      const url = "https://t.me/apsny_motors_manager?text=" +encodeURIComponent(text);
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(url);
       } else {
