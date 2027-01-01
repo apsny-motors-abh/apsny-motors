@@ -1,707 +1,599 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>APSNY MOTORS — Автозапчасти и масла в Абхазии</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APSNY MOTORS — Автозапчасти и масла</title>
   <script src="https://telegram.org"></script>
   <style>
     :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --border: #2a2f3a;
-      --accent: #e53935;
+      --bg: #111318;
+      --card: #1b1f27;
+      --border: #2c323f;
       --text: #f3f4f6;
       --muted: #9ca3af;
-      --green: #10b981;
+      --accent: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px 14px 90px; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
-    .brand { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
-    .brand span { color: var(--accent); }
-    .sub-brand { font-size: 11px; color: var(--muted); }
-    .sound-btn {
-      background: linear-gradient(135deg, #232730, #161920);
-      border: 1px solid #d4af37;
-      color: #facc15;
-      padding: 8px 12px;
-      border-radius: 10px;
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 80px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge-abh {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .search-box input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-btn.active { background: #fff; color: #111; font-weight: 700; border-color: #fff; }
+    .count-info { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-info { flex: 1; }
+    .item-code { font-size: 11px; color: var(--muted); font-family: monospace; }
+    .item-name { font-size: 14px; font-weight: 600; margin: 3px 0; line-height: 1.3; }
+    .item-cat { font-size: 11px; color: #60a5fa; }
+    .item-right { text-align: right; min-width: 95px; }
+    .item-price { font-size: 15px; font-weight: 800; color: #4ade80; margin-bottom: 6px; }
+    .add-btn {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    .vin-form input, .vin-form textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .submit-btn {
+      width: 100%;
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cart-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      white-space: nowrap;
+      gap: 8px;
     }
-    .sound-btn.active { background: linear-gradient(135deg, #b45309, #78350f); color: #fff; box-shadow: 0 0 14px rgba(212, 175, 55, 0.45); }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab-btn {
-      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer;
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      background: #2c323f;
+      color: #fff;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    input, select, textarea {
-      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: #101318; color: var(--text); font-size: 14px; margin-bottom: 10px; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    .cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
-    .cat-pill {
-      padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
-      background: var(--card); color: var(--muted); font-size: 12px; white-space: nowrap; cursor: pointer;
-    }
-    .cat-pill.active { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
-    .item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
-    .item:last-child { border-bottom: none; }
-    .item-title { font-size: 14px; font-weight: 600; line-height: 1.3; }
-    .item-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
-    .item-price { font-size: 15px; font-weight: 800; color: var(--green); margin-top: 4px; }
-    .btn {
-      background: var(--accent); color: #fff; border: none; padding: 9px 14px;
-      border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer;
-    }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-weight: 700; }
-    .qty-box { display: flex; align-items: center; gap: 6px; }
-    .cart-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #161920;
-      border-top: 1px solid var(--border); padding: 12px 16px;
-      display: flex; justify-content: space-between; align-items: center; z-index: 50;
-    }
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <div class="brand">APSNY <span>MOTORS</span></div>
-    <div class="sub-brand">Автозапчасти и масла • Абхазия</div>
-  </div>
-  <button id="g63Btn" class="sound-btn" onclick="toggleG63Sound()">
-    🎷 Great Gatsby <span id="g63Timer">2:00</span>
-  </button>
-</header>
-
-<div class="tabs">
-  <button id="tabCatalog" class="tab-btn active" onclick="switchTab('catalog')">🛢 Масла и прайс</button>
-  <button id="tabVin" class="tab-btn" onclick="switchTab('vin')">🚙 Подбор по VIN</button>
-  <button id="tabCart" class="tab-btn" onclick="switchTab('cart')">🛒 Корзина (<span id="cartCountTop">0</span>)</button>
-</div>
-
-<div id="secCatalog">
-  <input type="text" id="searchInput" placeholder="Поиск по бренду, вязкости (5W-40) или артикулу..." oninput="renderCatalog()">
-  <div class="cats" id="catFilters">
-    <button class="cat-pill active" onclick="setCat('all', this)">Все позиции</button>
-    <button class="cat-pill" onclick="setCat('oil', this)">Моторные масла</button>
-    <button class="cat-pill" onclick="setCat('trans', this)">Трансмиссия / АКПП</button>
-    <button class="cat-pill" onclick="setCat('coolant', this)">Антифризы и тормозная</button>
-    <button class="cat-pill" onclick="setCat('filter', this)">Фильтры</button>
-    <button class="cat-pill" onclick="setCat('chem', this)">Смазки и автохимия</button>
-  </div>
-  <div class="card" id="catalogList"></div>
-</div>
-
-<div id="secVin" class="hidden">
-  <div class="card">
-    <h3 style="margin-bottom: 10px; font-size: 16px;">🚙 Запрос запчастей по VIN / Кузову</h3>
-    <select id="vinWheel">
-      <option value="Левый руль (Европа / США / Корея)">Левый руль (Европа / США / Корея)</option>
-      <option value="Правый руль (Оригинальное — Frame)">Правый руль (Оригинальное — Frame)</option>
-    </select>
-    <input type="text" id="vinCode" placeholder="Введите VIN (17 знаков) или номер кузова (Frame)">
-    <input type="text" id="vinCar" placeholder="Марка, модель, год, объём двигателя">
-
-    <div style="font-size: 12px; color: var(--muted); margin: 4px 0 8px;">Быстрый выбор запчастей (нажмите, чтобы добавить):</div>
-    <div id="quickParts" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
-      <button type="button" class="cat-pill" onclick="addQuickPart('Колодки передние')">Колодки передние</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Колодки задние')">Колодки задние</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Тормозные диски')">Тормозные диски</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Фильтр масляный')">Фильтр масляный</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Фильтр воздушный')">Фильтр воздушный</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Фильтр салонный')">Фильтр салонный</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Свечи зажигания')">Свечи зажигания</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Амортизаторы')">Амортизаторы</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Рычаги / Шаровые')">Рычаги / Шаровые</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Ступичный подшипник')">Ступичный подшипник</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Рулевые наконечники')">Рулевые наконечники</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Ремень ГРМ / Ролики')">Ремень ГРМ / Ролики</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Помпа / Термостат')">Помпа / Термостат</button>
-      <button type="button" class="cat-pill" onclick="addQuickPart('Кузовные детали / Оптика')">Кузовные детали / Оптика</button>
+  <div class="header">
+    <div class="brand-wrap">
+      <div class="logo-box">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </div>
+      <div class="brand">
+        <h1>APSNY MOTORS</h1>
+        <p>Автозапчасти и масла • Абхазия</p>
+      </div>
     </div>
-
-    <textarea id="vinParts" rows="3" placeholder="Выбранные запчасти появятся здесь (можно дописать свои)..."></textarea>
-    <button class="btn" style="width: 100%; padding: 12px;" onclick="sendVinOrder()">Отправить запрос менеджеру</button>
+    <div class="badge-abh">В наличии</div>
   </div>
-</div>
 
-<div id="secCart" class="hidden">
-  <div class="card" id="cartList"></div>
-  <div id="cartCheckout" class="card hidden">
-    <input type="text" id="clientPhone" placeholder="Ваш телефон или WhatsApp для связи">
-    <select id="clientCity">
-      <option value="Сухум">Город доставки: Сухум</option>
-      <option value="Гагра">Город доставки: Гагра</option>
-      <option value="Гудаута">Город доставки: Гудаута</option>
-      <option value="Новый Афон">Город доставки: Новый Афон</option>
-      <option value="Очамчира">Город доставки: Очамчира</option>
-      <option value="Ткуарчал">Город доставки: Ткуарчал</option>
-      <option value="Гал">Город доставки: Гал</option>
-      <option value="Самовывоз">Самовывоз</option>
-    </select>
-    <button class="btn" style="width: 100%; padding: 13px; background: var(--green);" onclick="sendCartOrder()">
-      Оформить заказ в Telegram
-    </button>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('catalog', this)">🛢 Масла и прайс</div>
+    <div class="tab" onclick="switchTab('vin', this)">🚙 Подбор по VIN</div>
+    <div class="tab" onclick="switchTab('cart', this)">🛒 Корзина (<span id="cartCount">0</span>)</div>
   </div>
-</div>
 
-<div id="bottomBar" class="cart-bar hidden" onclick="switchTab('cart')">
-  <div>
-    <div style="font-size: 12px; color: var(--muted);">В корзине: <strong id="barCount" style="color:#fff;">0 шт.</strong></div>
-    <div style="font-size: 16px; font-weight: 800; color: var(--green);" id="barTotal">0 ₽</div>
+  <div id="tab-catalog" class="section active">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Поиск по бренду, вязкости (5W-40) или артикулу..." oninput="renderCatalog()" />
+    </div>
+    <div class="cats" id="catBar">
+      <button class="cat-btn active" onclick="setCat('all', this)">Все позиции</button>
+      <button class="cat-btn" onclick="setCat('motor', this)">Моторные масла</button>
+      <button class="cat-btn" onclick="setCat('trans', this)">Трансмиссия / АКПП</button>
+      <button class="cat-btn" onclick="setCat('anti', this)">Антифриз / Тосол</button>
+      <button class="cat-btn" onclick="setCat('filters', this)">Фильтры</button>
+      <button class="cat-btn" onclick="setCat('brake', this)">Тормозные жидкости</button>
+      <button class="cat-btn" onclick="setCat('chem', this)">Смазки и химия</button>
+    </div>
+    <div class="count-info" id="countInfo"></div>
+    <div id="catalogList"></div>
   </div>
-  <button class="btn">Открыть корзину →</button>
-</div>
+
+  <div id="tab-vin" class="section">
+    <div class="vin-form">
+      <input type="text" id="vinCar" placeholder="Марка, модель, год (например: Toyota Camry 2015)" />
+      <input type="text" id="vinCode" placeholder="VIN или номер кузова (Frame)" />
+      <textarea id="vinParts" rows="4" placeholder="Какие запчасти нужны? (фильтр масляный, колодки и т.д.)"></textarea>
+      <input type="text" id="vinPhone" placeholder="Ваш телефон или @username для связи" />
+      <button class="submit-btn" onclick="sendVinOrder()">Отправить запрос менеджеру</button>
+    </div>
+  </div>
+
+  <div id="tab-cart" class="section">
+    <div id="cartList"></div>
+    <div id="cartTotal" style="font-size:17px;font-weight:800;margin:12px 0;text-align:right;"></div>
+    <input type="text" id="orderPhone" placeholder="Ваш телефон или адрес доставки в Абхазии" style="width:100%;background:var(--card);border:1px solid var(--border);color:#fff;padding:12px;border-radius:10px;margin-bottom:10px;" />
+    <button class="submit-btn" onclick="checkoutCart()">Оформить заказ</button>
+  </div>
+
 <script>
-  const MANAGER_USERNAME = "apsny_motors_manager";
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
 
-  const PRODUCTS = [
-    { sku: "550046360", cat: "oil", brand: "Shell", name: "Shell Helix HX7 10W-40 п/синт 4л", base: 2944 },
-    { sku: "15CA24", cat: "oil", brand: "Castrol", name: "Castrol Magnatec 10W-40 A3/B4 4л п/синт", base: 3583 },
-    { sku: "153EFD", cat: "oil", brand: "Castrol", name: "Castrol Magnatec Diesel 10W-40 B4 1л", base: 945 },
-    { sku: "OAO", cat: "oil", brand: "Mobil", name: "Mobil Super 3000x1 Formula FE 5W-30 синт 1л", base: 680 },
-    { sku: "152566", cat: "oil", brand: "Mobil", name: "Mobil Super 3000x1 5W-40 синт 4л", base: 4409 },
-    { sku: "152624", cat: "oil", brand: "Mobil", name: "Mobil ULTRA 10W-40 п/синт 4л", base: 2272 },
-    { sku: "172620", cat: "oil", brand: "ZIC", name: "ZIC X7 LS SAE 10W-40 API SM/CF синт 6л", base: 4483 },
-    { sku: "132620", cat: "oil", brand: "ZIC", name: "ZIC X7 LS SAE 10W-40 API SM/CF синт 1л", base: 909 },
-    { sku: "162620", cat: "oil", brand: "ZIC", name: "ZIC X7 LS SAE 10W-40 API SM/CF синт 4л", base: 2446 },
-    { sku: "172607", cat: "oil", brand: "ZIC", name: "ZIC X7 Diesel SAE 10W-40 CI-4 синт 6л", base: 4588 },
-    { sku: "162607", cat: "oil", brand: "ZIC", name: "ZIC X7 Diesel SAE 10W-40 CI-4 синт 4л", base: 2767 },
-    { sku: "132607", cat: "oil", brand: "ZIC", name: "ZIC X7 Diesel SAE 10W-40 CI-4 синт 1л", base: 884 },
-    { sku: "162622", cat: "oil", brand: "ZIC", name: "ZIC X5 10W-40 п/синт 4л", base: 2246 },
-    { sku: "172622", cat: "oil", brand: "ZIC", name: "ZIC X5 10W-40 п/синт 6л", base: 3698 },
-    { sku: "132622", cat: "oil", brand: "ZIC", name: "ZIC X5 10W-40 п/синт 1л", base: 695 },
-    { sku: "172660", cat: "oil", brand: "ZIC", name: "ZIC X5 DIESEL 10W-40 п/синт 6л", base: 3663 },
-    { sku: "162660", cat: "oil", brand: "ZIC", name: "ZIC X5 DIESEL 10W-40 п/синт 4л", base: 2341 },
-    { sku: "0888010705", cat: "oil", brand: "TOYOTA", name: "TOYOTA Motor oil 5W-30 SN п/синт ж/б 4л", base: 6027 },
-    { sku: "0888010706", cat: "oil", brand: "TOYOTA", name: "TOYOTA Motor oil 5W-30 SP ж/б 1л", base: 1730 },
-    { sku: "30011332001", cat: "oil", brand: "IDEMITSU", name: "IDEMITSU ZEPRO GASOLINE 5W-30 SN/GF-5 синт 1л", base: 1829 },
-    { sku: "1112110-004-0", cat: "oil", brand: "Ravenol", name: "Ravenol TSI 10W-40 п/синт 4л", base: 4387 },
-    { sku: "36241", cat: "oil", brand: "BARDAHL", name: "BARDAHL XTC 10W-40 SN/CF синт 1л", base: 1279 },
-    { sku: "36242", cat: "oil", brand: "BARDAHL", name: "BARDAHL XTC 10W-40 SN/CF синт 4л", base: 4721 },
-    { sku: "35711", cat: "oil", brand: "BARDAHL", name: "BARDAHL XTC 5W-30 SN/CF синт 1л", base: 1890 },
-    { sku: "36161", cat: "oil", brand: "BARDAHL", name: "BARDAHL XTC 5W-40 SN/CF синт 1л", base: 1767 },
-    { sku: "36162", cat: "oil", brand: "BARDAHL", name: "BARDAHL XTC 5W-40 SN/CF синт 4л", base: 5669 },
-    { sku: "71243E18EU", cat: "oil", brand: "Petronas", name: "Petronas SYNTIUM PRIME E 5W-40 1л", base: 1201 },
-    { sku: "71243K1YEU", cat: "oil", brand: "Petronas", name: "Petronas SYNTIUM PRIME E 5W-40 4л", base: 4985 },
-    { sku: "71235K1YEU", cat: "oil", brand: "Petronas", name: "Petronas SYNTIUM PRIME XS 5W-30 4л", base: 4891 },
-    { sku: "60256/R", cat: "oil", brand: "REPSOL", name: "REPSOL ELITE COMPETITION 5W-40 SN/CF 1л", base: 1059 },
-    { sku: "60255/R", cat: "oil", brand: "REPSOL", name: "REPSOL ELITE COMPETITION 5W-40 SN/CF 4л", base: 3465 },
-    { sku: "1101", cat: "oil", brand: "Mannol", name: "Mannol Classic SAE 10W-40 API SM/CF 4л", base: 2393 },
-    { sku: "1155", cat: "oil", brand: "Mannol", name: "Mannol Classic SAE 10W-40 API SM/CF 5л", base: 3161 },
-    { sku: "1100", cat: "oil", brand: "Mannol", name: "Mannol Classic SAE 10W-40 API SM/CF 1л", base: 711 },
-    { sku: "75051", cat: "oil", brand: "Mannol", name: "Mannol Molibden 10W-40 с MoS2 1л", base: 671 },
-    { sku: "75052", cat: "oil", brand: "Mannol", name: "Mannol Molibden 10W-40 с MoS2 4л", base: 2178 },
-    { sku: "7709", cat: "oil", brand: "Mannol", name: "MANNOL 7709 O.E.M. for Toyota Lexus 5W-30 1л", base: 912 },
-    { sku: "1197", cat: "oil", brand: "Mannol", name: "MANNOL 7709 O.E.M. for Toyota Lexus 5W-30 4л", base: 2998 },
-    { sku: "1059", cat: "oil", brand: "Mannol", name: "MANNOL 7914 Energy Formula JP 5W-30 SN 1л", base: 772 },
-    { sku: "1060", cat: "oil", brand: "Mannol", name: "MANNOL 7914 Energy Formula JP 5W-30 SN 4л", base: 2658 },
-    { sku: "322235", cat: "oil", brand: "ROLF", name: "ROLF DYNAMIC 10W-40 SL/CF п/синт 1л", base: 473 },
-    { sku: "322232", cat: "oil", brand: "ROLF", name: "ROLF ENERGY 10W-40 A3/B4 SL/CF 1л металл", base: 722 },
-    { sku: "322227", cat: "oil", brand: "ROLF", name: "ROLF ENERGY 10W-40 A3/B4 SL/CF 4л металл", base: 2153 },
-    { sku: "322619", cat: "oil", brand: "ROLF", name: "ROLF GT 5W-30 ACEA A3/B4 синт 1л металл", base: 915 },
-    { sku: "322620", cat: "oil", brand: "ROLF", name: "ROLF GT 5W-30 ACEA A3/B4 синт 4л", base: 2807 },
-    { sku: "322234", cat: "oil", brand: "ROLF", name: "ROLF GT 5W-40 SN/CF синт 1л", base: 971 },
-    { sku: "322417", cat: "oil", brand: "ROLF", name: "ROLF GT 5W-40 SN/CF синт 4л", base: 2728 },
-    { sku: "40814342", cat: "oil", brand: "Rosneft", name: "Rosneft Maximum 10W-40 SG/CD п/синт 4л", base: 1031 },
-    { sku: "253142066", cat: "oil", brand: "G-Energy", name: "G-Energy Expert G 10W-40 п/синт 1л", base: 501 },
-    { sku: "253142067", cat: "oil", brand: "G-Energy", name: "G-Energy Expert G 10W-40 п/синт 4л", base: 1438 },
-    { sku: "253142409", cat: "oil", brand: "G-Energy", name: "G-Energy Synthetic Active 5W-40 синт 1л", base: 785 },
-    { sku: "253142411", cat: "oil", brand: "G-Energy", name: "G-Energy Synthetic Active 5W-40 синт 4л", base: 3565 },
-    { sku: "253142415", cat: "oil", brand: "G-Energy", name: "G-Energy Synthetic Far East 5W-30 синт 1л", base: 709 },
-    { sku: "253142416", cat: "oil", brand: "G-Energy", name: "G-Energy Synthetic Far East 5W-30 синт 4л", base: 2575 },
-    { sku: "600143", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-30 1л", base: 590 },
-    { sku: "600144", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-30 4л", base: 2217 },
-    { sku: "600138", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-40 1л", base: 764 },
-    { sku: "600139", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-40 4л", base: 2444 },
-    { sku: "1C401", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Semi-sintetic 10w-40 1л", base: 603 },
-    { sku: "1C404", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Semi-sintetic 10w-40 4л", base: 2086 },
-    { sku: "1C801", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-30 1л", base: 614 },
-    { sku: "1C804", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-30 4л", base: 2288 },
-    { sku: "1C601", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-40 1л", base: 614 },
-    { sku: "1C604", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-40 4л", base: 2288 },
-    { sku: "19601", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV 10w-40 масло мот API SN 1л", base: 670 },
-    { sku: "19604", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV 10w-40 масло мот 4л", base: 2177 },
-    { sku: "19001", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV SN 5w-30 GF-5 масло мот 1л", base: 804 },
-    { sku: "1G104", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV SN 5w-30 масло мот 4л (Акция 4+1)", base: 2790 },
-    { sku: "19801", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 1л", base: 771 },
-    { sku: "19804", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 4л", base: 2846 },
-    { sku: "1G204", cat: "oil", brand: "TOTACHI", name: "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 4л (Акция 4+1)", base: 2902 },
-    { sku: "10901", cat: "oil", brand: "TOTACHI", name: "TOTACHI Gasoline Eco Semi-Synthetic SN/CF 10W-40 1л", base: 810 },
-    { sku: "10904", cat: "oil", brand: "TOTACHI", name: "TOTACHI Gasoline Eco Semi-Synthetic SN/CF 10W-40 4л", base: 2697 },
-    { sku: "E1301", cat: "oil", brand: "TOTACHI", name: "TOTACHI Eco Diesel SN/CF 10w-40 масло мот 1 л Оригинальное", base: 917 },
-    { sku: "E1306", cat: "oil", brand: "TOTACHI", name: "TOTACHI Eco Diesel CK-4/CJ-4/SN 10w-40 п/с масло мот 6 л Оригинальное", base: 4478 },
-    { sku: "E0301/1D401", cat: "oil", brand: "TOTACHI", name: "TOTACHI HYPER EcoDrive Fully Synthetic SP/GF6A 5W30 1 л", base: 936 },
-    { sku: "E0304", cat: "oil", brand: "TOTACHI", name: "TOTACHI HYPER EcoDrive Fully Synthetic SP/GF6A 5W30 4л", base: 3237 },
-    { sku: "11101", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Eco Semi-Synthetic CI-4/CH-4/SL 5W-30 1л", base: 1025 },
-    { sku: "11104", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Eco Semi-Synthetic CI-4/CH-4/SL 5W-30 4л", base: 3237 },
-    { sku: "11206", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Eco Semi-Synthetic CI-4/CH-4/SL 10W-40 6л", base: 4208 },
-    { sku: "E0101", cat: "oil", brand: "TOTACHI", name: "TOTACHI HYPER EcoDrive Fully Synthetic SP/RC/GF6A 0W-20 1л", base: 1079 },
-    { sku: "E0104", cat: "oil", brand: "TOTACHI", name: "TOTACHI HYPER EcoDrive Fully Synthetic SP/RC/GF6A 0W-20 4л", base: 3561 },
-    { sku: "11701", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Premium Fully Synthetic CJ-4/SM 5W-40 1л", base: 1079 },
-    { sku: "11704", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Premium Fully Synthetic CJ-4/SM 5W-40 4л", base: 3453 },
-    { sku: "11706", cat: "oil", brand: "TOTACHI", name: "TOTACHI Diesel Premium Fully Synthetic CJ-4/SM 5W-40 6л", base: 5287 },
-    { sku: "12101", cat: "oil", brand: "TOTACHI", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт 1л", base: 1133 },
-    { sku: "12104", cat: "oil", brand: "TOTACHI", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт 4л", base: 3561 },
-    { sku: "12105", cat: "oil", brand: "TOTACHI", name: "TOTACHI Ultima EcoDrive L SN/CF синт.5w-30 масло мот 4л+1л Оригинальное", base: 3561 },
-    { sku: "11901", cat: "oil", brand: "TOTACHI", name: "TOTACHI Grand Touring SN 5W-40 синт 1л", base: 1187 },
-    { sku: "11904", cat: "oil", brand: "TOTACHI", name: "TOTACHI Grand Touring SN 5W-40 синт 4л", base: 3830 },
-    { sku: "11905", cat: "oil", brand: "TOTACHI", name: "TOTACHI Grand Touring SN синт.5w-40 масло мот 4л акция 4+1=5л", base: 3830 },
-    { sku: "22601", cat: "trans", brand: "TOTACHI", name: "TOTACHI NIRO PSF Жидкость ГУР 1л прозрачная", base: 503 },
-    { sku: "60901", cat: "trans", brand: "TOTACHI", name: "TOTACHI NIRO трансмисс.Super Gear минерал. GL-5/MT-1 80/90 1л", base: 592 },
-    { sku: "60101", cat: "trans", brand: "TOTACHI", name: "TOTACHI Масло трансмисс.Super Hypoid Gear GL-4 80/90 1л", base: 771 },
-    { sku: "21001", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF SP-IV 1л", base: 1069 },
-    { sku: "21004", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF SP-IV 4л", base: 3561 },
-    { sku: "20201", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF TYPE T-IV 1л", base: 1155 },
-    { sku: "20204", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF TYPE T-IV 4л", base: 3668 },
-    { sku: "4589904521461", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF DEXRON-VI 1л", base: 1155 },
-    { sku: "20904", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF DEXRON-VI 4л", base: 3690 },
-    { sku: "20601", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF MULTI-VEHICLE 1л", base: 1165 },
-    { sku: "20604", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF MULTI-VEHICLE 4л", base: 3722 },
-    { sku: "A3001", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF MULTI-VEHICLE LV 1Л", base: 1220 },
-    { sku: "20401", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF SP III 1л", base: 1263 },
-    { sku: "20404", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF SP III 4л", base: 3938 },
-    { sku: "20301", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF Z1 1л", base: 1295 },
-    { sku: "20304", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF Z1 4л", base: 4100 },
-    { sku: "20801", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF WS 1л", base: 1435 },
-    { sku: "20804", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF WS 4л", base: 4531 },
-    { sku: "G3501", cat: "trans", brand: "TOTACHI", name: "TOTACHI Масло трансмисс.Ultima Syn-Gear GL-4 75/90 1л", base: 1457 },
-    { sku: "G3504", cat: "trans", brand: "TOTACHI", name: "TOTACHI Масло трансмисс.Ultima Syn-Gear GL-4 75/90 4л", base: 4693 },
-    { sku: "20501", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF CVT MULTI-TYPE 1л", base: 1468 },
-    { sku: "21501", cat: "trans", brand: "TOTACHI", name: "TOTACHI DCTF Multi-Type (робот) 1л", base: 1511 },
-    { sku: "G3301", cat: "trans", brand: "TOTACHI", name: "TOTACHI Масло синт. трансмисс. Ultima LSD Syn-Gear GL-5 75/90 1л", base: 1564 },
-    { sku: "G3304", cat: "trans", brand: "TOTACHI", name: "TOTACHI Масло синт. трансмисс. Ultima LSD Syn-Gear GL-5 75/90 4л", base: 5017 },
-    { sku: "20104", cat: "trans", brand: "TOTACHI", name: "TOTACHI NIRO ATF DEXRON III 4л", base: 2232 },
-    { sku: "1330", cat: "trans", brand: "Mannol", name: "Mannol 8205 ATF Dexron II 1л", base: 600 },
-    { sku: "1331", cat: "trans", brand: "Mannol", name: "Mannol 8205 ATF Dexron II 4л", base: 2015 },
-    { sku: "1335", cat: "trans", brand: "Mannol", name: "Mannol 8206 ATF Dexron III 1л", base: 613 },
-    { sku: "1356M", cat: "trans", brand: "Mannol", name: "Mannol 8206 ATF Dexron III 4л", base: 2441 },
-    { sku: "41601", cat: "coolant", brand: "TOTACHI", name: "TOTACHI АНТИФРИЗ SuperLong Life Green -40C 1л", base: 295 },
-    { sku: "41801", cat: "coolant", brand: "TOTACHI", name: "TOTACHI АНТИФРИЗ SuperLong Life Coolant Red-40C 1л", base: 295 },
-    { sku: "41602", cat: "coolant", brand: "TOTACHI", name: "TOTACHI АНТИФРИЗ SuperLong Life Green -40C 2л", base: 507 },
-    { sku: "41605", cat: "coolant", brand: "TOTACHI", name: "TOTACHI АНТИФРИЗ SuperLong Life Green -40C 5л", base: 1155 },
-    { sku: "430206020", cat: "coolant", brand: "FELIX", name: "Антифриз FELIX CARBOX G12 красный 10кг", base: 2916 },
-    { sku: "430206026", cat: "coolant", brand: "FELIX", name: "Антифриз Felix Energy G12 желтый 1кг", base: 278 },
-    { sku: "90250", cat: "coolant", brand: "TOTACHI", name: "TOTACHI Тормозная жидкость Brake Fluid DOT 4 0.5л", base: 291 },
-    { sku: "90251", cat: "coolant", brand: "TOTACHI", name: "TOTACHI Тормозная жидкость Brake Fluid DOT 4 1л", base: 514 },
-    { sku: "800717", cat: "coolant", brand: "Дзержинская", name: "Тормозная жидкость Дзержинская DOT 4 0.5л", base: 149 },
-    { sku: "800720", cat: "coolant", brand: "Дзержинская", name: "Тормозная жидкость Дзержинская DOT 4 1л", base: 297 },
-    { sku: "TO-1190", cat: "filter", brand: "TOTACHI", name: "Фильтр масляный TO-1190 TOTACHI", base: 236 },
-    { sku: "TC-1031", cat: "filter", brand: "TOTACHI", name: "Фильтр масляный TC-1031 TOTACHI", base: 260 },
-    { sku: "TC1033", cat: "filter", brand: "TOTACHI", name: "Фильтр масляный TC-1033 TOTACHI", base: 260 },
-    { sku: "TC-1096", cat: "filter", brand: "TOTACHI", name: "Фильтр масляный TC-1096 TOTACHI", base: 307 },
-    { sku: "SM101", cat: "filter", brand: "SCT", name: "Фильтр масляный SCT SM 101 (LADA 21093/2110)", base: 249 },
-    { sku: "SM121", cat: "filter", brand: "SCT", name: "Фильтр масляный SCT SM 121", base: 306 },
-    { sku: "761/к", cat: "filter", brand: "LUXE", name: "Фильтр воздушный LUXE LX-2101-В ВАЗ 2101-2115", base: 140 },
-    { sku: "9A2Z1", cat: "chem", brand: "TOTACHI", name: "TOTACHI проникающая смазка MULTI-USE TG-40 140мл", base: 173 },
-    { sku: "9G240", cat: "chem", brand: "TOTACHI", name: "Полироль пластика с матовым эффектом TOTACHI COCKPIT POLISH MATT 0.4л", base: 238 },
-    { sku: "9K135", cat: "chem", brand: "TOTACHI", name: "TOTACHI силиконовая смазка SILICONE GREASE SPRAY (0.335л)", base: 270 },
-    { sku: "9J135", cat: "chem", brand: "TOTACHI", name: "TOTACHI проф медная смазка спрей COOPER GREASE SPRAY (0.335л)", base: 281 },
-    { sku: "9U152", cat: "chem", brand: "TOTACHI", name: "TOTACHI Чернитель шин TIRE POLISH (0.65л)", base: 303 },
-    { sku: "9B1Z6", cat: "chem", brand: "TOTACHI", name: "TOTACHI очиститель карбюратора CARB CLEAN 650мл", base: 313 },
-    { sku: "9K165", cat: "chem", brand: "TOTACHI", name: "TOTACHI жидкий ключ ANTI-RUST SPRAY (0.650 мл)", base: 324 },
-    { sku: "9W180", cat: "chem", brand: "TOTACHI", name: "TOTACHI MULTI-PRURPOSE FOAM CLIANER Универсальный пенный очист. 650мл", base: 329 },
-    { sku: "9D1Z6", cat: "chem", brand: "TOTACHI", name: "TOTACHI смазка проникающая MULTI-USE TG-40 (0.650 мл)", base: 335 },
-    { sku: "9A1Z6", cat: "chem", brand: "TOTACHI", name: "TOTACHI очиститель тормозов BREAKE CLEANER 650мл", base: 346 },
-    { sku: "71240", cat: "chem", brand: "TOTACHI", name: "TOTACHI смазка консистентная UNILIT GREASE EP2 (Blue) 390г", base: 508 },
-    { sku: "70904", cat: "chem", brand: "TOTACHI", name: "TOTACHI смазка пластичная STAR EP2 (red) (397г)", base: 518 },
-    { sku: "RW6094", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 100мл (аэрозоль)", base: 213 },
-    { sku: "RW6096", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 200мл (аэрозоль)", base: 293 }
-  ];
-    let currentCat = "all";
-  let cart = {};
-  const SVG_NS = "http://w3.org";
+const RAW_ITEMS = [
+  ["2359762", "ЛУКОЙЛ GENESIS ARMORTECH DPF/GPF 5W-40 нк 4л, шт", 3280, "motor"],
+  ["3173877", "Лукойл GENESIS ARMORTECH DX1 синт. 5w30 4л, шт", 3159, "motor"],
+  ["3149878", "Лукойл GENESIS ARMORTECH FD SAE 5w30 API SL 4л, шт", 3432, "motor"],
+  ["3149867", "Лукойл GENESIS ARMORTECH FD SAE 5w30 API SL 1л, шт", 1121, "motor"],
+  ["3149902", "Лукойл GENESIS ARMORTECH JP SAE 5w30 API SP-RC 4л, шт", 2967, "motor"],
+  ["3149900", "Лукойл GENESIS ARMORTECH JP SAE 5w30 API SP-RC 1л, шт", 980, "motor"],
+  ["2255948", "Лукойл GENESIS ARMORTECH синт. 5w40 SQ/CF 4л, шт", 3346, "motor"],
+  ["2255947", "Лукойл GENESIS ARMORTECH масло мотор. синт. 5w40 SQ/CF 1л, шт", 996, "motor"],
+  ["3148646", "ЛУКОЙЛ Genesis Universal SAE 10W-40 API SN 4л., шт", 2425, "motor"],
+  ["3148644", "ЛУКОЙЛ Genesis Universal SAE 10W-40 API SN 1л., шт", 780, "motor"],
+  ["3148631", "ЛУКОЙЛ Genesis Universal SAE 5W-40 API SN 4л., шт", 2750, "motor"],
+  ["3148630", "ЛУКОЙЛ Genesis Universal SAE 5W-40 API SN 1л., шт", 835, "motor"],
+  ["L531644TR1", "Kixx GX5 масло мотор. 10/40 SL 10W-40 Gold 4л, шт", 2635, "motor"],
+  ["L5316AL1R1", "Kixx GX5 масло мотор. 10/40 SL 10W-40 1л, шт", 759, "motor"],
+  ["L215444TR1", "Kixx GX7 масло моторное SP 5W-40 4л, шт", 3607, "motor"],
+  ["L2154AL1R1", "Kixx GX7 масло моторное SP 5W-40 1л, шт", 1095, "motor"],
+  ["L215344TR1", "Kixx GX7 масло моторное SP синт 5W-30 4л, шт", 3446, "motor"],
+  ["L2153AL1R1", "Kixx GX7 масло моторное SP синт 5W-30 1л, шт", 1044, "motor"],
+  ["L2963AL1E1", "Kixx масло трансм. Gearsyn 75w90 GL4/GL5 1л, шт", 1550, "trans"],
+  ["L296344TE1", "Kixx масло трансм. Gearsyn 75w90 GL4/GL5 4л, шт", 4916, "trans"],
+  ["NRSL004", "NORD OIL Specific Line FORD|VOLVO 5w30 5л, шт", 1649, "motor"],
+  ["NRSL003", "NORD OIL Specific Line FORD|VOLVO 5w30 1л, шт", 364, "motor"],
+  ["NRSL010", "NORD OIL Specific Line MAZDA|NISSAN 5w30 5л, шт", 1527, "motor"],
+  ["NRSL002", "NORD OIL Specific Line TOYOTA|LEXUS 5w30 5л, шт", 1688, "motor"],
+  ["NRSL001", "NORD OIL Specific Line TOYOTA|LEXUS 5w30 1л, шт", 512, "motor"],
+  ["2389901319", "Gazpromneft Super 10W40 SG/CD п/с масло мот 5л, шт", 1744, "motor"],
+  ["2389901318", "Gazpromneft Super 10W40 SG/CD п/с масло мот 4л, шт", 1359, "motor"],
+  ["2389901317", "Gazpromneft Super 10W40 SG/CD п/с масло мот 1л, шт", 384, "motor"],
+  ["2389901366", "Gazpromneft Super 80/85 GL-4 масло трансм 4л, шт", 1554, "trans"],
+  ["2389901365", "Gazpromneft Super 80/85 GL-4 масло трансм 1л, шт", 446, "trans"],
+  ["2389901364", "Gazpromneft Super T3 85/90 GL-5 масло трансм 4л, шт", 1684, "trans"],
+  ["2389901363", "Gazpromneft Super T3 85/90 GL-5 масло трансм 1л, шт", 516, "trans"],
+  ["253142027", "Масло мот G-Energy Synthetic Active 5w30 масло мот 4 л, шт", 2831, "motor"],
+  ["253142411", "Масло мот G-Energy Synthetic Active 5w40 масло мот 5 л, шт", 3565, "motor"],
+  ["253142409", "Масло мот G-Energy Synthetic Active 5w40 масло мот 1 л, шт", 785, "motor"],
+  ["666", "LUXE Антифриз GREEN LIFE (зеленый) G11 5кг, шт", 1373, "anti"],
+  ["667", "LUXE Антифриз GREEN LIFE (зеленый) G11 1кг, шт", 200, "anti"],
+  ["673", "LUXE Антифриз RED LIFE (красный) G12+ 5кг, шт", 1392, "anti"],
+  ["674", "LUXE Антифриз RED LIFE (красный) G12+ 1кг, шт", 202, "anti"],
+  ["664", "LUXE Антифриз BLUE LIFE (синий) G11 5кг, шт", 917, "anti"],
+  ["665", "LUXE Антифриз BLUE LIFE (синий) G11 1кг, шт", 227, "anti"],
+  ["698", "LUXE Антифриз YELLOW LIFE (желтый) G13 5кг, шт", 954, "anti"],
+  ["697", "LUXE Антифриз YELLOW LIFE (желтый) G13 1кг, шт", 205, "anti"],
+  ["4602514", "АНТИФРИЗ UNIX G11 зеленый 5кг, шт", 490, "anti"],
+  ["4602507", "АНТИФРИЗ UNIX G11 зеленый 1кг, шт", 120, "anti"],
+  ["4602538", "АНТИФРИЗ UNIX G12 красный 5кг, шт", 490, "anti"],
+  ["4602521", "АНТИФРИЗ UNIX G12 красный 1кг, шт", 120, "anti"],
+  ["700702", "СТАРЕКС Antifreeze Green-40 5л, шт", 309, "anti"],
+  ["700655", "СТАРЕКС Antifreeze Green-40 1л, шт", 116, "anti"],
+  ["oil1357", "ENEOS Super Gasoline 10w40 SL п/с моторное масло 4л, шт", 2679, "motor"],
+  ["oil1354", "ENEOS Super Gasoline 10w40 SL п/с моторное масло 1л, шт", 809, "motor"],
+  ["oil1358", "ENEOS Super Diesel 10w40 п/с моторное масло CG-4 4л, шт", 2902, "motor"],
+  ["oil1330", "ENEOS Super Diesel 5w30 п/с моторное масло CG-4 1л, шт", 860, "motor"],
+  ["oil1376", "ENEOS Gear 80w90 GL-5 4л, шт", 2902, "trans"],
+  ["oil1372", "ENEOS Gear 80w90 GL-5 1л, шт", 886, "trans"],
+  ["oil1305", "ENEOS ATF DEXTRON-III трансмис. масло для автом. коробок 1л, шт", 1061, "trans"],
+  ["8809478942070", "ENEOS Premium CVT Fluid жидкость для вариатора 1л, шт", 1241, "trans"],
+  ["8809478942018", "ENEOS Жидкость для АКПП ENEOS Premium AT Fluid 1л, шт", 1263, "trans"],
+  ["36242", "BARDAHL XTC масло мот бенз/диз 10/40 SN/CF синт 4л, шт", 4721, "motor"],
+  ["36241", "BARDAHL XTC масло мот бенз/диз 10/40 SN/CF синт 1л, шт", 1279, "motor"],
+  ["36162", "BARDAHL XTC масло мот бенз/диз 5/40 SN/CF синт 4л, шт", 5669, "motor"],
+  ["36161", "BARDAHL XTC масло мот бенз/диз 5/40 SN/CF синт 1л, шт", 1767, "motor"],
+  ["30011332001", "Масло моторное IDEMITSU ZEPRO GASOLINE 5W30 F-S SN/GF-5 синт. 1л, шт", 1829, "motor"],
+  ["1101", "Mannol classic SAE 10w40 п/с мот.масло API SM/CF 4л, шт", 2393, "motor"],
+  ["1100", "Mannol classic SAE 10w40 п/с мот.масло API SM/CF 1л, шт", 711, "motor"],
+  ["1331", "Mannol 8205 ATF Dexron II Automatic Plus 4л, шт", 2015, "trans"],
+  ["1330", "Mannol 8205 ATF Dexron II Automatic 1л, шт", 600, "trans"],
+  ["1356M", "Mannol 8206 ATF Dexron III Automatic Plus 4л, шт", 2441, "trans"],
+  ["1335", "Mannol 8206 ATF Dexron III Automatic 1л, шт", 613, "trans"],
+  ["4637509", "MICHI ATF III 4л, шт", 2350, "trans"],
+  ["4637493", "MICHI ATF III 1л, шт", 600, "trans"],
+  ["4637738", "MICHI ATF MULTIVEHICLE 4л, шт", 2500, "trans"],
+  ["4637721", "MICHI ATF MULTIVEHICLE 1л, шт", 800, "trans"],
+  ["4637325", "MICHI OPTIMAL 10W-40 A3/B4 п/с 4л, шт", 1605, "motor"],
+  ["4637318", "MICHI OPTIMAL 10W-40 A3/B4 п/с 1л, шт", 522, "motor"],
+  ["4637523", "MICHI SPECIAL 5/30 GF-6A /API SP 4л, шт", 2060, "motor"],
+  ["4637516", "MICHI SPECIAL 5/30 GF-6A /API SP 1л, шт", 750, "motor"],
+  ["4637462", "MICHI TRANSMISSION 75W-90 GL-5 4л, шт", 2560, "trans"],
+  ["4637455", "MICHI TRANSMISSION 75W-90 GL-5 1л, шт", 840, "trans"],
+  ["4637486", "MICHI TRANSMISSION 80W-90 GL-5 4л, шт", 2050, "trans"],
+  ["4637479", "MICHI TRANSMISSION 80W-90 GL-5 1л, шт", 660, "trans"],
+  ["4637226", "MICHI ULTRA 5W-40 A3/B4 4л, шт", 2060, "motor"],
+  ["4637219", "MICHI ULTRA 5W-40 A3/B4 1л, шт", 670, "motor"],
+  ["M1201", "Micking Diesel Oil PRO2 10W-40 полусинт CI-4/SL 4л, шт", 3293, "motor"],
+  ["M1199", "Micking Diesel Oil PRO2 10W-40 полусинт CI-4/SL 1л, шт", 882, "motor"],
+  ["M2156", "Micking Motor Oil EVO2 10W-40 полусинт API SN/CF A3/B4 4л, шт", 2846, "motor"],
+  ["M2155", "Micking Motor Oil EVO2 10W-40 полусинт API SN/CF A3/B4 1л, шт", 771, "motor"],
+  ["M2128", "Micking Gasoline Oil MG1 5W-30 масло мотор. синт. API SP/RC 4л, шт", 3237, "motor"],
+  ["M2127", "Micking Gasoline Oil MG1 5W-30 масло мотор. синт. API SP/RC 1л, шт", 1005, "motor"],
+  ["M2134", "Micking Gasoline Oil MG1 5W-40 API SP синт. 4л, шт", 3460, "motor"],
+  ["M2133", "Micking Gasoline Oil MG1 5W-40 API SP синт. 1л, шт", 1016, "motor"],
+  ["M5117", "Micking Gear Oil 75W-90 GL-4 4л, шт", 4074, "trans"],
+  ["M5116", "Micking Gear Oil 75W-90 GL-4 1л, шт", 1128, "trans"],
+  ["M4136", "Micking Жидкость для вариатора CVTF MULTI 1л, шт", 1340, "trans"],
+  ["152566", "Mobil Super 3000x1 5w40 масло мотор. синт. 4л, шт", 4409, "motor"],
+  ["152624", "Mobil ULTRA 10w40 масло мотор. п/синт. 4л, шт", 2272, "motor"],
+  ["0470170", "MOLYGREEN PREMIUM 5W30 SP/GF-6A/CF 4л, шт", 5394, "motor"],
+  ["0470169", "MOLYGREEN PREMIUM 5W30 SP/GF-6A/CF 1л, шт", 1588, "motor"],
+  ["0470076", "MOLYGREEN SELECTION 0W20 SP-GF-6A 4л, шт", 4948, "motor"],
+  ["0470076-1", "MOLYGREEN SELECTION 0W20 SP-GF-6A 1л, шт", 1451, "motor"],
+  ["0470089", "MOLYGREEN SELECTION 5W-40 SN/CF 4л, шт", 4948, "motor"],
+  ["0470088", "MOLYGREEN SELECTION 5W-40 SN/CF 1л, шт", 1451, "motor"],
+  ["4635925", "MOZER Luxe SAE 15w-40 SL/CF (минеральное) 5л, шт", 1410, "motor"],
+  ["4635390", "MOZER Premium SAE 5w-30 API SL/CF A5/B5 4л, шт", 1600, "motor"],
+  ["4635383", "MOZER Premium SAE 5w-30 API SL/CF A5/B5 1л, шт", 500, "motor"],
+  ["4636250", "MOZER Premium SAE 5w-40 API SN/CF 4л, шт", 1600, "motor"],
+  ["4636298", "MOZER Premium SAE 5w-40 API SN/CF 1л, шт", 500, "motor"],
+  ["4636885", "MOZER Transmission Fluid ATF III (п/син.) 4л, шт", 1380, "trans"],
+  ["4607731", "MOZER Transmission Fluid ATF III (п/син.) 1л, шт", 410, "trans"],
+  ["4636342", "MOZER трансм.масло Kinetic 80w90 API GL-5 (мин.) 4л, шт", 1265, "trans"],
+  ["4636380", "MOZER трансм.масло Kinetic 80w90 API GL-5 (мин.) 1л, шт", 370, "trans"],
+  ["990554", "Sintec Antifreeze Euro G11 green -40 5кг, шт", 1119, "anti"],
+  ["990571", "Sintec Antifreeze Euro G11 green -40 10кг, шт", 2195, "anti"],
+  ["614503", "Sintec Antifreeze Luxe G12+ red -40 5кг, шт", 1145, "anti"],
+  ["614504", "Sintec Antifreeze Luxe G12+ red -40 10кг, шт", 1616, "anti"],
+  ["990562", "Sintec Antifreeze MULTIFREEZE VIOLET 5кг, шт", 1060, "anti"],
+  ["990561", "Sintec Antifreeze MULTIFREEZE VIOLET 1кг, шт", 331, "anti"],
+  ["600144", "SINTEC PLATIUM 7000 5W30 A3/B4 4л, шт", 2217, "motor"],
+  ["600143", "SINTEC PLATIUM 7000 5W30 1л, шт", 590, "motor"],
+  ["600139", "SINTEC PLATIUM 7000 5W40 4л, шт", 2444, "motor"],
+  ["600138", "SINTEC PLATIUM 7000 5W40 1л, шт", 764, "motor"],
+  ["6056131", "TAKAYAMA Adaptec 5/30 4л GF-6A SP (металл), шт", 3174, "motor"],
+  ["6056130", "TAKAYAMA Adaptec 5/30 1л GF-6A SP (металл), шт", 1032, "motor"],
+  ["605591", "TAKAYAMA Safetec 10/40 Железо API SL/CF 4л, шт", 2483, "motor"],
+  ["605590", "TAKAYAMA Safetec 10/40 Железо API SL 1л, шт", 875, "motor"],
+  ["1C404", "TOTACHI NIRO OPTIMA PRO Semi-sintetic 10w-40 4л, шт", 2288, "motor"],
+  ["1C401", "TOTACHI NIRO OPTIMA PRO Semi-sintetic 10w-40 1л, шт", 603, "motor"],
+  ["1C804", "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-30 4л, шт", 2288, "motor"],
+  ["1C801", "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-30 1л, шт", 614, "motor"],
+  ["1C604", "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-40 4л, шт", 2288, "motor"],
+  ["1C601", "TOTACHI NIRO OPTIMA PRO Sintetic SL/CF 5w-40 1л, шт", 614, "motor"],
+  ["19804", "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 4л, шт", 2846, "motor"],
+  ["19801", "TOTACHI NIRO LV Synthetic SN/CF 5w-40 масло мот 1л, шт", 771, "motor"],
+  ["20304", "TOTACHI ATF Z1 4л, шт", 4100, "trans"],
+  ["20301", "TOTACHI ATF Z1 1л, шт", 1295, "trans"],
+  ["20501", "TOTACHI ATF CVT MULTI-TYPE 1л, шт", 1468, "trans"],
+  ["20904", "TOTACHI ATF DEXRON-VI 4л, шт", 3690, "trans"],
+  ["4589904521461", "TOTACHI ATF DEXRON-VI 1л, шт", 1155, "trans"],
+  ["20604", "TOTACHI ATF MULTI-VEHICLE 4л, шт", 3722, "trans"],
+  ["20601", "TOTACHI ATF MULTI-VEHICLE 1л, шт", 1165, "trans"],
+  ["20404", "TOTACHI ATF SP III 4л, шт", 3938, "trans"],
+  ["20401", "TOTACHI ATF SP III 1л, шт", 1263, "trans"],
+  ["21004", "TOTACHI ATF SP-IV 4л, шт", 3561, "trans"],
+  ["21001", "TOTACHI ATF SP-IV 1л, шт", 1069, "trans"],
+  ["20204", "TOTACHI ATF TYPE T-IV 4л, шт", 3668, "trans"],
+  ["20201", "TOTACHI ATF TYPE T-IV 1л, шт", 1155, "trans"],
+  ["20804", "TOTACHI ATF WS 4л, шт", 4531, "trans"],
+  ["20801", "TOTACHI ATF WS 1л, шт", 1435, "trans"],
+  ["12104", "TOTACHI Ultima EcoDrive L SN/CF синт.5w-30 масло мот 4л Оригинальное, шт", 3561, "motor"],
+  ["12101", "TOTACHI Ultima EcoDrive L SN/CF синт.5w-30 масло мот 1л Оригинальное, шт", 1133, "motor"],
+  ["11904", "TOTACHI Grand Touring SN синт.5w-40 масло мот 4л, шт", 3830, "motor"],
+  ["11901", "TOTACHI Grand Touring SN синт.5w-40 масло мот 1л, шт", 1187, "motor"],
+  ["41605", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Green-40C 5л, шт", 1155, "anti"],
+  ["41601", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Green-40C 1л, шт", 295, "anti"],
+  ["41610", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Green-40C 10л, шт", 2086, "anti"],
+  ["41801", "TOTACHI АНТИФРИЗ SuperLong Life Coolant Red-40C 1л, шт", 295, "anti"],
+  ["22601", "TOTACHI NIRO PSF Жидкость ГУР 1л прозрачная, шт", 503, "trans"],
+  ["G3304", "TOTACHI Масло синт.трансмисс. Ultima LSD Syn-Gear GL-5 75/90 (4л.), шт", 5017, "trans"],
+  ["G3301", "TOTACHI Масло синт.трансмисс. Ultima LSD Syn-Gear GL-5 75/90 (1л.), шт", 1564, "trans"],
+  ["G3504", "TOTACHI Масло трансмисс.Ultima Syn-Gear GL-4 75/90 4л, шт", 4693, "trans"],
+  ["G3501", "TOTACHI Масло трансмисс.Ultima Syn-Gear GL-4 75/90 (1л.), шт", 1457, "trans"],
+  ["TO-1190", "фильтр масляный TO-1190 TOTACHI, шт", 236, "filters"],
+  ["TC1031", "фильтр масляный TC-1031 TOTACHI, шт", 250, "filters"],
+  ["TC1033", "фильтр масляный TC-1033 TOTACHI, шт", 260, "filters"],
+  ["TC1096", "фильтр масляный TC-1096 TOTACHI, шт", 307, "filters"],
+  ["9A1Z6", "9A1Z6 TOTACHI очиститель тормозов BREAKE CLEANER (0,65л), шт", 346, "chem"],
+  ["9A2Z1", "9A2Z1 TOTACHI проникающая смазка MULTI-USE TG-40 (0,140 мл), шт", 173, "chem"],
+  ["9B1Z6", "9B1Z6 TOTACHI очиститель системы впуска и карбюратора CARB CLEAN (0,65Л), шт", 313, "chem"],
+  ["0888010705", "TOYOTA Motor oil 5w30 SN п/с мотор.масло 4л ж/б, шт", 6027, "motor"],
+  ["0888010706", "TOYOTA Motor oil 5w30 SP мотор.масло 1л Оригинальное, шт", 1730, "motor"],
+  ["71243K1YEU", "Petronas масло моторное SYNTIUM PRIME E 5/40 4л, шт", 4985, "motor"],
+  ["71243E18EU", "Petronas масло моторное SYNTIUM PRIME E 5/40 1л, шт", 1201, "motor"],
+  ["60255/R", "REPSOL ELITE COMPETITION 5W40 API SN/CF 4л, шт", 3465, "motor"],
+  ["60256/R", "REPSOL ELITE COMPETITION 5W40 API SN/CF 1л, шт", 1059, "motor"],
+  ["4605355", "UNIX Моторное масло 5w-40 SN/CF PLATINUM (син.) 4л, шт", 1300, "motor"],
+  ["4605348", "UNIX Моторное масло 5w-40 SN/CF PLATINUM (син.) 1л, шт", 370, "motor"],
+  ["4606161", "WEZZER Масло трансм. 80W-90 API GL-4/GL-5 4л, шт", 900, "trans"],
+  ["4606154", "WEZZER Масло трансм. 80W-90 API GL-4/GL-5 1л, шт", 220, "trans"],
+  ["4608196", "Масло WEZER Жидкость ГУР 1л, шт", 255, "trans"],
+  ["40601", "TC-526 Смазка силиконовая 335 мл, шт", 251, "chem"],
+  ["40316", "TC-527 Быстрый Старт 520мл (12), шт", 307, "chem"],
+  ["40319", "TC-529 Очиститель тормозных дисков BRAKE PARTSCLEANER 520МЛ, шт", 238, "chem"],
+  ["113140", "Grass Ср-во для бесконтактной мойки активная пена Active Foam Power 1л, шт", 486, "chem"],
+  ["113121", "Grass Ср-во для бесконтактной мойки Розовая супер пена 6кг, шт", 2080, "chem"],
+  ["320409", "Profoam ОЧИСТИТЕЛЬ УНИВЕРСАЛЬНЫЙ 2000 600мл, шт", 284, "chem"],
+  ["13-AB-R", "13-AB-R ABRO Герметик прокладок прозрачный (США) 85 г, шт", 348, "chem"],
+  ["Ln2108", "LAVR 2108 Очиститель карбюратора присадка в бензин 0,310 мл, шт", 448, "chem"],
+  ["Ln2109", "LAVR 2109 Очиститель инжекторов присадка в бензин 310 мл, шт", 538, "chem"],
+  ["172620", "ZIC X7 LS SAE 10W40 API SM/CF Синт.мот.масло 4л, шт", 4483, "motor"],
+  ["132620", "ZIC X7 LS SAE 10W40 API SM/CF Синт.мот.масло 1л, шт", 909, "motor"],
+  ["162622", "ZIC X5 10W-40 п/с для бензиновых дв легковых авт 4л, шт", 2246, "motor"],
+  ["132622", "ZIC X5 10W-40 п/с для бензиновых дв легковых авт 1л, шт", 695, "motor"],
+  ["162660", "ZIC X5 DIESEL 10W-40 п/с для легкового и коммерч транс API CI-4 4л, шт", 2341, "motor"],
+  ["132660", "ZIC X5 DIESEL 10W-40 п/с для легкового и коммерч транс API CI-4 1л, шт", 736, "motor"],
+  ["15CA24", "Castrol Magnatec 10W-40 A3/B4 4 л п/с моторное масло, шт", 3583, "motor"],
+  ["153EFD", "Castrol Magnatec Diesel 10w-40 B4 NEW 1 л моторное масло, шт", 945, "motor"],
+  ["430700015", "FELIX жидкость ГУР минеральная гидравлическая 0,5л, шт", 248, "trans"],
+  ["430700016", "FELIX жидкость ГУР минеральная гидравлическая 1л, шт", 427, "trans"],
+  ["4632603", "UNIX Литол-24 100 гр, шт", 65, "chem"],
+  ["4602187", "UNIX Литол-24 5кг, шт", 1590, "chem"],
+  ["800717", "тормозная жидкость Дзержинская Дот 4 0,5л, шт", 149, "brake"],
+  ["800720", "тормозная жидкость Дзержинская Дот 4 1л, шт", 297, "brake"],
+  ["761/к", "ф/в LUXE LX-2101-В ВАЗ 2101-2115 карб, шт", 140, "filters"],
+  ["762", "ф/в LUXE LX-409 ВАЗ инжек, шт", 239, "filters"],
+  ["783/пр", "ф/м LUXE LX-01-М ВАЗ 2101-2107, шт", 250, "filters"],
+  ["784/1", "ф/м LUXE LX-05-М ВАЗ 08-09, шт", 241, "filters"],
+  ["SM101", "ф/м SCT SM 101 (LADA 21093/2110), шт", 249, "filters"],
+  ["SM121", "ф/м SCT SM 121, шт", 306, "filters"],
+  ["SM180", "ф/м SCT SM 180, шт", 285, "filters"],
+  ["7030_SP", "7030 SP Жидкость ГУР 325мл (24), шт", 582, "trans"],
+  ["7033_SP", "7033 SP Жидкость ГУР 946мл (6), шт", 1322, "trans"],
+  ["7039_HG", "7039 HG Жидкость ГУР 473мл (20), шт", 408, "trans"],
+  ["7042_HG", "7042 HG Жидкость ГУР 1л (8шт), шт", 738, "trans"],
+  ["550046360", "Shell Helix HX7 10w40 масло полусинт 4л, шт", 2944, "motor"]
+];
+function calcPrice(basePrice, name, cat) {
+  const lower = name.toLowerCase();
+  const is1L = /(^|[^0-9.,])1\s*(л|кг)\b/i.test(lower);
 
-  function calcPrice(p) {
-    const base = p.base;
-    const nameLow = p.name.toLowerCase();
-
-    if (nameLow.includes("антифриз") || nameLow.includes("antifreeze")) {
-      if (/(^|\s)1\s*(?:л|кг)(\s|$)/i.test(p.name)) {
-        return Math.round(base * 2);
-      }
-      return Math.round(base + 1000);
-    }
-    if (nameLow.includes("гидравл") || nameLow.includes("гур") || nameLow.includes("psf")) {
-      return Math.round(base * 2);
-    }
-    if (p.cat === "oil" && /(^|\s)1\s*л(\s|$)/i.test(p.name)) {
-      return Math.round(base + 500);
-    }
-    if (p.cat === "coolant" || p.cat === "filter" || p.cat === "chem") {
-      return Math.round(base * 2);
-    }
-    if (base < 1500) return Math.round(base + 1300);
-    if (base >= 1500 && base < 2500) return Math.round(base + 1700);
-    if (base >= 2500 && base < 4500) return Math.round(base + 2000);
-    return Math.round(base * 2);
+  if (cat === "filters" || cat === "brake" || cat === "chem" || cat === "trans") {
+    return Math.round(basePrice * 2);
   }
 
-  function switchTab(tab) {
-    document.getElementById("secCatalog").classList.toggle("hidden", tab !== "catalog");
-    document.getElementById("secVin").classList.toggle("hidden", tab !== "vin");
-    document.getElementById("secCart").classList.toggle("hidden", tab !== "cart");
-
-    document.getElementById("tabCatalog").classList.toggle("active", tab === "catalog");
-    document.getElementById("tabVin").classList.toggle("active", tab === "vin");
-    document.getElementById("tabCart").classList.toggle("active", tab === "cart");
-
-    if (tab === "cart") renderCart();
-    updateBottomBar();
+  if (cat === "anti") {
+    if (is1L) return Math.round(basePrice * 2);
+    return Math.round(basePrice + 1000);
   }
 
-  function setCat(cat, btn) {
-    currentCat = cat;
-    document.querySelectorAll(".cat-pill").forEach(el => el.classList.remove("active"));
-    btn.classList.add("active");
-    renderCatalog();
+  if (is1L) {
+    return Math.round(basePrice + 500);
   }
 
-  function getProductImage(p) {
-    const b = p.brand.toUpperCase();
-    const styles = {
-      "SHELL": { body: "#facc15", dark: "#ca8a04", cap: "#dc2626", label: "#ffffff", text: "#111827", accent: "#dc2626" },
-      "CASTROL": { body: "#15803d", dark: "#14532d", cap: "#dc2626", label: "#ffffff", text: "#14532d", accent: "#dc2626" },
-      "MOBIL": { body: "#9ca3af", dark: "#4b5563", cap: "#1d4ed8", label: "#1e3a8a", text: "#ffffff", accent: "#ef4444" },
-      "ZIC": { body: "#eab308", dark: "#a16207", cap: "#111827", label: "#111827", text: "#facc15", accent: "#ef4444" },
-      "TOYOTA": { body: "#d1d5db", dark: "#6b7280", cap: "#111827", label: "#ffffff", text: "#111827", accent: "#dc2626" },
-      "IDEMITSU": { body: "#d97706", dark: "#92400e", cap: "#111827", label: "#fef3c7", text: "#78350f", accent: "#dc2626" },
-      "RAVENOL": { body: "#d4af37", dark: "#854d0e", cap: "#1d4ed8", label: "#1e3a8a", text: "#ffffff", accent: "#facc15" },
-      "BARDAHL": { body: "#18181b", dark: "#09090b", cap: "#facc15", label: "#facc15", text: "#111827", accent: "#dc2626" },
-      "PETRONAS": { body: "#0d9488", dark: "#115e59", cap: "#111827", label: "#ffffff", text: "#0f766e", accent: "#14b8a6" },
-      "REPSOL": { body: "#ea580c", dark: "#9a3412", cap: "#1e3a8a", label: "#ffffff", text: "#1e3a8a", accent: "#ea580c" },
-      "MANNOL": { body: "#1e3a8a", dark: "#172554", cap: "#dc2626", label: "#ffffff", text: "#1e3a8a", accent: "#dc2626" },
-      "TOTACHI": { body: "#b91c1c", dark: "#7f1d1d", cap: "#111827", label: "#ffffff", text: "#111827", accent: "#dc2626" },
-      "ROLF": { body: "#16a34a", dark: "#14532d", cap: "#111827", label: "#111827", text: "#ffffff", accent: "#22c55e" },
-      "ROSNEFT": { body: "#f59e0b", dark: "#b45309", cap: "#111827", label: "#111827", text: "#facc15", accent: "#ef4444" },
-      "G-ENERGY": { body: "#f97316", dark: "#c2410c", cap: "#111827", label: "#111827", text: "#ffffff", accent: "#f97316" },
-      "SINTEC": { body: "#0284c7", dark: "#075985", cap: "#dc2626", label: "#ffffff", text: "#0369a1", accent: "#dc2626" },
-      "FELIX": { body: "#dc2626", dark: "#991b1b", cap: "#111827", label: "#ffffff", text: "#991b1b", accent: "#facc15" }
-    };
-    const st = styles[b] || { body: "#374151", dark: "#1f2937", cap: "#e53935", label: "#ffffff", text: "#111827", accent: "#e53935" };
+  if (basePrice < 1500) return Math.round(basePrice + 1300);
+  if (basePrice < 2000) return Math.round(basePrice + 1200);
+  if (basePrice < 3500) return Math.round(basePrice + 1700);
+  if (basePrice < 5000) return Math.round(basePrice + 2000);
+  if (basePrice < 10000) return Math.round(basePrice + 3000);
+  return Math.round(basePrice * 2);
+}
 
-    const viscMatch = p.name.match(/(\d+W-?\d+|ATF|CVT|DEXRON|DOT\s*4|G12|GREEN|PSF|DCTF|GEAR)/i);
-    const visc = viscMatch ? viscMatch[0].toUpperCase() : (p.cat === "filter" ? "FILTER" : "PRO");
-    const volMatch = p.name.match(/(\d+(?:\.\d+)?\s*(?:л|кг|мл))/i);
-    const vol = volMatch ? volMatch[0].toUpperCase() : "";
+const CAT_ORDER = ["motor", "trans", "anti", "filters", "brake", "chem"];
 
-    let svg = "";
-    if (p.cat === "filter") {
-      svg = `<svg xmlns="${SVG_NS}" width="120" height="120" viewBox="0 0 120 120">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#1f2937"/><stop offset="50%" stop-color="#4b5563"/><stop offset="100%" stop-color="#111827"/></linearGradient></defs>
-        <rect width="120" height="120" rx="14" fill="#f3f4f6"/>
-        <ellipse cx="60" cy="28" rx="32" ry="9" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>
-        <rect x="28" y="28" width="64" height="68" rx="6" fill="url(#g)"/>
-        <ellipse cx="60" cy="96" rx="32" ry="8" fill="#111827"/>
-        <rect x="32" y="44" width="56" height="36" rx="4" fill="#ffffff"/>
-        <text x="60" y="59" font-family="sans-serif" font-size="11" font-weight="900" fill="#dc2626" text-anchor="middle">${b.slice(0,8)}</text>
-        <text x="60" y="73" font-family="sans-serif" font-size="9" font-weight="700" fill="#111827" text-anchor="middle">${p.sku}</text>
-      </svg>`;
-    } else if (p.cat === "chem") {
-      svg = `<svg xmlns="${SVG_NS}" width="120" height="120" viewBox="0 0 120 120">
-        <defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${st.body}"/><stop offset="65%" stop-color="${st.dark}"/><stop offset="100%" stop-color="#111827"/></linearGradient></defs>
-        <rect width="120" height="120" rx="14" fill="#f3f4f6"/>
-        <rect x="48" y="12" width="24" height="14" rx="3" fill="${st.cap}"/>
-        <path d="M40 34 Q40 26 60 26 Q80 26 80 34 L80 104 Q80 108 60 108 Q40 108 40 104 Z" fill="url(#c)"/>
-        <rect x="42" y="44" width="36" height="46" rx="3" fill="#ffffff"/>
-        <text x="60" y="61" font-family="sans-serif" font-size="10" font-weight="900" fill="${st.accent}" text-anchor="middle">${b.slice(0,8)}</text>
-        <text x="60" y="75" font-family="sans-serif" font-size="9" font-weight="800" fill="#111827" text-anchor="middle">SPRAY</text>
-        <text x="60" y="86" font-family="sans-serif" font-size="8" font-weight="700" fill="#4b5563" text-anchor="middle">${vol}</text>
-      </svg>`;
-    } else {
-      svg = `<svg xmlns="${SVG_NS}" width="120" height="120" viewBox="0 0 120 120">
-        <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${st.body}"/><stop offset="75%" stop-color="${st.body}"/><stop offset="100%" stop-color="${st.dark}"/></linearGradient></defs>
-        <rect width="120" height="120" rx="14" fill="#f3f4f6"/>
-        <rect x="36" y="13" width="18" height="10" rx="2" fill="${st.cap}"/>
-        <path d="M30 28 Q30 21 44 21 L76 21 Q90 21 90 34 L90 100 Q90 107 82 107 L38 107 Q30 107 30 100 Z" fill="url(#b)"/>
-        <rect x="68" y="30" width="11" height="24" rx="5" fill="#f3f4f6"/>
-        <rect x="35" y="54" width="50" height="44" rx="5" fill="${st.label}"/>
-        <rect x="35" y="54" width="50" height="5" rx="2" fill="${st.accent}"/>
-        <text x="60" y="72" font-family="sans-serif" font-size="10" font-weight="900" fill="${st.text}" text-anchor="middle">${b.slice(0,9)}</text>
-        <text x="60" y="85" font-family="sans-serif" font-size="11" font-weight="900" fill="${st.accent}" text-anchor="middle">${visc}</text>
-        <text x="60" y="95" font-family="sans-serif" font-size="8" font-weight="800" fill="${st.text}" text-anchor="middle">${vol}</text>
-      </svg>`;
-    }
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  }
+const CAT_LABELS = {
+  motor: "Моторные масла",
+  trans: "Трансмиссия / АКПП / ГУР",
+  anti: "Антифриз / Тосол",
+  filters: "Фильтры",
+  brake: "Тормозные жидкости",
+  chem: "Смазки и автохимия"
+};
 
-  function renderCatalog() {
-    const q = document.getElementById("searchInput").value.toLowerCase().trim();
-    const list = document.getElementById("catalogList");
+const ITEMS = RAW_ITEMS.map(([code, name, base, cat]) => {
+  const lower = name.toLowerCase();
+  let finalCat = cat;
+  if (/(фильтр|ф\/м|ф\/в|ф\/топл)/i.test(lower)) finalCat = "filters";
+  else if (/(тормозн|дот\s*4|dot\s*4|dot\s*3)/i.test(lower)) finalCat = "brake";
 
-    const minBrandPrice = {};
-    PRODUCTS.forEach(p => {
-      const b = p.brand.toUpperCase();
-      const pr = calcPrice(p);
-      if (!minBrandPrice[b] || pr < minBrandPrice[b]) minBrandPrice[b] = pr;
-    });
+  return {
+    code,
+    name: name.trim(),
+    price: calcPrice(base, name, finalCat),
+    cat: finalCat
+  };
+}).sort((a, b) => {
+  if (a.cat !== b.cat) return CAT_ORDER.indexOf(a.cat) - CAT_ORDER.indexOf(b.cat);
+  if (a.price !== b.price) return a.price - b.price;
+  return a.name.localeCompare(b.name, "ru");
+});
 
-    const filtered = PRODUCTS.filter(p => {
-      const matchCat = currentCat === "all" || p.cat === currentCat;
-      const matchText = p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
-      return matchCat && matchText;
-    }).sort((a, b) => {
-      const ba = a.brand.toUpperCase(), bb = b.brand.toUpperCase();
-      if (minBrandPrice[ba] !== minBrandPrice[bb]) return minBrandPrice[ba] - minBrandPrice[bb];
-      if (ba !== bb) return ba.localeCompare(bb);
-      return calcPrice(a) - calcPrice(b);
-    });
+let currentCat = "all";
+let cart = [];
 
-    if (!filtered.length) {
-      list.innerHTML = `<div style="color:var(--muted); text-align:center; padding:16px;">Ничего не найдено. Попробуйте подбор по VIN!</div>`;
-      return;
-    }
-
-    list.innerHTML = filtered.map(p => {
-      const price = calcPrice(p);
-      const qty = cart[p.sku] || 0;
-      const ctrl = qty === 0
-        ? `<button class="btn" onclick="changeQty('${p.sku}', 1)">+ В корзину</button>`
-        : `<div class="qty-box">
-             <button class="btn-outline" onclick="changeQty('${p.sku}', -1)">−</button>
-             <strong style="min-width:20px; text-align:center;">${qty}</strong>
-             <button class="btn-outline" onclick="changeQty('${p.sku}', 1)">+</button>
-           </div>`;
-      return `
-        <div class="item">
-          <img src="${getProductImage(p)}" style="width:66px; height:66px; border-radius:12px; flex-shrink:0;" alt="${p.name}">
-          <div style="flex:1; min-width:0;">
-            <div class="item-meta" style="color:var(--accent); font-weight:700;">${p.brand.toUpperCase()}</div>
-            <div class="item-title">${p.name}</div>
-            <div class="item-meta">Арт: ${p.sku}</div>
-            <div class="item-price">${price.toLocaleString("ru-RU")} ₽</div>
-          </div>
-          <div>${ctrl}</div>
-        </div>`;
-    }).join("");
-  }
-
-  function changeQty(sku, delta) {
-    const next = (cart[sku] || 0) + delta;
-    if (next <= 0) delete cart[sku];
-    else cart[sku] = next;
-    renderCatalog();
-    renderCart();
-    updateBottomBar();
-  }
-
-  function removeItem(sku) {
-    delete cart[sku];
-    renderCatalog();
-    renderCart();
-    updateBottomBar();
-  }
-
-  function updateBottomBar() {
-    let count = 0, total = 0;
-    Object.keys(cart).forEach(sku => {
-      const prod = PRODUCTS.find(p => p.sku === sku);
-      if (prod) {
-        count += cart[sku];
-        total += calcPrice(prod) * cart[sku];
-      }
-    });
-    document.getElementById("cartCountTop").textContent = count;
-    document.getElementById("barCount").textContent = count + " шт.";
-    document.getElementById("barTotal").textContent = total.toLocaleString("ru-RU") + " ₽";
-    const isCartTab = !document.getElementById("secCart").classList.contains("hidden");
-    document.getElementById("bottomBar").classList.toggle("hidden", count === 0 || isCartTab);
-  }
-
-  function renderCart() {
-    const box = document.getElementById("cartList");
-    const checkout = document.getElementById("cartCheckout");
-    const skus = Object.keys(cart);
-
-    if (!skus.length) {
-      box.innerHTML = `<div style="color:var(--muted); text-align:center; padding:20px;">Корзина пуста. Добавьте масла или жидкости из прайс-листа.</div>`;
-      checkout.classList.add("hidden");
-      return;
-    }
-
-    let total = 0;
-    box.innerHTML = skus.map(sku => {
-      const p = PRODUCTS.find(x => x.sku === sku);
-      const price = calcPrice(p);
-      const sum = price * cart[sku];
-      total += sum;
-      return `
-        <div class="item">
-          <div>
-            <div class="item-title">${p.name}</div>
-            <div class="item-meta">${price.toLocaleString("ru-RU")} ₽ × ${cart[sku]} шт. = <strong style="color:var(--green)">${sum.toLocaleString("ru-RU")} ₽</strong></div>
-          </div>
-          <div class="qty-box">
-            <button class="btn-outline" onclick="changeQty('${sku}', -1)">−</button>
-            <strong>${cart[sku]}</strong>
-            <button class="btn-outline" onclick="changeQty('${sku}', 1)">+</button>
-            <button class="btn-outline" style="color:var(--accent); border-color:var(--accent);" onclick="removeItem('${sku}')">✕</button>
-          </div>
-        </div>`;
-    }).join("") + `<div style="padding-top:12px; font-size:17px; font-weight:800; text-align:right;">Итого: <span style="color:var(--green)">${total.toLocaleString("ru-RU")} ₽</span></div>`;
-    checkout.classList.remove("hidden");
-  }
-
-  function openTg(text) {
-    const url = "https://t.me" + MANAGER_USERNAME + "?text=" + encodeURIComponent(text);
-    if (window.Telegram && window.Telegram.WebApp) window.Telegram.WebApp.openTelegramLink(url);
-    else window.open(url, "_blank");
-  }
-
-  function sendCartOrder() {
-    const phone = document.getElementById("clientPhone").value.trim() || "Не указан";
-    const city = document.getElementById("clientCity").value;
-    let total = 0;
-    const lines = Object.keys(cart).map((sku, idx) => {
-      const p = PRODUCTS.find(x => x.sku === sku);
-      const price = calcPrice(p);
-      const sum = price * cart[sku];
-      total += sum;
-      return `${idx + 1}. ${p.name} (арт. ${sku}) — ${cart[sku]} шт. × ${price} ₽ = ${sum} ₽`;
-    });
-
-    const msg = `🛒 ЗАКАЗ ИЗ КАТАЛОГА APSNY MOTORS\n\n` +
-      lines.join("\n") +
-      `\n\n💰 Итого: ${total.toLocaleString("ru-RU")} ₽\n📍 Доставка: ${city}\n📞 Контакт: ${phone}`;
-    openTg(msg);
-  }
-
-  function addQuickPart(partName) {
-    const field = document.getElementById("vinParts");
-    const current = field.value.trim();
-    if (!current) field.value = partName;
-    else if (!current.includes(partName)) field.value = current + ", " + partName;
-  }
-
-  function sendVinOrder() {
-    const wheel = document.getElementById("vinWheel").value;
-    const vin = document.getElementById("vinCode").value.trim();
-    const car = document.getElementById("vinCar").value.trim();
-    const parts = document.getElementById("vinParts").value.trim();
-
-    if (!vin && !car) { alert("Укажите VIN / Frame или модель автомобиля"); return; }
-    const msg = `🚙 ЗАПРОС ПОДБОРА ПО VIN (APSNY MOTORS)\n\n` +
-      `🚘 Расположение руля: ${wheel}\n` +
-      `🔢 VIN / Frame: ${vin || "Не указан"}\n` +
-      `🚗 Автомобиль: ${car || "Не указан"}\n` +
-      `🛠 Нужные детали: ${parts || "Не указаны"}`;
-    openTg(msg);
-  }
-
-  let g63TimerInt = null, g63Seconds = 120, isPlaying = false;
-  let audioCtx = null, gatsbyLoop = null;
-  const gatsbyAudio = new Audio("gatsby.mp3");
-  gatsbyAudio.loop = true;
-
-  function startTimer() {
-    isPlaying = true;
-    g63Seconds = 120;
-    document.getElementById("g63Btn").classList.add("active");
-    g63TimerInt = setInterval(() => {
-      g63Seconds--;
-      const m = Math.floor(g63Seconds / 60);
-      const s = String(g63Seconds % 60).padStart(2, "0");
-      document.getElementById("g63Timer").textContent = `${m}:${s}`;
-      if (g63Seconds <= 0) stopG63Sound();
-    }, 1000);
-  }
-
-  function startGatsbySynth() {
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx) audioCtx = new AudioContext();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-
-    const playNote = (freq, time, dur, type = "sawtooth", vol = 0.14) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, time);
-      filter.type = "lowpass";
-      filter.frequency.setValueAtTime(1400, time);
-      gain.gain.setValueAtTime(0.001, time);
-      gain.gain.exponentialRampToValueAtTime(vol, time + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(time);
-      osc.stop(time + dur + 0.02);
-    };
-
-    const playKick = (time) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(135, time);
-      osc.frequency.exponentialRampToValueAtTime(42, time + 0.18);
-      gain.gain.setValueAtTime(0.32, time);
-      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(time);
-      osc.stop(time + 0.22);
-    };
-
-    const melody = [
-      [523.25, 0.0, 0.35], [622.25, 0.4, 0.35], [783.99, 0.8, 0.55],
-      [830.61, 1.45, 0.3], [783.99, 1.8, 0.35], [698.46, 2.2, 0.35],
-      [622.25, 2.6, 0.35], [587.33, 3.0, 0.55], [523.25, 3.6, 0.55]
-    ];
-    const bass = [130.81, 155.56, 196.00, 155.56, 174.61, 155.56, 146.83, 196.00];
-
-    const playBar = () => {
-      if (!isPlaying || !audioCtx) return;
-      const now = audioCtx.currentTime + 0.05;
-      for (let i = 0; i < 8; i++) {
-        playKick(now + i * 0.52);
-        playNote(bass[i], now + i * 0.52, 0.42, "triangle", 0.22);
-      }
-      melody.forEach(([f, offset, dur]) => playNote(f, now + offset, dur, "sawtooth", 0.13));
-    };
-
-    startTimer();
-    playBar();
-    gatsbyLoop = setInterval(playBar, 4160);
-  }
-
-  function toggleG63Sound() {
-    if (isPlaying) { stopG63Sound(); return; }
-    gatsbyAudio.currentTime = 0;
-    gatsbyAudio.play().then(() => {
-      startTimer();
-    }).catch(() => {
-      startGatsbySynth();
-    });
-  }
-
-  function stopG63Sound() {
-    isPlaying = false;
-    clearInterval(g63TimerInt);
-    clearInterval(gatsbyLoop);
-    gatsbyAudio.pause();
-    gatsbyAudio.currentTime = 0;
-    document.getElementById("g63Btn").classList.remove("active");
-    document.getElementById("g63Timer").textContent = "2:00";
-  }
-
-  if (window.Telegram && window.Telegram.WebApp) {
-    window.Telegram.WebApp.ready();
-    window.Telegram.WebApp.expand();
-  }
+function setCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
   renderCatalog();
+}
+
+function renderCatalog() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const list = document.getElementById("catalogList");
+
+  const filtered = ITEMS.filter(item => {
+    const matchCat = currentCat === "all" || item.cat === currentCat;
+    const matchQ = !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  document.getElementById("countInfo").textContent = `Найдено позиций: ${filtered.length} (от дешёвых к дорогим)`;
+  list.innerHTML = filtered.map(item => `
+    <div class="item">
+      <div class="item-info">
+        <div class="item-code">Арт: ${item.code}</div>
+        <div class="item-name">${item.name}</div>
+        <div class="item-cat">${CAT_LABELS[item.cat] || ""}</div>
+      </div>
+      <div class="item-right">
+        <div class="item-price">${item.price.toLocaleString("ru-RU")} ₽</div>
+        <button class="add-btn" onclick="addToCart('${item.code}')">+ В корзину</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function addToCart(code) {
+  const found = ITEMS.find(i => i.code === code);
+  if (!found) return;
+  const inCart = cart.find(c => c.code === code);
+  if (inCart) inCart.qty += 1;
+  else cart.push({ ...found, qty: 1 });
+  updateCartUI();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+}
+
+function changeQty(code, delta) {
+  const idx = cart.findIndex(c => c.code === code);
+  if (idx === -1) return;
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+  const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById("cartCount").textContent = totalQty;
+  const cartList = document.getElementById("cartList");
+
+  if (!cart.length) {
+    cartList.innerHTML = `<p style="color:var(--muted);text-align:center;padding:24px 0;">Корзина пока пуста</p>`;
+    document.getElementById("cartTotal").textContent = "";
+    return;
+  }
+
+  cartList.innerHTML = cart.map(item => `
+    <div class="cart-row">
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;">${item.name}</div>
+        <div style="font-size:12px;color:#4ade80;">${item.price.toLocaleString("ru-RU")} ₽ × ${item.qty} шт.</div>
+      </div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="changeQty('${item.code}', -1)">-</button>
+        <span>${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty('${item.code}', 1)">+</button>
+      </div>
+    </div>
+  `).join("");
+  document.getElementById("cartTotal").textContent = `Итого: ${totalSum.toLocaleString("ru-RU")} ₽`;
+}
+
+function switchTab(name, el) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById("tab-" + name).classList.add("active");
+  if (name === "cart") updateCartUI();
+}
+
+function sendVinOrder() {
+  const car = document.getElementById("vinCar").value.trim();
+  const vin = document.getElementById("vinCode").value.trim();
+  const parts = document.getElementById("vinParts").value.trim();
+  const phone = document.getElementById("vinPhone").value.trim();
+  if (!car || !parts) { alert("Укажите автомобиль и нужные запчасти"); return; }
+  const msg = `Запрос по VIN (APSNY MOTORS):\nАвто: ${car}\nVIN/Frame: ${vin || "не указан"}\nЗапчасти: ${parts}\nКонтакт: ${phone || "не указан"}`;
+  window.open(`https://t.me{encodeURIComponent(msg)}`, "_blank");
+}
+
+function checkoutCart() {
+  if (!cart.length) { alert("Добавьте товары в корзину"); return; }
+  const phone = document.getElementById("orderPhone").value.trim();
+  const lines = cart.map((i, idx) => `${idx + 1}. ${i.name} (${i.code}) — ${i.qty} шт. × ${i.price} ₽`);
+  const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const msg = `Новый заказ APSNY MOTORS:\n${lines.join("\n")}\n\nИтого: ${totalSum} ₽\nКонтакт/Адрес: ${phone || "не указан"}`;
+  window.open(`https://t.me{encodeURIComponent(msg)}`, "_blank");
+}
+
+renderCatalog();
 </script>
 </body>
 </html>
