@@ -262,7 +262,11 @@
   let currentCat = "all";
   let cart = {};
 
-  function calcPrice(base) {
+  function calcPrice(p) {
+    const base = p.base;
+    if (p.cat === "oil" && /(^|\s)1\s*л(\s|$)/i.test(p.name)) {
+      return Math.round(base * 2);
+    }
     if (base < 1500) return Math.round(base + 1300);
     if (base >= 1500 && base < 2500) return Math.round(base + 1700);
     if (base >= 2500 && base < 4500) return Math.round(base + 2000);
@@ -289,6 +293,74 @@
     renderCatalog();
   }
 
+  function getProductImage(p) {
+    const b = p.brand.toUpperCase();
+    const styles = {
+      "SHELL": { body: "#facc15", dark: "#ca8a04", cap: "#dc2626", label: "#ffffff", text: "#111827", accent: "#dc2626" },
+      "CASTROL": { body: "#15803d", dark: "#14532d", cap: "#dc2626", label: "#ffffff", text: "#14532d", accent: "#dc2626" },
+      "MOBIL": { body: "#9ca3af", dark: "#4b5563", cap: "#1d4ed8", label: "#1e3a8a", text: "#ffffff", accent: "#ef4444" },
+      "ZIC": { body: "#eab308", dark: "#a16207", cap: "#111827", label: "#111827", text: "#facc15", accent: "#ef4444" },
+      "TOYOTA": { body: "#d1d5db", dark: "#6b7280", cap: "#111827", label: "#ffffff", text: "#111827", accent: "#dc2626" },
+      "IDEMITSU": { body: "#d97706", dark: "#92400e", cap: "#111827", label: "#fef3c7", text: "#78350f", accent: "#dc2626" },
+      "RAVENOL": { body: "#d4af37", dark: "#854d0e", cap: "#1d4ed8", label: "#1e3a8a", text: "#ffffff", accent: "#facc15" },
+      "BARDAHL": { body: "#18181b", dark: "#09090b", cap: "#facc15", label: "#facc15", text: "#111827", accent: "#dc2626" },
+      "PETRONAS": { body: "#0d9488", dark: "#115e59", cap: "#111827", label: "#ffffff", text: "#0f766e", accent: "#14b8a6" },
+      "REPSOL": { body: "#ea580c", dark: "#9a3412", cap: "#1e3a8a", label: "#ffffff", text: "#1e3a8a", accent: "#ea580c" },
+      "MANNOL": { body: "#1e3a8a", dark: "#172554", cap: "#dc2626", label: "#ffffff", text: "#1e3a8a", accent: "#dc2626" },
+      "TOTACHI": { body: "#b91c1c", dark: "#7f1d1d", cap: "#111827", label: "#ffffff", text: "#111827", accent: "#dc2626" },
+      "ROLF": { body: "#16a34a", dark: "#14532d", cap: "#111827", label: "#111827", text: "#ffffff", accent: "#22c55e" },
+      "ROSNEFT": { body: "#f59e0b", dark: "#b45309", cap: "#111827", label: "#111827", text: "#facc15", accent: "#ef4444" },
+      "G-ENERGY": { body: "#f97316", dark: "#c2410c", cap: "#111827", label: "#111827", text: "#ffffff", accent: "#f97316" },
+      "SINTEC": { body: "#0284c7", dark: "#075985", cap: "#dc2626", label: "#ffffff", text: "#0369a1", accent: "#dc2626" },
+      "FELIX": { body: "#dc2626", dark: "#991b1b", cap: "#111827", label: "#ffffff", text: "#991b1b", accent: "#facc15" }
+    };
+    const st = styles[b] || { body: "#374151", dark: "#1f2937", cap: "#e53935", label: "#ffffff", text: "#111827", accent: "#e53935" };
+
+    const viscMatch = p.name.match(/(\d+W-\d+|ATF|CVT|DEXRON|DOT\s*4|G12|GREEN)/i);
+    const visc = viscMatch ? viscMatch[0].toUpperCase() : (p.cat === "filter" ? "FILTER" : "PRO");
+    const volMatch = p.name.match(/(\d+(?:\.\d+)?\s*(?:л|кг|мл))/i);
+    const vol = volMatch ? volMatch[0].toUpperCase() : "";
+
+    let svg = "";
+    if (p.cat === "filter") {
+      svg = `<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#1f2937"/><stop offset="50%" stop-color="#4b5563"/><stop offset="100%" stop-color="#111827"/></linearGradient></defs>
+        <rect width="120" height="120" rx="14" fill="#f3f4f6"/>
+        <ellipse cx="60" cy="28" rx="32" ry="9" fill="#9ca3af" stroke="#4b5563" stroke-width="2"/>
+        <rect x="28" y="28" width="64" height="68" rx="6" fill="url(#g)"/>
+        <ellipse cx="60" cy="96" rx="32" ry="8" fill="#111827"/>
+        <rect x="32" y="44" width="56" height="36" rx="4" fill="#ffffff"/>
+        <text x="60" y="59" font-family="sans-serif" font-size="11" font-weight="900" fill="#dc2626" text-anchor="middle">${b.slice(0,8)}</text>
+        <text x="60" y="73" font-family="sans-serif" font-size="9" font-weight="700" fill="#111827" text-anchor="middle">${p.sku}</text>
+      </svg>`;
+    } else if (p.cat === "chem") {
+      svg = `<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">
+        <defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${st.body}"/><stop offset="65%" stop-color="${st.dark}"/><stop offset="100%" stop-color="#111827"/></linearGradient></defs>
+        <rect width="120" height="120" rx="14" fill="#f3f4f6"/>
+        <rect x="48" y="12" width="24" height="14" rx="3" fill="${st.cap}"/>
+        <path d="M40 34 Q40 26 60 26 Q80 26 80 34 L80 104 Q80 108 60 108 Q40 108 40 104 Z" fill="url(#c)"/>
+        <rect x="42" y="44" width="36" height="46" rx="3" fill="#ffffff"/>
+        <text x="60" y="61" font-family="sans-serif" font-size="10" font-weight="900" fill="${st.accent}" text-anchor="middle">${b.slice(0,8)}</text>
+        <text x="60" y="75" font-family="sans-serif" font-size="9" font-weight="800" fill="#111827" text-anchor="middle">SPRAY</text>
+        <text x="60" y="86" font-family="sans-serif" font-size="8" font-weight="700" fill="#4b5563" text-anchor="middle">${vol}</text>
+      </svg>`;
+    } else {
+      svg = `<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">
+        <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="${st.body}"/><stop offset="75%" stop-color="${st.body}"/><stop offset="100%" stop-color="${st.dark}"/></linearGradient></defs>
+        <rect width="120" height="120" rx="14" fill="#f3f4f6"/>
+        <rect x="36" y="13" width="18" height="10" rx="2" fill="${st.cap}"/>
+        <path d="M30 28 Q30 21 44 21 L76 21 Q90 21 90 34 L90 100 Q90 107 82 107 L38 107 Q30 107 30 100 Z" fill="url(#b)"/>
+        <rect x="68" y="30" width="11" height="24" rx="5" fill="#f3f4f6"/>
+        <rect x="35" y="54" width="50" height="44" rx="5" fill="${st.label}"/>
+        <rect x="35" y="54" width="50" height="5" rx="2" fill="${st.accent}"/>
+        <text x="60" y="72" font-family="sans-serif" font-size="10" font-weight="900" fill="${st.text}" text-anchor="middle">${b.slice(0,9)}</text>
+        <text x="60" y="85" font-family="sans-serif" font-size="11" font-weight="900" fill="${st.accent}" text-anchor="middle">${visc}</text>
+        <text x="60" y="95" font-family="sans-serif" font-size="8" font-weight="800" fill="${st.text}" text-anchor="middle">${vol}</text>
+      </svg>`;
+    }
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
   function renderCatalog() {
     const q = document.getElementById("searchInput").value.toLowerCase().trim();
     const list = document.getElementById("catalogList");
@@ -296,7 +368,7 @@
     const minBrandPrice = {};
     PRODUCTS.forEach(p => {
       const b = p.brand.toUpperCase();
-      const pr = calcPrice(p.base);
+      const pr = calcPrice(p);
       if (!minBrandPrice[b] || pr < minBrandPrice[b]) minBrandPrice[b] = pr;
     });
 
@@ -308,7 +380,7 @@
       const ba = a.brand.toUpperCase(), bb = b.brand.toUpperCase();
       if (minBrandPrice[ba] !== minBrandPrice[bb]) return minBrandPrice[ba] - minBrandPrice[bb];
       if (ba !== bb) return ba.localeCompare(bb);
-      return calcPrice(a.base) - calcPrice(b.base);
+      return calcPrice(a) - calcPrice(b);
     });
 
     if (!filtered.length) {
@@ -317,7 +389,7 @@
     }
 
     list.innerHTML = filtered.map(p => {
-      const price = calcPrice(p.base);
+      const price = calcPrice(p);
       const qty = cart[p.sku] || 0;
       const ctrl = qty === 0
         ? `<button class="btn" onclick="changeQty('${p.sku}', 1)">+ В корзину</button>`
@@ -328,7 +400,8 @@
            </div>`;
       return `
         <div class="item">
-          <div>
+          <img src="${getProductImage(p)}" style="width:66px; height:66px; border-radius:12px; flex-shrink:0;" alt="${p.name}">
+          <div style="flex:1; min-width:0;">
             <div class="item-meta" style="color:var(--accent); font-weight:700;">${p.brand.toUpperCase()}</div>
             <div class="item-title">${p.name}</div>
             <div class="item-meta">Арт: ${p.sku}</div>
@@ -361,7 +434,7 @@
       const prod = PRODUCTS.find(p => p.sku === sku);
       if (prod) {
         count += cart[sku];
-        total += calcPrice(prod.base) * cart[sku];
+        total += calcPrice(prod) * cart[sku];
       }
     });
     document.getElementById("cartCountTop").textContent = count;
@@ -385,7 +458,7 @@
     let total = 0;
     box.innerHTML = skus.map(sku => {
       const p = PRODUCTS.find(x => x.sku === sku);
-      const price = calcPrice(p.base);
+      const price = calcPrice(p);
       const sum = price * cart[sku];
       total += sum;
       return `
@@ -417,7 +490,7 @@
     let total = 0;
     const lines = Object.keys(cart).map((sku, idx) => {
       const p = PRODUCTS.find(x => x.sku === sku);
-      const price = calcPrice(p.base);
+      const price = calcPrice(p);
       const sum = price * cart[sku];
       total += sum;
       return `${idx + 1}. ${p.name} (арт. ${sku}) — ${cart[sku]} шт. × ${price} ₽ = ${sum} ₽`;
@@ -451,98 +524,15 @@
     openTg(msg);
   }
 
-  let audioCtx = null, g63Nodes = [], g63TimerInt = null, g63Seconds = 120, isPlaying = false;
+  let g63TimerInt = null, g63Seconds = 120, isPlaying = false;
+  let audioCtx = null, g63Nodes = [];
+  const g63Audio = new Audio("g63.mp3");
+  g63Audio.loop = true;
 
-  function makeDistortionCurve(amount) {
-    const n = 44100, curve = new Float32Array(n);
-    for (let i = 0; i < n; ++i) {
-      const x = (i * 2) / n - 1;
-      curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
-    }
-    return curve;
-  }
-
-  function toggleG63Sound() {
-    if (isPlaying) { stopG63Sound(); return; }
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    if (!audioCtx) audioCtx = new AudioContext();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
-    const subOsc = audioCtx.createOscillator();
-    const lfo = audioCtx.createOscillator();
-    const lfoGain = audioCtx.createGain();
-    const shaper = audioCtx.createWaveShaper();
-    const filter = audioCtx.createBiquadFilter();
-    const master = audioCtx.createGain();
-
-    osc1.type = "sawtooth";
-    osc2.type = "sawtooth";
-    subOsc.type = "triangle";
-
-    osc1.frequency.value = 42;
-    osc2.frequency.value = 63;
-    subOsc.frequency.value = 28;
-
-    lfo.type = "sawtooth";
-    lfo.frequency.value = 13.5;
-    lfoGain.gain.value = 18;
-
-    shaper.curve = makeDistortionCurve(65);
-    shaper.oversample = "2x";
-
-    filter.type = "lowpass";
-    filter.frequency.value = 290;
-    filter.Q.value = 3.2;
-    master.gain.value = 0.26;
-
-    lfo.connect(lfoGain);
-    lfoGain.connect(osc1.frequency);
-    lfoGain.connect(osc2.frequency);
-
-    osc1.connect(shaper);
-    osc2.connect(shaper);
-    subOsc.connect(filter);
-    shaper.connect(filter);
-    filter.connect(master);
-    master.connect(audioCtx.destination);
-
-    osc1.start();
-    osc2.start();
-    subOsc.start();
-    lfo.start();
-
-    const triggerRev = () => {
-      if (!isPlaying || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      [osc1, osc2, subOsc, filter].forEach(n => n.frequency.cancelScheduledValues(now));
-
-      osc1.frequency.setValueAtTime(42, now);
-      osc1.frequency.exponentialRampToValueAtTime(145, now + 0.55);
-      osc1.frequency.exponentialRampToValueAtTime(42, now + 2.2);
-
-      osc2.frequency.setValueAtTime(63, now);
-      osc2.frequency.exponentialRampToValueAtTime(218, now + 0.55);
-      osc2.frequency.exponentialRampToValueAtTime(63, now + 2.2);
-
-      subOsc.frequency.setValueAtTime(28, now);
-      subOsc.frequency.exponentialRampToValueAtTime(85, now + 0.55);
-      subOsc.frequency.exponentialRampToValueAtTime(28, now + 2.2);
-
-      filter.frequency.setValueAtTime(290, now);
-      filter.frequency.exponentialRampToValueAtTime(1350, now + 0.55);
-      filter.frequency.exponentialRampToValueAtTime(290, now + 2.2);
-    };
-
-    setTimeout(triggerRev, 800);
-    const revInt = setInterval(triggerRev, 5500);
-
-    g63Nodes = [osc1, osc2, lfo, revInt, subOsc];
+  function startTimer() {
     isPlaying = true;
     g63Seconds = 120;
     document.getElementById("g63Btn").classList.add("active");
-
     g63TimerInt = setInterval(() => {
       g63Seconds--;
       const m = Math.floor(g63Seconds / 60);
@@ -552,17 +542,43 @@
     }, 1000);
   }
 
+  function startSynthFallback() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    const master = audioCtx.createGain();
+    osc.type = "sawtooth"; osc.frequency.value = 44;
+    lfo.type = "sawtooth"; lfo.frequency.value = 13; lfoGain.gain.value = 16;
+    filter.type = "lowpass"; filter.frequency.value = 280;
+    master.gain.value = 0.25;
+    lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+    osc.connect(filter); filter.connect(master); master.connect(audioCtx.destination);
+    osc.start(); lfo.start();
+    g63Nodes = [osc, lfo];
+    startTimer();
+  }
+
+  function toggleG63Sound() {
+    if (isPlaying) { stopG63Sound(); return; }
+    g63Audio.currentTime = 0;
+    g63Audio.play().then(() => {
+      startTimer();
+    }).catch(() => {
+      startSynthFallback();
+    });
+  }
+
   function stopG63Sound() {
     isPlaying = false;
     clearInterval(g63TimerInt);
+    g63Audio.pause();
+    g63Audio.currentTime = 0;
     if (g63Nodes.length) {
-      try {
-        g63Nodes[0].stop();
-        g63Nodes[1].stop();
-        g63Nodes[2].stop();
-        g63Nodes[4].stop();
-      } catch (e) {}
-      clearInterval(g63Nodes[3]);
+      try { g63Nodes[0].stop(); g63Nodes[1].stop(); } catch (e) {}
       g63Nodes = [];
     }
     document.getElementById("g63Btn").classList.remove("active");
