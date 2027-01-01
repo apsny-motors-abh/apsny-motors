@@ -87,12 +87,12 @@
 
 <div class="tabs">
   <button id="tabCatalog" class="tab-btn active" onclick="switchTab('catalog')">🛢 Масла и прайс</button>
-  <button id="tabVin" class="tab-btn" onclick="switchTab('vin')">🔍 Подбор по VIN</button>
+  <button id="tabVin" class="tab-btn" onclick="switchTab('vin')">🚙 Подбор по VIN</button>
   <button id="tabCart" class="tab-btn" onclick="switchTab('cart')">🛒 Корзина (<span id="cartCountTop">0</span>)</button>
 </div>
 
 <div id="secCatalog">
-  <input type="text" id="searchInput" placeholder="Поиск по названию, вязкости (5W-40) или артикулу..." oninput="renderCatalog()">
+  <input type="text" id="searchInput" placeholder="Поиск по бренду, вязкости (5W-40) или артикулу..." oninput="renderCatalog()">
   <div class="cats" id="catFilters">
     <button class="cat-pill active" onclick="setCat('all', this)">Все позиции</button>
     <button class="cat-pill" onclick="setCat('oil', this)">Моторные масла</button>
@@ -106,14 +106,33 @@
 
 <div id="secVin" class="hidden">
   <div class="card">
-    <h3 style="margin-bottom: 10px; font-size: 16px;">Запрос детали по VIN или номеру кузова</h3>
+    <h3 style="margin-bottom: 10px; font-size: 16px;">🚙 Запрос запчастей по VIN / Кузову</h3>
     <select id="vinWheel">
       <option value="Левый руль (Европа / США / Корея)">Левый руль (Европа / США / Корея)</option>
       <option value="Правый руль (Япония — Frame)">Правый руль (Япония — Frame)</option>
     </select>
     <input type="text" id="vinCode" placeholder="Введите VIN (17 знаков) или номер кузова (Frame)">
     <input type="text" id="vinCar" placeholder="Марка, модель, год, объём двигателя">
-    <textarea id="vinParts" rows="3" placeholder="Какие запчасти нужны? (Например: передние колодки, рычаг, помпа)"></textarea>
+
+    <div style="font-size: 12px; color: var(--muted); margin: 4px 0 8px;">Быстрый выбор запчастей (нажмите, чтобы добавить):</div>
+    <div id="quickParts" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+      <button type="button" class="cat-pill" onclick="addQuickPart('Колодки передние')">Колодки передние</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Колодки задние')">Колодки задние</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Тормозные диски')">Тормозные диски</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Фильтр масляный')">Фильтр масляный</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Фильтр воздушный')">Фильтр воздушный</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Фильтр салонный')">Фильтр салонный</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Свечи зажигания')">Свечи зажигания</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Амортизаторы')">Амортизаторы</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Рычаги / Шаровые')">Рычаги / Шаровые</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Ступичный подшипник')">Ступичный подшипник</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Рулевые наконечники')">Рулевые наконечники</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Ремень ГРМ / Ролики')">Ремень ГРМ / Ролики</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Помпа / Термостат')">Помпа / Термостат</button>
+      <button type="button" class="cat-pill" onclick="addQuickPart('Кузовные детали / Оптика')">Кузовные детали / Оптика</button>
+    </div>
+
+    <textarea id="vinParts" rows="3" placeholder="Выбранные запчасти появятся здесь (можно дописать свои)..."></textarea>
     <button class="btn" style="width: 100%; padding: 12px;" onclick="sendVinOrder()">Отправить запрос менеджеру</button>
   </div>
 </div>
@@ -149,96 +168,96 @@
   const MANAGER_USERNAME = "apsny_motors_manager";
 
   const PRODUCTS = [
-    { sku: "550046360", cat: "oil", name: "Shell Helix HX7 10W-40 п/синт 4л", base: 2944 },
-    { sku: "15CA24", cat: "oil", name: "Castrol Magnatec 10W-40 A3/B4 4л п/синт", base: 3583 },
-    { sku: "153EFD", cat: "oil", name: "Castrol Magnatec Diesel 10W-40 B4 1л", base: 945 },
-    { sku: "OAO", cat: "oil", name: "Mobil Super 3000x1 Formula FE 5W-30 синт 1л", base: 680 },
-    { sku: "152566", cat: "oil", name: "Mobil Super 3000x1 5W-40 синт 4л", base: 4409 },
-    { sku: "152624", cat: "oil", name: "Mobil ULTRA 10W-40 п/синт 4л", base: 2272 },
-    { sku: "172620", cat: "oil", name: "ZIC X7 LS SAE 10W-40 API SM/CF синт 6л", base: 4483 },
-    { sku: "132620", cat: "oil", name: "ZIC X7 LS SAE 10W-40 API SM/CF синт 1л", base: 909 },
-    { sku: "162620", cat: "oil", name: "ZIC X7 LS SAE 10W-40 API SM/CF синт 4л", base: 2446 },
-    { sku: "172607", cat: "oil", name: "ZIC X7 Diesel SAE 10W-40 CI-4 синт 6л", base: 4588 },
-    { sku: "162607", cat: "oil", name: "ZIC X7 Diesel SAE 10W-40 CI-4 синт 4л", base: 2767 },
-    { sku: "132607", cat: "oil", name: "ZIC X7 Diesel SAE 10W-40 CI-4 синт 1л", base: 884 },
-    { sku: "162622", cat: "oil", name: "ZIC X5 10W-40 п/синт 4л", base: 2246 },
-    { sku: "172622", cat: "oil", name: "ZIC X5 10W-40 п/синт 6л", base: 3698 },
-    { sku: "132622", cat: "oil", name: "ZIC X5 10W-40 п/синт 1л", base: 695 },
-    { sku: "172660", cat: "oil", name: "ZIC X5 DIESEL 10W-40 п/синт 6л", base: 3663 },
-    { sku: "162660", cat: "oil", name: "ZIC X5 DIESEL 10W-40 п/синт 4л", base: 2341 },
-    { sku: "0888010705", cat: "oil", name: "TOYOTA Motor oil 5W-30 SN п/синт ж/б 4л", base: 6027 },
-    { sku: "0888010706", cat: "oil", name: "TOYOTA Motor oil 5W-30 SP ж/б 1л", base: 1730 },
-    { sku: "30011332001", cat: "oil", name: "IDEMITSU ZEPRO GASOLINE 5W-30 SN/GF-5 синт 1л", base: 1829 },
-    { sku: "1112110-004-0", cat: "oil", name: "Ravenol TSI 10W-40 п/синт 4л", base: 4387 },
-    { sku: "36241", cat: "oil", name: "BARDAHL XTC 10W-40 SN/CF синт 1л", base: 1279 },
-    { sku: "36242", cat: "oil", name: "BARDAHL XTC 10W-40 SN/CF синт 4л", base: 4721 },
-    { sku: "35711", cat: "oil", name: "BARDAHL XTC 5W-30 SN/CF синт 1л", base: 1890 },
-    { sku: "36161", cat: "oil", name: "BARDAHL XTC 5W-40 SN/CF синт 1л", base: 1767 },
-    { sku: "36162", cat: "oil", name: "BARDAHL XTC 5W-40 SN/CF синт 4л", base: 5669 },
-    { sku: "71243E18EU", cat: "oil", name: "Petronas SYNTIUM PRIME E 5W-40 1л", base: 1201 },
-    { sku: "71243K1YEU", cat: "oil", name: "Petronas SYNTIUM PRIME E 5W-40 4л", base: 4985 },
-    { sku: "71235K1YEU", cat: "oil", name: "Petronas SYNTIUM PRIME XS 5W-30 4л", base: 4891 },
-    { sku: "60256/R", cat: "oil", name: "REPSOL ELITE COMPETITION 5W-40 SN/CF 1л", base: 1059 },
-    { sku: "60255/R", cat: "oil", name: "REPSOL ELITE COMPETITION 5W-40 SN/CF 4л", base: 3465 },
-    { sku: "1101", cat: "oil", name: "Mannol Classic SAE 10W-40 API SM/CF 4л", base: 2393 },
-    { sku: "1155", cat: "oil", name: "Mannol Classic SAE 10W-40 API SM/CF 5л", base: 3161 },
-    { sku: "1100", cat: "oil", name: "Mannol Classic SAE 10W-40 API SM/CF 1л", base: 711 },
-    { sku: "75051", cat: "oil", name: "Mannol Molibden 10W-40 с MoS2 1л", base: 671 },
-    { sku: "75052", cat: "oil", name: "Mannol Molibden 10W-40 с MoS2 4л", base: 2178 },
-    { sku: "7709", cat: "oil", name: "MANNOL 7709 O.E.M. for Toyota Lexus 5W-30 1л", base: 912 },
-    { sku: "1197", cat: "oil", name: "MANNOL 7709 O.E.M. for Toyota Lexus 5W-30 4л", base: 2998 },
-    { sku: "1059", cat: "oil", name: "MANNOL 7914 Energy Formula JP 5W-30 SN 1л", base: 772 },
-    { sku: "1060", cat: "oil", name: "MANNOL 7914 Energy Formula JP 5W-30 SN 4л", base: 2658 },
-    { sku: "12101", cat: "oil", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт 1л", base: 1133 },
-    { sku: "12104", cat: "oil", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт 4л", base: 3561 },
-    { sku: "11901", cat: "oil", name: "TOTACHI Grand Touring SN 5W-40 синт 1л", base: 1187 },
-    { sku: "11904", cat: "oil", name: "TOTACHI Grand Touring SN 5W-40 синт 4л", base: 3830 },
-    { sku: "322235", cat: "oil", name: "ROLF DYNAMIC 10W-40 SL/CF п/синт 1л", base: 473 },
-    { sku: "322232", cat: "oil", name: "ROLF ENERGY 10W-40 A3/B4 SL/CF 1л металл", base: 722 },
-    { sku: "322227", cat: "oil", name: "ROLF ENERGY 10W-40 A3/B4 SL/CF 4л металл", base: 2153 },
-    { sku: "322619", cat: "oil", name: "ROLF GT 5W-30 ACEA A3/B4 синт 1л металл", base: 915 },
-    { sku: "322620", cat: "oil", name: "ROLF GT 5W-30 ACEA A3/B4 синт 4л", base: 2807 },
-    { sku: "322234", cat: "oil", name: "ROLF GT 5W-40 SN/CF синт 1л", base: 971 },
-    { sku: "322417", cat: "oil", name: "ROLF GT 5W-40 SN/CF синт 4л", base: 2728 },
-    { sku: "40814342", cat: "oil", name: "Rosneft Maximum 10W-40 SG/CD п/синт 4л", base: 1031 },
-    { sku: "253142066", cat: "oil", name: "G-Energy Expert G 10W-40 п/синт 1л", base: 501 },
-    { sku: "253142067", cat: "oil", name: "G-Energy Expert G 10W-40 п/синт 4л", base: 1438 },
-    { sku: "253142409", cat: "oil", name: "G-Energy Synthetic Active 5W-40 синт 1л", base: 785 },
-    { sku: "253142411", cat: "oil", name: "G-Energy Synthetic Active 5W-40 синт 4л", base: 3565 },
-    { sku: "253142415", cat: "oil", name: "G-Energy Synthetic Far East 5W-30 синт 1л", base: 709 },
-    { sku: "253142416", cat: "oil", name: "G-Energy Synthetic Far East 5W-30 синт 4л", base: 2575 },
-    { sku: "600143", cat: "oil", name: "SINTEC PLATIUM 7000 5W-30 1л", base: 590 },
-    { sku: "600144", cat: "oil", name: "SINTEC PLATIUM 7000 5W-30 4л", base: 2217 },
-    { sku: "600138", cat: "oil", name: "SINTEC PLATIUM 7000 5W-40 1л", base: 764 },
-    { sku: "600139", cat: "oil", name: "SINTEC PLATIUM 7000 5W-40 4л", base: 2444 },
-    { sku: "20301", cat: "trans", name: "TOTACHI ATF Z1 1л", base: 1295 },
-    { sku: "20304", cat: "trans", name: "TOTACHI ATF Z1 4л", base: 4100 },
-    { sku: "20501", cat: "trans", name: "TOTACHI ATF CVT MULTI-TYPE 1л", base: 1468 },
-    { sku: "20904", cat: "trans", name: "TOTACHI ATF DEXRON-VI 4л", base: 3690 },
-    { sku: "20204", cat: "trans", name: "TOTACHI ATF TYPE T-IV 4л", base: 3668 },
-    { sku: "20804", cat: "trans", name: "TOTACHI ATF WS 4л", base: 4531 },
-    { sku: "1330", cat: "trans", name: "Mannol 8205 ATF Dexron II 1л", base: 600 },
-    { sku: "1331", cat: "trans", name: "Mannol 8205 ATF Dexron II 4л", base: 2015 },
-    { sku: "1335", cat: "trans", name: "Mannol 8206 ATF Dexron III 1л", base: 613 },
-    { sku: "1356M", cat: "trans", name: "Mannol 8206 ATF Dexron III 4л", base: 2441 },
-    { sku: "41601", cat: "coolant", name: "TOTACHI АНТИФРИЗ SuperLong Life Green -40C 1л", base: 295 },
-    { sku: "41605", cat: "coolant", name: "TOTACHI АНТИФРИЗ SuperLong Life Green -40C 5л", base: 1155 },
-    { sku: "430206020", cat: "coolant", name: "Антифриз FELIX CARBOX G12 красный 10кг", base: 2916 },
-    { sku: "430206026", cat: "coolant", name: "Антифриз Felix Energy G12 желтый 1кг", base: 278 },
-    { sku: "90250", cat: "coolant", name: "TOTACHI Тормозная жидкость Brake Fluid DOT 4 0.5л", base: 291 },
-    { sku: "90251", cat: "coolant", name: "TOTACHI Тормозная жидкость Brake Fluid DOT 4 1л", base: 514 },
-    { sku: "800717", cat: "coolant", name: "Тормозная жидкость Дзержинская DOT 4 0.5л", base: 149 },
-    { sku: "800720", cat: "coolant", name: "Тормозная жидкость Дзержинская DOT 4 1л", base: 297 },
-    { sku: "TC-1031", cat: "filter", name: "Фильтр масляный TC-1031 TOTACHI", base: 260 },
-    { sku: "TC-1096", cat: "filter", name: "Фильтр масляный TC-1096 TOTACHI", base: 307 },
-    { sku: "SM101", cat: "filter", name: "Фильтр масляный SCT SM 101 (LADA 21093/2110)", base: 249 },
-    { sku: "SM121", cat: "filter", name: "Фильтр масляный SCT SM 121", base: 306 },
-    { sku: "761/к", cat: "filter", name: "Фильтр воздушный LUXE LX-2101-В ВАЗ 2101-2115", base: 140 },
-    { sku: "9A1Z6", cat: "chem", name: "TOTACHI очиститель тормозов BREAKE CLEANER 650мл", base: 346 },
-    { sku: "9A2Z1", cat: "chem", name: "TOTACHI проникающая смазка MULTI-USE TG-40 140мл", base: 173 },
-    { sku: "9B1Z6", cat: "chem", name: "TOTACHI очиститель карбюратора CARB CLEAN 650мл", base: 313 },
-    { sku: "RW6094", cat: "chem", name: "Универсальная смазка RW-40 100мл (аэрозоль)", base: 213 },
-    { sku: "RW6096", cat: "chem", name: "Универсальная смазка RW-40 200мл (аэрозоль)", base: 293 }
+    { sku: "550046360", cat: "oil", brand: "Shell", name: "Shell Helix HX7 10W-40 п/синт 4л", base: 2944 },
+    { sku: "15CA24", cat: "oil", brand: "Castrol", name: "Castrol Magnatec 10W-40 A3/B4 4л п/синт", base: 3583 },
+    { sku: "153EFD", cat: "oil", brand: "Castrol", name: "Castrol Magnatec Diesel 10W-40 B4 1л", base: 945 },
+    { sku: "OAO", cat: "oil", brand: "Mobil", name: "Mobil Super 3000x1 Formula FE 5W-30 синт 1л", base: 680 },
+    { sku: "152566", cat: "oil", brand: "Mobil", name: "Mobil Super 3000x1 5W-40 синт 4л", base: 4409 },
+    { sku: "152624", cat: "oil", brand: "Mobil", name: "Mobil ULTRA 10W-40 п/синт 4л", base: 2272 },
+    { sku: "172620", cat: "oil", brand: "ZIC", name: "ZIC X7 LS SAE 10W-40 API SM/CF синт 6л", base: 4483 },
+    { sku: "132620", cat: "oil", brand: "ZIC", name: "ZIC X7 LS SAE 10W-40 API SM/CF синт 1л", base: 909 },
+    { sku: "162620", cat: "oil", brand: "ZIC", name: "ZIC X7 LS SAE 10W-40 API SM/CF синт 4л", base: 2446 },
+    { sku: "172607", cat: "oil", brand: "ZIC", name: "ZIC X7 Diesel SAE 10W-40 CI-4 синт 6л", base: 4588 },
+    { sku: "162607", cat: "oil", brand: "ZIC", name: "ZIC X7 Diesel SAE 10W-40 CI-4 синт 4л", base: 2767 },
+    { sku: "132607", cat: "oil", brand: "ZIC", name: "ZIC X7 Diesel SAE 10W-40 CI-4 синт 1л", base: 884 },
+    { sku: "162622", cat: "oil", brand: "ZIC", name: "ZIC X5 10W-40 п/синт 4л", base: 2246 },
+    { sku: "172622", cat: "oil", brand: "ZIC", name: "ZIC X5 10W-40 п/синт 6л", base: 3698 },
+    { sku: "132622", cat: "oil", brand: "ZIC", name: "ZIC X5 10W-40 п/синт 1л", base: 695 },
+    { sku: "172660", cat: "oil", brand: "ZIC", name: "ZIC X5 DIESEL 10W-40 п/синт 6л", base: 3663 },
+    { sku: "162660", cat: "oil", brand: "ZIC", name: "ZIC X5 DIESEL 10W-40 п/синт 4л", base: 2341 },
+    { sku: "0888010705", cat: "oil", brand: "TOYOTA", name: "TOYOTA Motor oil 5W-30 SN п/синт ж/б 4л", base: 6027 },
+    { sku: "0888010706", cat: "oil", brand: "TOYOTA", name: "TOYOTA Motor oil 5W-30 SP ж/б 1л", base: 1730 },
+    { sku: "30011332001", cat: "oil", brand: "IDEMITSU", name: "IDEMITSU ZEPRO GASOLINE 5W-30 SN/GF-5 синт 1л", base: 1829 },
+    { sku: "1112110-004-0", cat: "oil", brand: "Ravenol", name: "Ravenol TSI 10W-40 п/синт 4л", base: 4387 },
+    { sku: "36241", cat: "oil", brand: "BARDAHL", name: "BARDAHL XTC 10W-40 SN/CF синт 1л", base: 1279 },
+    { sku: "36242", cat: "oil", brand: "BARDAHL", name: "BARDAHL XTC 10W-40 SN/CF синт 4л", base: 4721 },
+    { sku: "35711", cat: "oil", brand: "BARDAHL", name: "BARDAHL XTC 5W-30 SN/CF синт 1л", base: 1890 },
+    { sku: "36161", cat: "oil", brand: "BARDAHL", name: "BARDAHL XTC 5W-40 SN/CF синт 1л", base: 1767 },
+    { sku: "36162", cat: "oil", brand: "BARDAHL", name: "BARDAHL XTC 5W-40 SN/CF синт 4л", base: 5669 },
+    { sku: "71243E18EU", cat: "oil", brand: "Petronas", name: "Petronas SYNTIUM PRIME E 5W-40 1л", base: 1201 },
+    { sku: "71243K1YEU", cat: "oil", brand: "Petronas", name: "Petronas SYNTIUM PRIME E 5W-40 4л", base: 4985 },
+    { sku: "71235K1YEU", cat: "oil", brand: "Petronas", name: "Petronas SYNTIUM PRIME XS 5W-30 4л", base: 4891 },
+    { sku: "60256/R", cat: "oil", brand: "REPSOL", name: "REPSOL ELITE COMPETITION 5W-40 SN/CF 1л", base: 1059 },
+    { sku: "60255/R", cat: "oil", brand: "REPSOL", name: "REPSOL ELITE COMPETITION 5W-40 SN/CF 4л", base: 3465 },
+    { sku: "1101", cat: "oil", brand: "Mannol", name: "Mannol Classic SAE 10W-40 API SM/CF 4л", base: 2393 },
+    { sku: "1155", cat: "oil", brand: "Mannol", name: "Mannol Classic SAE 10W-40 API SM/CF 5л", base: 3161 },
+    { sku: "1100", cat: "oil", brand: "Mannol", name: "Mannol Classic SAE 10W-40 API SM/CF 1л", base: 711 },
+    { sku: "75051", cat: "oil", brand: "Mannol", name: "Mannol Molibden 10W-40 с MoS2 1л", base: 671 },
+    { sku: "75052", cat: "oil", brand: "Mannol", name: "Mannol Molibden 10W-40 с MoS2 4л", base: 2178 },
+    { sku: "7709", cat: "oil", brand: "Mannol", name: "MANNOL 7709 O.E.M. for Toyota Lexus 5W-30 1л", base: 912 },
+    { sku: "1197", cat: "oil", brand: "Mannol", name: "MANNOL 7709 O.E.M. for Toyota Lexus 5W-30 4л", base: 2998 },
+    { sku: "1059", cat: "oil", brand: "Mannol", name: "MANNOL 7914 Energy Formula JP 5W-30 SN 1л", base: 772 },
+    { sku: "1060", cat: "oil", brand: "Mannol", name: "MANNOL 7914 Energy Formula JP 5W-30 SN 4л", base: 2658 },
+    { sku: "12101", cat: "oil", brand: "TOTACHI", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт 1л", base: 1133 },
+    { sku: "12104", cat: "oil", brand: "TOTACHI", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт 4л", base: 3561 },
+    { sku: "11901", cat: "oil", brand: "TOTACHI", name: "TOTACHI Grand Touring SN 5W-40 синт 1л", base: 1187 },
+    { sku: "11904", cat: "oil", brand: "TOTACHI", name: "TOTACHI Grand Touring SN 5W-40 синт 4л", base: 3830 },
+    { sku: "322235", cat: "oil", brand: "ROLF", name: "ROLF DYNAMIC 10W-40 SL/CF п/синт 1л", base: 473 },
+    { sku: "322232", cat: "oil", brand: "ROLF", name: "ROLF ENERGY 10W-40 A3/B4 SL/CF 1л металл", base: 722 },
+    { sku: "322227", cat: "oil", brand: "ROLF", name: "ROLF ENERGY 10W-40 A3/B4 SL/CF 4л металл", base: 2153 },
+    { sku: "322619", cat: "oil", brand: "ROLF", name: "ROLF GT 5W-30 ACEA A3/B4 синт 1л металл", base: 915 },
+    { sku: "322620", cat: "oil", brand: "ROLF", name: "ROLF GT 5W-30 ACEA A3/B4 синт 4л", base: 2807 },
+    { sku: "322234", cat: "oil", brand: "ROLF", name: "ROLF GT 5W-40 SN/CF синт 1л", base: 971 },
+    { sku: "322417", cat: "oil", brand: "ROLF", name: "ROLF GT 5W-40 SN/CF синт 4л", base: 2728 },
+    { sku: "40814342", cat: "oil", brand: "Rosneft", name: "Rosneft Maximum 10W-40 SG/CD п/синт 4л", base: 1031 },
+    { sku: "253142066", cat: "oil", brand: "G-Energy", name: "G-Energy Expert G 10W-40 п/синт 1л", base: 501 },
+    { sku: "253142067", cat: "oil", brand: "G-Energy", name: "G-Energy Expert G 10W-40 п/синт 4л", base: 1438 },
+    { sku: "253142409", cat: "oil", brand: "G-Energy", name: "G-Energy Synthetic Active 5W-40 синт 1л", base: 785 },
+    { sku: "253142411", cat: "oil", brand: "G-Energy", name: "G-Energy Synthetic Active 5W-40 синт 4л", base: 3565 },
+    { sku: "253142415", cat: "oil", brand: "G-Energy", name: "G-Energy Synthetic Far East 5W-30 синт 1л", base: 709 },
+    { sku: "253142416", cat: "oil", brand: "G-Energy", name: "G-Energy Synthetic Far East 5W-30 синт 4л", base: 2575 },
+    { sku: "600143", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-30 1л", base: 590 },
+    { sku: "600144", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-30 4л", base: 2217 },
+    { sku: "600138", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-40 1л", base: 764 },
+    { sku: "600139", cat: "oil", brand: "SINTEC", name: "SINTEC PLATIUM 7000 5W-40 4л", base: 2444 },
+    { sku: "20301", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF Z1 1л", base: 1295 },
+    { sku: "20304", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF Z1 4л", base: 4100 },
+    { sku: "20501", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF CVT MULTI-TYPE 1л", base: 1468 },
+    { sku: "20904", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF DEXRON-VI 4л", base: 3690 },
+    { sku: "20204", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF TYPE T-IV 4л", base: 3668 },
+    { sku: "20804", cat: "trans", brand: "TOTACHI", name: "TOTACHI ATF WS 4л", base: 4531 },
+    { sku: "1330", cat: "trans", brand: "Mannol", name: "Mannol 8205 ATF Dexron II 1л", base: 600 },
+    { sku: "1331", cat: "trans", brand: "Mannol", name: "Mannol 8205 ATF Dexron II 4л", base: 2015 },
+    { sku: "1335", cat: "trans", brand: "Mannol", name: "Mannol 8206 ATF Dexron III 1л", base: 613 },
+    { sku: "1356M", cat: "trans", brand: "Mannol", name: "Mannol 8206 ATF Dexron III 4л", base: 2441 },
+    { sku: "41601", cat: "coolant", brand: "TOTACHI", name: "TOTACHI АНТИФРИЗ SuperLong Life Green -40C 1л", base: 295 },
+    { sku: "41605", cat: "coolant", brand: "TOTACHI", name: "TOTACHI АНТИФРИЗ SuperLong Life Green -40C 5л", base: 1155 },
+    { sku: "430206020", cat: "coolant", brand: "FELIX", name: "Антифриз FELIX CARBOX G12 красный 10кг", base: 2916 },
+    { sku: "430206026", cat: "coolant", brand: "FELIX", name: "Антифриз Felix Energy G12 желтый 1кг", base: 278 },
+    { sku: "90250", cat: "coolant", brand: "TOTACHI", name: "TOTACHI Тормозная жидкость Brake Fluid DOT 4 0.5л", base: 291 },
+    { sku: "90251", cat: "coolant", brand: "TOTACHI", name: "TOTACHI Тормозная жидкость Brake Fluid DOT 4 1л", base: 514 },
+    { sku: "800717", cat: "coolant", brand: "Дзержинская", name: "Тормозная жидкость Дзержинская DOT 4 0.5л", base: 149 },
+    { sku: "800720", cat: "coolant", brand: "Дзержинская", name: "Тормозная жидкость Дзержинская DOT 4 1л", base: 297 },
+    { sku: "TC-1031", cat: "filter", brand: "TOTACHI", name: "Фильтр масляный TC-1031 TOTACHI", base: 260 },
+    { sku: "TC-1096", cat: "filter", brand: "TOTACHI", name: "Фильтр масляный TC-1096 TOTACHI", base: 307 },
+    { sku: "SM101", cat: "filter", brand: "SCT", name: "Фильтр масляный SCT SM 101 (LADA 21093/2110)", base: 249 },
+    { sku: "SM121", cat: "filter", brand: "SCT", name: "Фильтр масляный SCT SM 121", base: 306 },
+    { sku: "761/к", cat: "filter", brand: "LUXE", name: "Фильтр воздушный LUXE LX-2101-В ВАЗ 2101-2115", base: 140 },
+    { sku: "9A1Z6", cat: "chem", brand: "TOTACHI", name: "TOTACHI очиститель тормозов BREAKE CLEANER 650мл", base: 346 },
+    { sku: "9A2Z1", cat: "chem", brand: "TOTACHI", name: "TOTACHI проникающая смазка MULTI-USE TG-40 140мл", base: 173 },
+    { sku: "9B1Z6", cat: "chem", brand: "TOTACHI", name: "TOTACHI очиститель карбюратора CARB CLEAN 650мл", base: 313 },
+    { sku: "RW6094", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 100мл (аэрозоль)", base: 213 },
+    { sku: "RW6096", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 200мл (аэрозоль)", base: 293 }
   ];
   let currentCat = "all";
   let cart = {};
@@ -273,11 +292,24 @@
   function renderCatalog() {
     const q = document.getElementById("searchInput").value.toLowerCase().trim();
     const list = document.getElementById("catalogList");
+
+    const minBrandPrice = {};
+    PRODUCTS.forEach(p => {
+      const b = p.brand.toUpperCase();
+      const pr = calcPrice(p.base);
+      if (!minBrandPrice[b] || pr < minBrandPrice[b]) minBrandPrice[b] = pr;
+    });
+
     const filtered = PRODUCTS.filter(p => {
       const matchCat = currentCat === "all" || p.cat === currentCat;
-      const matchText = p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
+      const matchText = p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
       return matchCat && matchText;
-    }).sort((a, b) => calcPrice(a.base) - calcPrice(b.base));
+    }).sort((a, b) => {
+      const ba = a.brand.toUpperCase(), bb = b.brand.toUpperCase();
+      if (minBrandPrice[ba] !== minBrandPrice[bb]) return minBrandPrice[ba] - minBrandPrice[bb];
+      if (ba !== bb) return ba.localeCompare(bb);
+      return calcPrice(a.base) - calcPrice(b.base);
+    });
 
     if (!filtered.length) {
       list.innerHTML = `<div style="color:var(--muted); text-align:center; padding:16px;">Ничего не найдено. Попробуйте подбор по VIN!</div>`;
@@ -297,6 +329,7 @@
       return `
         <div class="item">
           <div>
+            <div class="item-meta" style="color:var(--accent); font-weight:700;">${p.brand.toUpperCase()}</div>
             <div class="item-title">${p.name}</div>
             <div class="item-meta">Арт: ${p.sku}</div>
             <div class="item-price">${price.toLocaleString("ru-RU")} ₽</div>
@@ -396,6 +429,13 @@
     openTg(msg);
   }
 
+  function addQuickPart(partName) {
+    const field = document.getElementById("vinParts");
+    const current = field.value.trim();
+    if (!current) field.value = partName;
+    else if (!current.includes(partName)) field.value = current + ", " + partName;
+  }
+
   function sendVinOrder() {
     const wheel = document.getElementById("vinWheel").value;
     const vin = document.getElementById("vinCode").value.trim();
@@ -403,7 +443,7 @@
     const parts = document.getElementById("vinParts").value.trim();
 
     if (!vin && !car) { alert("Укажите VIN / Frame или модель автомобиля"); return; }
-    const msg = `🔍 ЗАПРОС ПОДБОРА ПО VIN (APSNY MOTORS)\n\n` +
+    const msg = `🚙 ЗАПРОС ПОДБОРА ПО VIN (APSNY MOTORS)\n\n` +
       `🚘 Расположение руля: ${wheel}\n` +
       `🔢 VIN / Frame: ${vin || "Не указан"}\n` +
       `🚗 Автомобиль: ${car || "Не указан"}\n` +
@@ -413,6 +453,15 @@
 
   let audioCtx = null, g63Nodes = [], g63TimerInt = null, g63Seconds = 120, isPlaying = false;
 
+  function makeDistortionCurve(amount) {
+    const n = 44100, curve = new Float32Array(n);
+    for (let i = 0; i < n; ++i) {
+      const x = (i * 2) / n - 1;
+      curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+    }
+    return curve;
+  }
+
   function toggleG63Sound() {
     if (isPlaying) { stopG63Sound(); return; }
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -421,56 +470,75 @@
 
     const osc1 = audioCtx.createOscillator();
     const osc2 = audioCtx.createOscillator();
+    const subOsc = audioCtx.createOscillator();
     const lfo = audioCtx.createOscillator();
     const lfoGain = audioCtx.createGain();
+    const shaper = audioCtx.createWaveShaper();
     const filter = audioCtx.createBiquadFilter();
     const master = audioCtx.createGain();
 
     osc1.type = "sawtooth";
-    osc2.type = "triangle";
-    osc1.frequency.value = 46;
-    osc2.frequency.value = 92;
+    osc2.type = "sawtooth";
+    subOsc.type = "triangle";
 
-    lfo.type = "sine";
-    lfo.frequency.value = 11.5;
-    lfoGain.gain.value = 14;
+    osc1.frequency.value = 42;
+    osc2.frequency.value = 63;
+    subOsc.frequency.value = 28;
+
+    lfo.type = "sawtooth";
+    lfo.frequency.value = 13.5;
+    lfoGain.gain.value = 18;
+
+    shaper.curve = makeDistortionCurve(65);
+    shaper.oversample = "2x";
 
     filter.type = "lowpass";
-    filter.frequency.value = 260;
-    master.gain.value = 0.28;
+    filter.frequency.value = 290;
+    filter.Q.value = 3.2;
+    master.gain.value = 0.26;
 
     lfo.connect(lfoGain);
     lfoGain.connect(osc1.frequency);
-    osc1.connect(filter);
-    osc2.connect(filter);
+    lfoGain.connect(osc2.frequency);
+
+    osc1.connect(shaper);
+    osc2.connect(shaper);
+    subOsc.connect(filter);
+    shaper.connect(filter);
     filter.connect(master);
     master.connect(audioCtx.destination);
 
     osc1.start();
     osc2.start();
+    subOsc.start();
     lfo.start();
 
-    const revInt = setInterval(() => {
+    const triggerRev = () => {
       if (!isPlaying || !audioCtx) return;
       const now = audioCtx.currentTime;
-      osc1.frequency.cancelScheduledValues(now);
-      osc2.frequency.cancelScheduledValues(now);
-      filter.frequency.cancelScheduledValues(now);
+      [osc1, osc2, subOsc, filter].forEach(n => n.frequency.cancelScheduledValues(now));
 
-      osc1.frequency.setValueAtTime(46, now);
-      osc1.frequency.exponentialRampToValueAtTime(125, now + 0.65);
-      osc1.frequency.exponentialRampToValueAtTime(46, now + 2.1);
+      osc1.frequency.setValueAtTime(42, now);
+      osc1.frequency.exponentialRampToValueAtTime(145, now + 0.55);
+      osc1.frequency.exponentialRampToValueAtTime(42, now + 2.2);
 
-      osc2.frequency.setValueAtTime(92, now);
-      osc2.frequency.exponentialRampToValueAtTime(250, now + 0.65);
-      osc2.frequency.exponentialRampToValueAtTime(92, now + 2.1);
+      osc2.frequency.setValueAtTime(63, now);
+      osc2.frequency.exponentialRampToValueAtTime(218, now + 0.55);
+      osc2.frequency.exponentialRampToValueAtTime(63, now + 2.2);
 
-      filter.frequency.setValueAtTime(260, now);
-      filter.frequency.exponentialRampToValueAtTime(950, now + 0.65);
-      filter.frequency.exponentialRampToValueAtTime(260, now + 2.1);
-    }, 7000);
+      subOsc.frequency.setValueAtTime(28, now);
+      subOsc.frequency.exponentialRampToValueAtTime(85, now + 0.55);
+      subOsc.frequency.exponentialRampToValueAtTime(28, now + 2.2);
 
-    g63Nodes = [osc1, osc2, lfo, revInt];
+      filter.frequency.setValueAtTime(290, now);
+      filter.frequency.exponentialRampToValueAtTime(1350, now + 0.55);
+      filter.frequency.exponentialRampToValueAtTime(290, now + 2.2);
+    };
+
+    setTimeout(triggerRev, 800);
+    const revInt = setInterval(triggerRev, 5500);
+
+    g63Nodes = [osc1, osc2, lfo, revInt, subOsc];
     isPlaying = true;
     g63Seconds = 120;
     document.getElementById("g63Btn").classList.add("active");
@@ -488,7 +556,12 @@
     isPlaying = false;
     clearInterval(g63TimerInt);
     if (g63Nodes.length) {
-      try { g63Nodes[0].stop(); g63Nodes[1].stop(); g63Nodes[2].stop(); } catch (e) {}
+      try {
+        g63Nodes[0].stop();
+        g63Nodes[1].stop();
+        g63Nodes[2].stop();
+        g63Nodes[4].stop();
+      } catch (e) {}
       clearInterval(g63Nodes[3]);
       g63Nodes = [];
     }
