@@ -259,13 +259,13 @@
     { sku: "RW6094", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 100мл (аэрозоль)", base: 213 },
     { sku: "RW6096", cat: "chem", brand: "RW-40", name: "Универсальная смазка RW-40 200мл (аэрозоль)", base: 293 }
   ];
-  let currentCat = "all";
+   let currentCat = "all";
   let cart = {};
 
   function calcPrice(p) {
     const base = p.base;
     if (p.cat === "oil" && /(^|\s)1\s*л(\s|$)/i.test(p.name)) {
-      return Math.round(base * 2);
+      return Math.round(base + 500);
     }
     if (base < 1500) return Math.round(base + 1300);
     if (base >= 1500 && base < 2500) return Math.round(base + 1700);
@@ -593,3 +593,5 @@
 </script>
 </body>
 </html>
+ 
+  
