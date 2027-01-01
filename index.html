@@ -567,7 +567,7 @@
 
   function sendToTelegram(text) {
     const user = "apsny_motors_manager";
-    const url = "https:" + "t.me" + user + "?text=" + encodeURIComponent(text);
+    const url = "https:" + "//t.me/" + user + "?text=" + encodeURIComponent(text);
     if (tg && tg.openTelegramLink) {
       tg.openTelegramLink(url);
     } else {
