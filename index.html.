@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>apsny_motors — Автозапчасти в Абхазии</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --green: #007A3D;
+      --green-dark: #005c2e;
+      --red: #D32F2F;
+      --dark: #1B2430;
+      --bg: #F3F5F7;
+      --card: #FFFFFF;
+      --text: #1B2430;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
+
+    .header {
+      background: var(--dark);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 3px solid var(--green);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img {
+      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+      background: #fff; border: 2px solid var(--green);
+    }
+    .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 12px; color: #9CA3AF; }
+    .badge-abkhazia {
+      background: rgba(0, 122, 61, 0.25);
+      border: 1px solid var(--green);
+      color: #6EE7B7;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      background: #fff;
+      padding: 8px 12px;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      margin-bottom: 14px;
+    }
+    .card h2 { font-size: 17px; margin-bottom: 6px; }
+    .card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      background: #FAFAFA;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--green);
+      background: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--green);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:active { background: var(--green-dark); }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+    .cat-chip {
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-chip.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .product {
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.04);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      width: fit-content;
+    }
+    .tag.stock { background: #DCFCE7; color: var(--green); }
+    .tag.order { background: #FEE2E2; color: var(--red); }
+    .p-title { font-size: 13px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
+    .p-sku { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .p-price { font-size: 15px; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+    .btn-add {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--green);
+      background: #fff;
+      color: var(--green);
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-add.added { background: var(--green); color: #fff; }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--dark);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
+    }
+    .cart-bar.hidden { display: none; }
+    .cart-info { font-size: 14px; }
+    .cart-info strong { font-size: 16px; color: #6EE7B7; }
+    .btn-checkout {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 100; align-items: flex-end; justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 600px; border-radius: 18px 18px 0 0;
+      padding: 18px; max-height: 85vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .close-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="brand">
+      <img src="logo.png" alt="apsny_motors" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%23007A3D%22/><text x=%2250%22 y=%2258%22 font-size=%2228%22 font-family=%22Arial%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>AM</text></svg>'" />
+      <div>
+        <div class="brand-title">apsny_motors</div>
+        <div class="brand-sub">Автозапчасти • В наличии и под заказ</div>
+      </div>
+    </div>
+    <span class="badge-abkhazia">Абхазия</span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('vin', this)">Подбор по VIN</button>
+    <button class="tab-btn" onclick="switchTab('catalog', this)">Витрина / Расходники</button>
+  </nav>
+
+  <main class="container">
+    <section id="tab-vin" class="section active">
+      <div class="card">
+        <h2>Запрос запчасти по VIN или артикулу</h2>
+        <p>Подберем оригинал и проверенные аналоги, подскажем цену и срок доставки.</p>
+
+        <div class="form-group">
+          <label>Марка, модель и год выпуска *</label>
+          <input type="text" id="carModel" placeholder="Например: Lexus GS350 2013 или Mitsubishi L200 2006" />
+        </div>
+
+        <div class="form-group">
+          <label>VIN-код или номер кузова (Frame)</label>
+          <input type="text" id="vinCode" placeholder="17 символов или номер кузова (для правого руля)" style="text-transform: uppercase;" />
+        </div>
+
+        <div class="form-group">
+          <label>Какие запчасти нужны? *</label>
+          <textarea id="partsList" rows="3" placeholder="Например: передние тормозные колодки, масляный фильтр, рулевой наконечник правый..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Город получения</label>
+          <select id="cityVin">
+            <option value="Сухум">Сухум</option>
+            <option value="Гагра">Гагра</option>
+            <option value="Гудаута">Гудаута</option>
+            <option value="Новый Афон">Новый Афон</option>
+            <option value="Очамчыра">Очамчыра</option>
+            <option value="Ткуарчал">Ткуарчал</option>
+            <option value="Гал">Гал</option>
+          </select>
+        </div>
+
+        <button class="btn-primary" onclick="sendVinRequest()">Отправить запрос менеджеру</button>
+      </div>
+    </section>
+
+    <section id="tab-catalog" class="section">
+      <input type="text" class="search-box" id="searchInput" placeholder="Поиск по названию или артикулу..." oninput="renderProducts()" />
+
+      <div class="cats">
+        <div class="cat-chip active" onclick="setCategory('Все', this)">Все</div>
+        <div class="cat-chip" onclick="setCategory('Масла', this)">Масла и жидкости</div>
+        <div class="cat-chip" onclick="setCategory('Фильтры', this)">Фильтры</div>
+        <div class="cat-chip" onclick="setCategory('Тормоза', this)">Тормозная система</div>
+        <div class="cat-chip" onclick="setCategory('Ходовая', this)">Ходовая</div>
+      </div>
+
+      <div class="grid" id="productGrid"></div>
+    </section>
+  </main>
+
+  <div class="cart-bar hidden" id="cartBar">
+    <div class="cart-info">
+      В корзине: <span id="cartCount">0</span> шт. • <strong id="cartTotal">0 ₽</strong>
+    </div>
+    <button class="btn-checkout" onclick="openCart()">Оформить</button>
+  </div>
+
+  <div class="modal" id="cartModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Ваш заказ в apsny_motors</h3>
+        <button class="close-btn" onclick="closeCart()">×</button>
+      </div>
+      <div id="cartItems"></div>
+      <div class="form-group" style="margin-top: 12px;">
+        <label>Способ получения (город / адрес)</label>
+        <input type="text" id="deliveryAddress" placeholder="Например: Самовывоз Сухум или доставка в Гагру" />
+      </div>
+      <div class="form-group">
+        <label>Телефон для связи (необязательно)</label>
+        <input type="tel" id="clientPhone" placeholder="+7 (940) ..." />
+      </div>
+      <button class="btn-primary" onclick="sendOrder()">Подтвердить заказ в Telegram</button>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) tg.expand();
+
+    const MANAGER_USERNAME = "apsny_auto_garazh";
+
+    const products = [
+      { id: 1, cat: "Масла", title: "Масло синтетика 5W-30 4л (Япония)", sku: "08880-10705", price: 4200, stock: true },
+      { id: 2, cat: "Масла", title: "Масло трансмиссионное ATF WS 4л", sku: "08886-02305", price: 4800, stock: true },
+      { id: 3, cat: "Фильтры", title: "Фильтр масляный VIC (Япония)", sku: "C-110", price: 550, stock: true },
+      { id: 4, cat: "Фильтры", title: "Фильтр воздушный двигателя", sku: "A-1012", price: 850, stock: true },
+      { id: 5, cat: "Тормоза", title: "Колодки тормозные передние Nisshinbo", sku: "NP1058", price: 3100, stock: false },
+      { id: 6, cat: "Ходовая", title: "Наконечник рулевой CTR", sku: "CEM-51", price: 1450, stock: false }
+    ];
+
+    let currentCategory = "Все";
+    let cart = {};
+
+    function switchTab(tab, el) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+    }
+
+    function setCategory(cat, el) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = "";
+
+      products
+        .filter(p => (currentCategory === "Все" || p.cat === currentCategory))
+        .filter(p => p.title.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q))
+        .forEach(p => {
+          const inCart = cart[p.id] || 0;
+          const div = document.createElement('div');
+          div.className = 'product';
+          div.innerHTML = `
+            <div>
+              <span class="tag ${p.stock ? 'stock' : 'order'}">${p.stock ? 'В наличии' : 'Под заказ 2-4 дня'}</span>
+              <div class="p-title">${p.title}</div>
+              <div class="p-sku">Арт: ${p.sku}</div>
+            </div>
+            <div>
+              <div class="p-price">${p.price.toLocaleString('ru-RU')} ₽</div>
+              <button class="btn-add ${inCart ? 'added' : ''}" onclick="addToCart(${p.id})">
+                ${inCart ? 'В корзине (' + inCart + ')' : '+ В корзину'}
+              </button>
+            </div>
+          `;
+          grid.appendChild(div);
+        });
+    }
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartUI();
+      renderProducts();
+    }
+
+    function changeQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      updateCartUI();
+      renderCartModal();
+      renderProducts();
+    }
+
+    function updateCartUI() {
+      let count = 0, total = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = products.find(p => p.id == id);
+        if (item) { count += qty; total += item.price * qty; }
+      }
+      const bar = document.getElementById('cartBar');
+      if (count > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('cartCount').innerText = count;
+        document.getElementById('cartTotal').innerText = total.toLocaleString('ru-RU') + ' ₽';
+      } else {
+        bar.classList.add('hidden');
+        closeCart();
+      }
+    }
+
+    function openCart() {
+      renderCartModal();
+      document.getElementById('cartModal').classList.add('open');
+    }
+
+    function closeCart() {
+      document.getElementById('cartModal').classList.remove('open');
+    }
+
+    function renderCartModal() {
+      const container = document.getElementById('cartItems');
+      container.innerHTML = "";
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = products.find(p => p.id == id);
+        if (!item) continue;
+        container.innerHTML += `
+          <div class="cart-item">
+            <div>
+              <strong>${item.title}</strong><br/>
+              <small style="color:#6B7280">${item.price.toLocaleString('ru-RU')} ₽ × ${qty}</small>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+              <span>${qty}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function sendToTelegram(text) {
+      const url = `https://t.me{MANAGER_USERNAME}?text=${encodeURIComponent(text)}`;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
+    function sendVinRequest() {
+      const car = document.getElementById('carModel').value.trim();
+      const vin = document.getElementById('vinCode').value.trim();
+      const parts = document.getElementById('partsList').value.trim();
+      const city = document.getElementById('cityVin').value;
+
+      if (!car || !parts) {
+        alert("Пожалуйста, укажите марку авто и нужные запчасти.");
+        return;
+      }
+
+      const msg = `🚗 Заявка на подбор (apsny_motors)\n` +
+                  `Авто: ${car}\n` +
+                  `VIN/Кузов: ${vin || 'Не указан'}\n` +
+                  `Город: ${city}\n` +
+                  `Нужно: ${parts}`;
+      sendToTelegram(msg);
+    }
+
+    function sendOrder() {
+      const addr = document.getElementById('deliveryAddress').value.trim();
+      const phone = document.getElementById('clientPhone').value.trim();
+      let lines = [];
+      let total = 0;
+
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = products.find(p => p.id == id);
+        if (item) {
+          lines.push(`• ${item.title} (${item.sku}) — ${qty} шт. = ${(item.price * qty).toLocaleString('ru-RU')} ₽`);
+          total += item.price * qty;
+        }
+      }
+
+      const msg = `🛒 Новый заказ (apsny_motors)\n\n` +
+                  lines.join('\n') +
+                  `\n\nИтого: ${total.toLocaleString('ru-RU')} ₽\n` +
+                  `Получение: ${addr || 'Уточнить'}\n` +
+                  `Телефон: ${phone || 'Написать в Telegram'}`;
+      sendToTelegram(msg);
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
