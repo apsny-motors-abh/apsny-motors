@@ -3,8 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>APSNY MOTORS — Автозапчасти в Абхазии</title>
-  <script src="https://telegram.org"></script>
+  <title>APSNY MOTORS — Автозапчасти и масла в Абхазии</title>
+  <script>
+    (function() {
+      var s = document.createElement("script");
+      s.src = ["https:", "", "telegram.org", "js", "telegram-web-app.js"].join("/");
+      s.onload = function() {
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.ready();
+          window.Telegram.WebApp.expand();
+        }
+      };
+      document.head.appendChild(s);
+    })();
+  </script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -18,7 +30,7 @@
       --border: #dce1e7;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px 14px 90px; }
+    body { background: var(--bg); color: var(--text); padding: 14px 14px 92px; }
     header { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); }
     header h1 { font-size: 18px; margin-bottom: 4px; }
     header p { font-size: 13px; color: var(--muted); }
@@ -27,7 +39,7 @@
     .label { font-size: 13px; font-weight: 700; margin-bottom: 8px; display: block; }
     .section-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .section-header .label { margin-bottom: 0; }
-    .barrel-badge { display: flex; align-items: center; gap: 6px; background: #fff7ed; border: 1px solid #fed7aa; padding: 5px 9px; border-radius: 10px; cursor: pointer; }
+    .barrel-badge { display: flex; align-items: center; gap: 6px; background: #fff7ed; border: 1.5px solid #fdba74; padding: 5px 10px; border-radius: 10px; cursor: pointer; }
     .barrel-badge span { font-size: 11px; font-weight: 700; color: #9a3412; }
     .sub-hint { font-size: 12px; color: var(--muted); margin-bottom: 8px; line-height: 1.35; }
     .row { display: flex; gap: 8px; }
@@ -39,36 +51,36 @@
     .node-btn { padding: 12px 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff; text-align: left; font-size: 13px; font-weight: 600; cursor: pointer; }
     .node-btn.active { border-color: var(--blue); background: #eef5ff; color: var(--blue-dark); }
     .schema-box { background: #f8fafc; border: 1px dashed var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; text-align: center; }
-    .schema-box svg { max-width: 100%; height: 120px; }
+    .schema-box svg { max-width: 100%; height: 105px; }
     .part-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .part-info { flex: 1; }
-    .part-num { display: inline-block; background: var(--blue); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; margin-right: 4px; }
-    .part-name { font-size: 14px; font-weight: 600; }
-    .part-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .add-btn { background: var(--green-bg); color: var(--green-text); border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; }
-    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 10; }
-    .primary-btn { background: var(--blue); color: #fff; border: none; padding: 12px 16px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .part-name { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+    .part-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .part-price { font-size: 14.5px; font-weight: 800; color: var(--blue-dark); margin-top: 4px; }
+    .add-btn { background: var(--green-bg); color: var(--green-text); border: none; padding: 8px 11px; border-radius: 8px; font-weight: 700; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 10; }
+    .primary-btn { background: var(--blue); color: #fff; border: none; padding: 12px 15px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
     .outline-btn { background: #fff; color: var(--blue); border: 1.5px solid var(--blue); padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 20; align-items: flex-end; }
     .modal.open { display: flex; }
     .modal-body { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 16px; max-height: 85vh; overflow-y: auto; }
-    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-    .del-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 4px 8px; font-weight: 600; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; }
+    .del-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 4px 8px; font-weight: 600; white-space: nowrap; }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>APSNY MOTORS — Автозапчасти</h1>
-  <p>Подбор по VIN / кузову и узлам • Доставка по всей Абхазии</p>
+  <h1>APSNY MOTORS — Автозапчасти и масла</h1>
+  <p>Подбор по VIN и каталогу с ценами • Доставка по всей Абхазии</p>
 </header>
 
 <div class="card vin-card">
-  <span class="label">🔍 1. Подбор по VIN или номеру кузова (Frame)</span>
-  <div class="sub-hint">Самый точный способ: введите VIN (17 знаков) или номер кузова для японских авто (например: JZX100-0012345)</div>
+  <span class="label">🔍 1. Подбор запчастей по VIN или номеру кузова (Frame)</span>
+  <div class="sub-hint">Введите VIN (17 знаков) или номер кузова для японских авто (например: JZX100-0012345)</div>
   <input type="text" id="vin" class="vin-input" placeholder="Введите VIN или Frame..." />
-  <input type="text" id="vin-part" placeholder="Какие детали нужны? (например: передние колодки и фильтр)" />
-  <button class="primary-btn" style="width:100%;" onclick="quickVinOrder()">Отправить запрос на подбор по VIN →</button>
+  <input type="text" id="vin-part" placeholder="Какие запчасти нужны? (например: колодки, ремень ГРМ)" />
+  <button class="primary-btn" style="width:100%;" onclick="quickVinOrder()">Узнать цену по VIN →</button>
 </div>
 
 <div class="card">
@@ -94,7 +106,7 @@
 
 <div class="card">
   <div class="section-header">
-    <span class="label">3. Выберите узел автомобиля</span>
+    <span class="label">3. Выберите узел или раздел прайса</span>
     <div class="barrel-badge" onclick="selectNode('oils')">
       <svg width="26" height="32" viewBox="0 0 36 44" fill="none">
         <rect x="6" y="4" width="24" height="36" rx="3" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
@@ -103,28 +115,34 @@
         <circle cx="12" cy="8" r="1.5" fill="#93c5fd"/>
         <path d="M18 17C18 17 14 21.5 14 23.8C14 26 15.8 27.5 18 27.5C20.2 27.5 22 26 22 23.8C22 21.5 18 17 18 17Z" fill="#facc15"/>
       </svg>
-      <span>Масла и ТО</span>
+      <span>Прайс масел</span>
     </div>
   </div>
   <div class="grid" id="nodes"></div>
 </div>
 
+<div class="card">
+  <span class="label">🔎 Быстрый поиск по прайсу (масла, антифриз, фильтры, химия)</span>
+  <input type="text" id="price-search" placeholder="Например: Totachi, ZIC, Mannol, Sintec, G12, SCT..." oninput="searchPrice()" style="margin-bottom:6px;" />
+  <div id="search-results"></div>
+</div>
+
 <div class="card" id="catalog-card" style="display:none;">
-  <span class="label" id="node-title">Схема узла</span>
+  <span class="label" id="node-title">Раздел</span>
   <div class="schema-box" id="schema-box"></div>
   <div id="parts-list"></div>
 </div>
 
 <div class="card">
-  <span class="label">Не нашли нужную деталь в списке?</span>
+  <span class="label">Не нашли нужную деталь в прайсе?</span>
   <input type="text" id="custom-part" placeholder="Напишите название детали (например: рулевая рейка)" />
   <button class="outline-btn" onclick="addCustomPart()">+ Добавить свою деталь в заявку</button>
 </div>
 
 <div class="cart-bar">
   <div>
-    <div style="font-size:12px; color:var(--muted);">В заявке:</div>
-    <div style="font-weight:700; font-size:15px;" id="cart-count">0 позиций</div>
+    <div style="font-size:12px; color:var(--muted);" id="cart-count">0 позиций</div>
+    <div style="font-weight:800; font-size:15px; color:var(--blue-dark);" id="cart-total">0 ₽</div>
   </div>
   <button class="primary-btn" onclick="openCart()">Оформить заявку →</button>
 </div>
@@ -132,7 +150,7 @@
 <div class="modal" id="cart-modal">
   <div class="modal-body">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="font-size:17px;">Ваша заявка</h3>
+      <h3 style="font-size:17px;">Ваша заявка (<span id="modal-total">0 ₽</span>)</h3>
       <button onclick="closeCart()" style="border:none; background:none; font-size:20px;">✕</button>
     </div>
     <div id="cart-items"></div>
@@ -149,9 +167,9 @@
       </select>
       <input type="tel" id="phone" placeholder="Ваш телефон или WhatsApp (+7 940 ...)" />
       <select id="tier">
-        <option value="Нужны варианты: Оригинал + Аналоги">Показать цены: Оригинал + Аналоги</option>
+        <option value="По прайсу / Оригинал + Аналоги">Вариант: По прайсу / Оригинал + Аналоги</option>
         <option value="Только оригинал">Только оригинал</option>
-        <option value="Качественный аналог (цена/качество)">Качественный аналог</option>
+        <option value="Качественный аналог">Качественный аналог</option>
       </select>
       <button class="primary-btn" style="width:100%;" onclick="sendOrder()">Отправить заявку менеджеру</button>
     </div>
@@ -159,7 +177,119 @@
 </div>
 
 <script>
+  const MARKUP_PERCENT = 80;
   const MANAGER_USERNAME = "apsny_motors_manager";
+
+  function calcPrice(basePrice) {
+    if (!basePrice) return 0;
+    const raw = basePrice * (1 + MARKUP_PERCENT / 100);
+    return Math.ceil(raw / 10) * 10;
+  }
+
+  function formatRub(num) {
+    if (!num) return "Цена по запросу (VIN)";
+    return num.toLocaleString("ru-RU") + " ₽";
+  }
+
+  const priceCatalog = [
+    { cat: "oils", sub: "Моторные масла", code: "0888010705", name: "TOYOTA Motor oil 5W-30 SN (4л ж/б, Япония)", base: 6027 },
+    { cat: "oils", sub: "Моторные масла", code: "0888010706", name: "TOYOTA Motor oil 5W-30 SP (1л, Япония)", base: 1730 },
+    { cat: "oils", sub: "Моторные масла", code: "30011332001", name: "IDEMITSU ZEPRO GASOLINE 5W-30 SN/GF-5 (1л, Япония)", base: 1829 },
+    { cat: "oils", sub: "Моторные масла", code: "12104", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт. (4л, Япония)", base: 3561 },
+    { cat: "oils", sub: "Моторные масла", code: "12101", name: "TOTACHI Ultima EcoDrive L 5W-30 SN/CF синт. (1л, Япония)", base: 1133 },
+    { cat: "oils", sub: "Моторные масла", code: "11904", name: "TOTACHI Grand Touring SN 5W-40 синт. (4л)", base: 3830 },
+    { cat: "oils", sub: "Моторные масла", code: "1C804", name: "TOTACHI NIRO Optima Pro 5W-30 синт. (4л)", base: 2288 },
+    { cat: "oils", sub: "Моторные масла", code: "1C604", name: "TOTACHI NIRO Optima Pro 5W-40 синт. (4л)", base: 2288 },
+    { cat: "oils", sub: "Моторные масла", code: "162620", name: "ZIC X7 LS 10W-40 API SM/CF синт. (4л)", base: 2446 },
+    { cat: "oils", sub: "Моторные масла", code: "162622", name: "ZIC X5 10W-40 п/с для бензиновых авто (4л)", base: 2246 },
+    { cat: "oils", sub: "Моторные масла", code: "162660", name: "ZIC X5 DIESEL 10W-40 п/с для дизеля (4л)", base: 2341 },
+    { cat: "oils", sub: "Моторные масла", code: "15CA24", name: "Castrol Magnatec 10W-40 A3/B4 п/с (4л)", base: 3583 },
+    { cat: "oils", sub: "Моторные масла", code: "152566", name: "Mobil Super 3000 x1 5W-40 синт. (4л)", base: 4409 },
+    { cat: "oils", sub: "Моторные масла", code: "550046360", name: "Shell Helix HX7 10W-40 полусинт. (4л)", base: 2944 },
+    { cat: "oils", sub: "Моторные масла", code: "1060", name: "MANNOL Energy Formula JP 5W-30 API SN (4л)", base: 2658 },
+    { cat: "oils", sub: "Моторные масла", code: "1101", name: "MANNOL Classic 10W-40 API SN/CF п/с (4л)", base: 2393 },
+    { cat: "oils", sub: "Моторные масла", code: "75052", name: "MANNOL Molibden 10W-40 п/с с MoS2 (4л)", base: 2178 },
+    { cat: "oils", sub: "Моторные масла", code: "7709", name: "MANNOL 7709 O.E.M. for Toyota Lexus 5W-30 (4л)", base: 2998 },
+    { cat: "oils", sub: "Моторные масла", code: "600139", name: "SINTEC Platinum 7000 5W-40 синт. (4л)", base: 2444 },
+    { cat: "oils", sub: "Моторные масла", code: "600144", name: "SINTEC Platinum 7000 5W-30 A3/B4 синт. (4л)", base: 2217 },
+    { cat: "oils", sub: "Моторные масла", code: "253142411", name: "G-Energy Synthetic Active 5W-40 синт. (4л)", base: 3565 },
+    { cat: "oils", sub: "Моторные масла", code: "253142406", name: "G-Energy Synthetic Active 5W-30 синт. (4л)", base: 3370 },
+    { cat: "oils", sub: "Моторные масла", code: "322237", name: "ROLF Energy 10W-40 A3/B4 SL/CF п/с (4л)", base: 2153 },
+    { cat: "oils", sub: "Моторные масла", code: "323106", name: "ROLF Ultra 5W-40 A3/B4 SN/CF синт. (4л)", base: 3534 },
+    { cat: "oils", sub: "Моторные масла", code: "36242", name: "BARDAHL XTC 10W-40 SN/CF синт. (4л)", base: 4721 },
+    { cat: "oils", sub: "Моторные масла", code: "36162", name: "BARDAHL XTC 5W-40 SN/CF синт. (4л)", base: 5669 },
+    { cat: "oils", sub: "Моторные масла", code: "71243K1YEU", name: "Petronas SYNTIUM PRIME E 5W-40 (4л)", base: 4985 },
+    { cat: "oils", sub: "Моторные масла", code: "oil1357", name: "ENEOS Super Gasoline 10W-40 SL п/с (4л)", base: 2679 },
+    { cat: "oils", sub: "Моторные масла", code: "M2128", name: "Micking Gasoline Oil MG1 5W-30 синт. (4л)", base: 3237 },
+    { cat: "oils", sub: "Моторные масла", code: "0470170", name: "MOLYGREEN PREMIUM 5W-30 SP/GF-6A (4л)", base: 5394 },
+    { cat: "oils", sub: "Моторные масла", code: "6056131", name: "TAKAYAMA Adaptec 5W-30 GF-6A металл (4л)", base: 3174 },
+    { cat: "oils", sub: "Моторные масла", code: "4636304", name: "MOZER Premium SAE 5W-30 API SN/CF синт. (4л)", base: 1600 },
+    { cat: "oils", sub: "Моторные масла", code: "6055/R", name: "REPSOL ELITE COMPETITION 5W-40 API SN/CF (4л)", base: 3465 },
+    { cat: "oils", sub: "Моторные масла", code: "4605355", name: "UNIX Моторное масло 5W-40 SN/CF PLATINUM синт. (4л)", base: 1300 },
+    { cat: "oils", sub: "Моторные масла", code: "4636823", name: "UNIX Моторное масло 5W-30 SN/CF LUXE синт. (4л)", base: 1300 },
+
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "20304", name: "TOTACHI ATF Z1 для Honda (4л)", base: 4100 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "20501", name: "TOTACHI ATF CVT MULTI-TYPE для вариатора (1л)", base: 1468 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "20904", name: "TOTACHI ATF DEXRON-VI (4л)", base: 3690 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "20204", name: "TOTACHI ATF TYPE T-IV для Toyota (4л)", base: 3668 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "20804", name: "TOTACHI ATF WS для Toyota/Lexus (4л)", base: 4531 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "1331", name: "MANNOL 8205 ATF Dexron II Automatic Plus (4л)", base: 2015 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "1356M", name: "MANNOL 8206 ATF Dexron III Automatic Plus (4л)", base: 2441 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "ta3154", name: "TAUBERG CVT (4л)", base: 3716 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "ta3004", name: "TAUBERG WS для Toyota/Lexus АКПП (4л)", base: 3419 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "M4136", name: "Micking Жидкость для вариатора CVTF MULTI (1л)", base: 1340 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "4637509", name: "MICHI ATF III (4л)", base: 2350 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "4637462", name: "MICHI TRANSMISSION 75W-90 GL-5 (4л)", base: 2560 },
+    { cat: "oils", sub: "АКПП / Вариатор / МКПП", code: "2389901366", name: "Gazpromneft Super 80W-85 GL-4 трансм. (4л)", base: 1554 },
+
+    { cat: "cooling", sub: "Антифриз и тосол", code: "41605", name: "TOTACHI Антифриз SuperLong Life Green -40C (5л)", base: 1155 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "41801", name: "TOTACHI Антифриз SuperLong Life Red -40C (1л)", base: 378 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "614503", name: "Sintec Antifreeze Luxe G12+ красный -40 (5кг)", base: 1145 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "990554", name: "Sintec Antifreeze Euro G11 зелёный -40 (5кг)", base: 1119 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "990562", name: "Sintec Antifreeze MULTIFREEZE VIOLET (5кг)", base: 1060 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "430206326", name: "Антифриз FELIX CARBOX G12 красный (3кг)", base: 846 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "430206327", name: "Антифриз FELIX Prolonger G11 зелёный (3кг)", base: 814 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "430207016", name: "Тосол EURO (-35) FELIX в п/э (5кг)", base: 976 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "673", name: "LUXE Антифриз RED LIFE G12+ красный (5кг)", base: 1392 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "666", name: "LUXE Антифриз GREEN LIFE G11 зелёный (5кг)", base: 1373 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "800600", name: "Антифриз SIBIRIA красный G12 (5л)", base: 882 },
+    { cat: "cooling", sub: "Антифриз и тосол", code: "800216", name: "Антифриз SIBIRIA зелёный (5л)", base: 804 },
+
+    { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "90250", name: "TOTACHI Тормозная жидкость Brake Fluid DOT-4 (0,5л)", base: 291 },
+    { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "90251", name: "TOTACHI Тормозная жидкость Brake Fluid DOT-4 (1л)", base: 514 },
+    { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "800717", name: "Тормозная жидкость Дзержинская DOT-4 (0,5л)", base: 149 },
+    { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "800720", name: "Тормозная жидкость Дзержинская DOT-4 (1л)", base: 297 },
+    { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "4600152", name: "Тормозная жидкость UNIX DOT-4 (0,455л)", base: 120 },
+    { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "22601", name: "TOTACHI NIRO PSF Жидкость ГУР (1л)", base: 503 },
+    { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "430700016", name: "FELIX Жидкость ГУР минеральная гидравлическая (1л)", base: 427 },
+    { cat: "brakes", sub: "Тормозная жидкость и ГУР", code: "7042_HG", name: "Hi-Gear 7042 HG Жидкость ГУР (1л)", base: 738 },
+
+    { cat: "engine", sub: "Фильтры в наличии", code: "TO-1190", name: "Фильтр масляный TO-1190 TOTACHI", base: 236 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "TC1031", name: "Фильтр масляный TC-1031 TOTACHI", base: 255 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "TC1033", name: "Фильтр масляный TC-1033 TOTACHI", base: 260 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "TC1096", name: "Фильтр масляный TC-1096 TOTACHI", base: 307 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "SM101", name: "Фильтр масляный SCT SM 101 (LADA 21093/2110)", base: 249 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "SM121", name: "Фильтр масляный SCT SM 121", base: 306 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "SM180", name: "Фильтр масляный SCT SM 180", base: 285 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "ST342", name: "Фильтр топливный SCT 342 CHEVROLET/RENAULT/VW/LOGAN/POLO", base: 265 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "761/к", name: "Фильтр воздушный LUXE LX-2101-В ВАЗ 2101-2115 карб", base: 140 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "762", name: "Фильтр воздушный LUXE LX-409 ВАЗ инжектор", base: 239 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "767", name: "Фильтр воздушный LUXE Волга инжектор LX-105-В", base: 362 },
+    { cat: "engine", sub: "Фильтры в наличии", code: "783/пр", name: "Фильтр масляный LUXE LX-01-М ВАЗ 2101-2107", base: 250 },
+
+    { cat: "chem", sub: "Автохимия и смазки", code: "9A1Z6", name: "TOTACHI Очиститель тормозов BREAKE CLEANER (0,65л)", base: 346 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "9B1Z6", name: "TOTACHI Очиститель впуска и карбюратора CARB CLEAN (0,65л)", base: 313 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "9D1Z6", name: "TOTACHI Смазка проникающая MULTI-USE TG-40 (0,65л)", base: 335 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "RW6096", name: "Универсальная смазка RW-40 аэрозоль (200 мл)", base: 293 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "Ln2108", name: "LAVR 2108 Очиститель карбюратора присадка в бензин (310 мл)", base: 448 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "Ln2109", name: "LAVR 2109 Очиститель инжекторов присадка в бензин (310 мл)", base: 538 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "113140", name: "Grass Активная пена Active Foam Power концентрат (1л)", base: 486 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "320409", name: "KANGAROO Profoam Очиститель универсальный 2000 (600 мл)", base: 284 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "9943045", name: "MANNOL 9943 Присадка в моторное масло Motor Doctor + Ester (0,45л)", base: 353 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "4631958", name: "MOZER Литол-24 grease ep-2 blue 180 (400 г)", base: 270 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "4635864", name: "UNIX ШРУС смазка (250 мл)", base: 177 },
+    { cat: "chem", sub: "Автохимия и смазки", code: "13-AB-R", name: "ABRO Герметик прокладок прозрачный США (85 г)", base: 348 }
+  ];
 
   const modelsByBrand = {
     "Toyota": ["Camry", "Corolla", "RAV4", "Land Cruiser Prado", "Land Cruiser 200", "Prius", "Alphard", "Mark X"],
@@ -176,68 +306,45 @@
 
   const nodesData = {
     "oils": {
-      title: "Масла и технические жидкости",
-      svg: `<svg viewBox="0 0 300 110"><rect x="65" y="15" width="54" height="80" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><rect x="60" y="36" width="64" height="5" rx="2" fill="#1e3a8a"/><rect x="60" y="69" width="64" height="5" rx="2" fill="#1e3a8a"/><path d="M92 44C92 44 83 53 83 58C83 62.5 87 66 92 66C97 66 101 62.5 101 58C101 53 92 44 92 44Z" fill="#facc15"/><text x="92" y="29" font-size="11" text-anchor="middle" fill="#fff" font-weight="bold">1 OIL</text><rect x="155" y="25" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="177" y="62" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">2 ATF</text><rect x="215" y="25" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="237" y="62" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">3 G12</text></svg>`,
-      parts: [
-        { num: "1", name: "Моторное масло (5W-30 / 5W-40 / 0W-20)", desc: "Оригинал / Mobil / Shell / Idemitsu / Liqui Moly" },
-        { num: "2", name: "Масло в АКПП / вариатор (ATF / CVT)", desc: "Подбор строго по допуску коробки" },
-        { num: "3", name: "Антифриз и тормозная жидкость (DOT-4)", desc: "G11 / G12 / G12++ / Оригинал" }
+      title: "Масла и АКПП (Прайс)",
+      svg: `<svg viewBox="0 0 300 100"><rect x="65" y="12" width="52" height="76" rx="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><rect x="60" y="32" width="62" height="5" rx="2" fill="#1e3a8a"/><rect x="60" y="64" width="62" height="5" rx="2" fill="#1e3a8a"/><path d="M91 40C91 40 82 48 82 53C82 57.5 86 61 91 61C96 61 100 57.5 100 53C100 48 91 40 91 40Z" fill="#facc15"/><text x="91" y="25" font-size="11" text-anchor="middle" fill="#fff" font-weight="bold">OIL</text><rect x="155" y="22" width="46" height="62" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="178" y="57" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">ATF</text><rect x="215" y="22" width="46" height="62" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="238" y="57" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">CVT</text></svg>`,
+      usePriceCat: "oils"
+    },
+    "cooling": {
+      title: "Антифризы и тосол",
+      svg: `<svg viewBox="0 0 300 100"><rect x="75" y="15" width="110" height="70" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="130" y="54" font-size="13" text-anchor="middle" fill="#1e40af" font-weight="bold">G11 / G12 / Тосол</text><circle cx="230" cy="50" r="22" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="230" y="54" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">-40°C</text></svg>`,
+      usePriceCat: "cooling"
+    },
+    "brakes": {
+      title: "Тормозная и ГУР",
+      svg: `<svg viewBox="0 0 300 100"><circle cx="120" cy="50" r="36" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><circle cx="120" cy="50" r="14" fill="#fff" stroke="#475569" stroke-width="2"/><rect x="180" y="22" width="54" height="58" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="207" y="55" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">DOT-4</text></svg>`,
+      usePriceCat: "brakes",
+      extraParts: [
+        { name: "Тормозные колодки передние / задние (подбор по авто)", desc: "NIBK / Sangsin / TRW / Оригинал", base: 0 },
+        { name: "Тормозные диски (подбор по авто)", desc: "Brembo / TRW / ATE / Оригинал", base: 0 }
       ]
     },
     "engine": {
-      title: "Двигатель и ТО",
-      svg: `<svg viewBox="0 0 300 110"><rect x="70" y="25" width="160" height="60" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="45" cy="55" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="45" y="59" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">1</text><rect x="105" y="10" width="90" height="14" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="150" y="21" font-size="10" text-anchor="middle" fill="#1e40af" font-weight="bold">2</text><circle cx="255" cy="40" r="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="255" y="44" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">3</text><rect x="240" y="65" width="32" height="20" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="256" y="79" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">4</text></svg>`,
-      parts: [
-        { num: "1", name: "Комплект ГРМ (ремень/цепь + ролики)", desc: "Подбор по VIN/Frame" },
-        { num: "2", name: "Прокладка клапанной крышки", desc: "Оригинал / Victor Reinz / Elring" },
-        { num: "3", name: "Фильтр масляный + воздушный + салонный", desc: "Комплект для ТО" },
-        { num: "4", name: "Свечи зажигания (комплект)", desc: "NGK / Denso / Оригинал" }
+      title: "Фильтры и двигатель",
+      svg: `<svg viewBox="0 0 300 100"><rect x="70" y="22" width="160" height="56" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="45" cy="50" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="45" y="54" font-size="10" text-anchor="middle" fill="#1e40af" font-weight="bold">ГРМ</text><circle cx="255" cy="50" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="255" y="54" font-size="10" text-anchor="middle" fill="#1e40af" font-weight="bold">ТО</text></svg>`,
+      usePriceCat: "engine",
+      extraParts: [
+        { name: "Комплект ГРМ / свечи / прокладки (подбор по VIN)", desc: "Оригинал и проверенные аналоги", base: 0 }
       ]
+    },
+    "chem": {
+      title: "Автохимия и смазки",
+      svg: `<svg viewBox="0 0 300 100"><rect x="85" y="20" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="107" y="56" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">LAVR</text><rect x="145" y="20" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="167" y="56" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">RW-40</text><rect x="205" y="20" width="44" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="227" y="56" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">ABRO</text></svg>`,
+      usePriceCat: "chem"
     },
     "suspension": {
-      title: "Ходовая и подвеска",
-      svg: `<svg viewBox="0 0 300 110"><line x1="40" y1="85" x2="260" y2="85" stroke="#475569" stroke-width="4"/><rect x="85" y="18" width="24" height="65" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="97" y="55" font-size="12" text-anchor="middle" fill="#1e40af" font-weight="bold">1</text><polygon points="130,82 210,82 185,55" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="175" y="76" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold">2</text><circle cx="235" cy="65" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="235" y="69" font-size="12" text-anchor="middle" fill="#1e40af" font-weight="bold">3</text></svg>`,
-      parts: [
-        { num: "1", name: "Амортизаторы передние / задние", desc: "KYB / Sachs / Оригинал" },
-        { num: "2", name: "Рычаги подвески / шаровые опоры", desc: "CTR / Lemforder / 555" },
-        { num: "3", name: "Ступичный подшипник / ступица", desc: "Koyo / NSK / SKF" },
-        { num: "4", name: "Стойки и втулки стабилизатора", desc: "Передние / задние" }
-      ]
-    },
-    "brakes": {
-      title: "Тормозная система",
-      svg: `<svg viewBox="0 0 300 110"><circle cx="130" cy="55" r="40" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><circle cx="130" cy="55" r="16" fill="#fff" stroke="#475569" stroke-width="2"/><text x="130" y="32" font-size="12" text-anchor="middle" fill="#1e40af" font-weight="bold">1</text><path d="M162,25 A40,40 0 0,1 162,85 L182,78 A52,52 0 0,0 182,32 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="195" y="59" font-size="12" text-anchor="middle" fill="#1e40af" font-weight="bold">2</text></svg>`,
-      parts: [
-        { num: "1", name: "Тормозные диски (передние / задние)", desc: "Brembo / TRW / ATE / Оригинал" },
-        { num: "2", name: "Тормозные колодки (передние / задние)", desc: "NIBK / Sangsin / TRW / Оригинал" },
-        { num: "3", name: "Ремкомплект суппорта + направляющие", desc: "Frenkit / Seinsa / Оригинал" }
-      ]
-    },
-    "cooling": {
-      title: "Охлаждение и отопление",
-      svg: `<svg viewBox="0 0 300 110"><rect x="75" y="18" width="110" height="74" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="130" y="59" font-size="13" text-anchor="middle" fill="#1e40af" font-weight="bold">1 Радиатор</text><circle cx="230" cy="55" r="22" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="230" y="59" font-size="12" text-anchor="middle" fill="#1e40af" font-weight="bold">2</text></svg>`,
-      parts: [
-        { num: "1", name: "Радиатор охлаждения двигателя", desc: "Nissens / Luzar / SAT / Оригинал" },
-        { num: "2", name: "Водяной насос (помпа) + термостат", desc: "Aisin / GMB / Dolz" },
-        { num: "3", name: "Радиатор печки салона", desc: "Подбор по кузову" }
-      ]
-    },
-    "electric": {
-      title: "Электрика и датчики",
-      svg: `<svg viewBox="0 0 300 110"><rect x="65" y="28" width="75" height="54" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="102" y="59" font-size="12" text-anchor="middle" fill="#1e40af" font-weight="bold">1 АКБ</text><circle cx="205" cy="55" r="24" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="205" y="59" font-size="12" text-anchor="middle" fill="#1e40af" font-weight="bold">2</text></svg>`,
-      parts: [
-        { num: "1", name: "Аккумулятор (АКБ)", desc: "Подбор по полярности и ёмкости" },
-        { num: "2", name: "Генератор / стартер / втягивающее", desc: "Новые и контрактные" },
-        { num: "3", name: "Катушки зажигания и датчики (АБС, кислорода)", desc: "Denso / Bosch / Оригинал" }
-      ]
-    },
-    "body": {
-      title: "Кузов, оптика, стёкла",
-      svg: `<svg viewBox="0 0 300 110"><path d="M50,75 L70,40 L190,35 L250,60 L255,75 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><rect x="232" y="56" width="22" height="12" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="243" y="65" font-size="10" text-anchor="middle" fill="#1e40af" font-weight="bold">1</text><rect x="45" y="62" width="35" height="16" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="62" y="74" font-size="10" text-anchor="middle" fill="#1e40af" font-weight="bold">2</text></svg>`,
-      parts: [
-        { num: "1", name: "Фары передние / фонари задние", desc: "Оригинал / Depo / TYC" },
-        { num: "2", name: "Бампер передний / задний + решётка", desc: "Новые и контрактные" },
-        { num: "3", name: "Капот / крылья / зеркала / лобовое стекло", desc: "Доставка по Абхазии" }
+      title: "Ходовая и кузов (VIN)",
+      svg: `<svg viewBox="0 0 300 100"><line x1="40" y1="80" x2="260" y2="80" stroke="#475569" stroke-width="4"/><rect x="85" y="18" width="24" height="60" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><polygon points="130,77 210,77 185,50" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><circle cx="235" cy="60" r="18" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/></svg>`,
+      extraParts: [
+        { name: "Амортизаторы передние / задние", desc: "KYB / Sachs / Оригинал — расчёт по VIN", base: 0 },
+        { name: "Рычаги подвески / шаровые / сайлентблоки", desc: "CTR / Lemforder / 555 — расчёт по VIN", base: 0 },
+        { name: "Ступичный подшипник / стойки стабилизатора", desc: "Koyo / NSK / SKF — расчёт по VIN", base: 0 },
+        { name: "Кузовные детали, оптика, радиаторы, АКБ", desc: "Новые и контрактные под заказ", base: 0 }
       ]
     }
   };
@@ -264,28 +371,64 @@
     ).join("");
   }
 
+  function renderPartCard(item) {
+    const finalPrice = calcPrice(item.base);
+    const subText = item.code ? `Артикул: ${item.code} • ${item.sub || ""}` : (item.desc || "");
+    const safeName = item.name.replace(/'/g, "\\'");
+    return `
+      <div class="part-item">
+        <div class="part-info">
+          <div class="part-name">${item.name}</div>
+          <div class="part-sub">${subText}</div>
+          <div class="part-price">${formatRub(finalPrice)}</div>
+        </div>
+        <button class="add-btn" onclick="addToCart('${safeName}', ${finalPrice})">+ В заявку</button>
+      </div>
+    `;
+  }
+
   function selectNode(key) {
     document.querySelectorAll(".node-btn").forEach(b => b.classList.remove("active"));
     const activeBtn = document.getElementById("btn-" + key);
     if (activeBtn) activeBtn.classList.add("active");
     const node = nodesData[key];
     document.getElementById("catalog-card").style.display = "block";
-    document.getElementById("node-title").textContent = "Схема: " + node.title;
+    document.getElementById("node-title").textContent = node.title;
     document.getElementById("schema-box").innerHTML = node.svg;
-    document.getElementById("parts-list").innerHTML = node.parts.map(p => `
-      <div class="part-item">
-        <div class="part-info">
-          <div class="part-name"><span class="part-num">${p.num}</span> ${p.name}</div>
-          <div class="part-sub">${p.desc}</div>
-        </div>
-        <button class="add-btn" onclick="addToCart('${p.name.replace(/'/g, "\\'")}')">+ В заявку</button>
-      </div>
-    `).join("");
+
+    let items = [];
+    if (node.usePriceCat) {
+      items = priceCatalog.filter(p => p.cat === node.usePriceCat);
+    }
+    if (node.extraParts) {
+      items = items.concat(node.extraParts);
+    }
+    document.getElementById("parts-list").innerHTML = items.map(renderPartCard).join("");
+    document.getElementById("catalog-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  function addToCart(name) {
-    cart.push(name);
-    updateCartCount();
+  function searchPrice() {
+    const q = document.getElementById("price-search").value.trim().toLowerCase();
+    const box = document.getElementById("search-results");
+    if (q.length < 2) {
+      box.innerHTML = "";
+      return;
+    }
+    const found = priceCatalog.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      p.code.toLowerCase().includes(q) ||
+      p.sub.toLowerCase().includes(q)
+    );
+    if (found.length === 0) {
+      box.innerHTML = `<div class="sub-hint" style="margin-top:6px;">Ничего не найдено. Добавьте нужную деталь в поле ниже или отправьте VIN.</div>`;
+      return;
+    }
+    box.innerHTML = found.slice(0, 15).map(renderPartCard).join("");
+  }
+
+  function addToCart(name, price) {
+    cart.push({ name: name, price: price || 0 });
+    updateCartUI();
     if (window.Telegram && Telegram.WebApp && Telegram.WebApp.HapticFeedback) {
       Telegram.WebApp.HapticFeedback.impactOccurred("light");
     }
@@ -295,21 +438,29 @@
     const input = document.getElementById("custom-part");
     const val = input.value.trim();
     if (!val) return alert("Напишите название детали");
-    cart.push(val);
+    cart.push({ name: val, price: 0 });
     input.value = "";
-    updateCartCount();
+    updateCartUI();
   }
 
-  function updateCartCount() {
+  function getTotalSum() {
+    return cart.reduce((acc, item) => acc + (item.price || 0), 0);
+  }
+
+  function updateCartUI() {
     document.getElementById("cart-count").textContent = cart.length + " позиций";
+    const total = getTotalSum();
+    document.getElementById("cart-total").textContent = total > 0 ? total.toLocaleString("ru-RU") + " ₽" : "Расчёт по VIN";
   }
 
   function openCart() {
-    if (cart.length === 0) return alert("Добавьте хотя бы одну деталь в заявку");
+    if (cart.length === 0) return alert("Добавьте хотя бы одну позицию в заявку");
+    const total = getTotalSum();
+    document.getElementById("modal-total").textContent = total > 0 ? total.toLocaleString("ru-RU") + " ₽" : "по запросу";
     const itemsDiv = document.getElementById("cart-items");
     itemsDiv.innerHTML = cart.map((item, idx) => `
       <div class="cart-row">
-        <span>${idx + 1}. ${item}</span>
+        <span>${idx + 1}. ${item.name} — <b>${item.price > 0 ? item.price.toLocaleString("ru-RU") + " ₽" : "по VIN"}</b></span>
         <button class="del-btn" onclick="removeItem(${idx})">Удалить</button>
       </div>
     `).join("");
@@ -322,7 +473,7 @@
 
   function removeItem(idx) {
     cart.splice(idx, 1);
-    updateCartCount();
+    updateCartUI();
     if (cart.length === 0) closeCart();
     else openCart();
   }
@@ -355,6 +506,7 @@
     const city = document.getElementById("city").value;
     const phone = document.getElementById("phone").value.trim() || "Не указан";
     const tier = document.getElementById("tier").value;
+    const total = getTotalSum();
 
     const text = [
       "🚗 НОВАЯ ЗАЯВКА — APSNY MOTORS",
@@ -364,8 +516,10 @@
       `Телефон: ${phone}`,
       `Вариант: ${tier}`,
       "",
-      "Нужные запчасти:",
-      ...cart.map((item, i) => `${i + 1}. ${item}`)
+      "Выбранные позиции:",
+      ...cart.map((item, i) => `${i + 1}. ${item.name} (${item.price > 0 ? item.price.toLocaleString("ru-RU") + " ₽" : "расчёт по VIN"})`),
+      "",
+      total > 0 ? `Итого по прайсу: ${total.toLocaleString("ru-RU")} ₽` : "Итого: расчёт по VIN"
     ].join("\n");
 
     openTelegramChat(text);
@@ -373,10 +527,6 @@
 
   updateModels();
   renderNodes();
-  if (window.Telegram && Telegram.WebApp) {
-    Telegram.WebApp.ready();
-    Telegram.WebApp.expand();
-  }
 </script>
 </body>
 </html>
