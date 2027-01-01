@@ -229,7 +229,7 @@ function calcPrice(basePrice, name, cat) {
     return Math.round(basePrice + 1000);
   }
   if (basePrice < 1500) return Math.round(basePrice + 1300);
-  if (basePrice < 2000) return Math.round(basePrice + 1200);
+  if (basePrice <= 3000) return Math.round(basePrice + 1500);
   if (basePrice < 3500) return Math.round(basePrice + 1700);
   if (basePrice < 5000) return Math.round(basePrice + 2000);
   if (basePrice < 10000) return Math.round(basePrice + 3000);
@@ -359,7 +359,7 @@ function sendVinOrder() {
   const phone = document.getElementById("vinPhone").value.trim();
   if (!car || !parts) { alert("Укажите автомобиль и нужные запчасти"); return; }
   const msg = "Запрос по VIN (APSNY MOTORS):\nАвто: " + car + "\nVIN/Frame: " + (vin || "не указан") + "\nЗапчасти: " + parts + "\nКонтакт: " + (phone || "не указан");
-  window.open("https://t.me" + encodeURIComponent(msg), "_blank");
+  window.open("https://t.me" + "apsny_motors_manager?text=" + encodeURIComponent(msg), "_blank");
 }
 
 function checkoutCart() {
@@ -368,7 +368,7 @@ function checkoutCart() {
   const lines = cart.map((i, idx) => (idx + 1) + ". " + i.name + " (" + i.code + ") — " + i.qty + " шт. × " + i.price + " ₽");
   const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
   const msg = "Новый заказ APSNY MOTORS:\n" + lines.join("\n") + "\n\nИтого: " + totalSum + " ₽\nКонтакт/Адрес: " + (phone || "не указан");
-  window.open("https://t.me" + encodeURIComponent(msg), "_blank");
+  window.open("https://t.me" + "apsny_motors_manager?text=" + encodeURIComponent(msg), "_blank");
 }
 
 renderCatalog();
