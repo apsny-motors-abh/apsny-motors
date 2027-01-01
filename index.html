@@ -3,272 +3,254 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>apsny_motors — Каталог узлов и запчастей</title>
-  <script src="https://telegram.org"></script>
+  <title>APSNY MOTORS — Автозапчасти в Абхазии</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #151f32;
-      --accent: #10b981;
-      --accent-dark: #065f46;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #26334d;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1c1e21;
+      --muted: #65676b;
+      --blue: #007aff;
+      --blue-dark: #005ecb;
+      --border: #dce1e7;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 95px; }
-    header {
-      background: linear-gradient(135deg, #064e3b 0%, #0b1120 100%);
-      padding: 13px 16px;
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
       display: flex;
-      align-items: center;
-      gap: 12px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      flex-direction: column;
     }
-    header img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #064e3b; }
-    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.4px; }
-    .brand-sub { font-size: 11px; color: #a7f3d0; }
-    .tabs {
-      display: flex;
-      background: var(--card);
-      margin: 12px 14px;
-      border-radius: 12px;
-      padding: 4px;
-      border: 1px solid var(--border);
-    }
-    .tab-btn {
+
+    .welcome-screen {
       flex: 1;
-      padding: 9px 4px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .badge {
+      background: #e5f1ff;
+      color: var(--blue);
       font-weight: 700;
-      border-radius: 9px;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .welcome-screen h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.5px;
+    }
+
+    .welcome-screen p {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 310px;
+      margin-bottom: 28px;
+    }
+
+    .btn-blue {
+      width: 100%;
+      max-width: 340px;
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 18px 24px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 122, 255, 0.3);
+      transition: transform 0.1s ease, background 0.2s ease;
+    }
+
+    .btn-blue:active {
+      transform: scale(0.98);
+      background: var(--blue-dark);
+    }
+
+    .shop-screen {
+      display: none;
+      padding: 16px;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .header h2 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .back-link {
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 600;
+      background: none;
+      border: none;
       cursor: pointer;
     }
-    .tab-btn.active { background: var(--accent); color: #fff; }
-    .container { padding: 0 14px; }
-    .section { display: none; }
-    .section.active { display: block; }
+
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      margin-bottom: 14px;
     }
-    .step-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
-    .step-badge { background: var(--accent); color: #fff; font-size: 11px; padding: 2px 7px; border-radius: 8px; }
-    .grid-brands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .grid-nodes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .chip-btn {
-      background: #0b1120;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 6px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      text-align: center;
-      cursor: pointer;
-    }
-    .chip-btn.selected {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: var(--accent);
-      color: #6ee7b7;
-    }
-    .wheel-row { display: flex; gap: 8px; margin-top: 8px; }
-    .wheel-btn {
-      flex: 1;
-      padding: 9px;
-      background: #0b1120;
-      border: 1px solid var(--border);
+
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
       color: var(--muted);
-      border-radius: 9px;
-      font-size: 12px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .wheel-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .wheel-btn {
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
+      color: var(--text);
     }
-    .wheel-btn.selected { border-color: var(--accent); color: #fff; background: var(--accent-dark); }
+
+    .wheel-btn.active {
+      border-color: var(--blue);
+      background: #eef6ff;
+      color: var(--blue);
+    }
+
     input, select, textarea {
       width: 100%;
-      background: #0b1120;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      margin-top: 8px;
-      outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    .schema-box {
-      background: #070c17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-    .schema-caption { font-size: 11px; color: #6ee7b7; margin-top: 6px; font-weight: 600; }
-    .part-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      background: #0b1120;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 7px;
-      cursor: pointer;
-    }
-    .part-row.added { border-color: var(--accent); background: rgba(16, 185, 129, 0.12); }
-    .part-num {
-      display: inline-block;
-      min-width: 24px;
-      height: 24px;
-      line-height: 24px;
-      text-align: center;
-      background: #1e293b;
-      color: #6ee7b7;
-      border: 1px solid var(--accent);
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      margin-right: 8px;
-    }
-    .part-row.added .part-num { background: var(--accent); color: #fff; }
-    .part-name { font-size: 13px; font-weight: 600; }
-    .part-sub { font-size: 11px; color: var(--muted); margin-top: 2px; margin-left: 32px; }
-    .pick-btn {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .part-row.added .pick-btn { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .primary-btn {
-      width: 100%;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 14px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 12px;
+      margin-bottom: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
     }
-    .floating-cart {
-      position: fixed;
-      bottom: 14px;
-      left: 14px;
-      right: 14px;
-      background: var(--accent);
-      color: #fff;
-      padding: 14px 16px;
-      border-radius: 14px;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 14px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-      cursor: pointer;
-      z-index: 60;
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
     }
-    .cart-item {
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .quick-tags {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
     }
-    .del-btn {
-      background: rgba(239, 68, 68, 0.2);
-      color: #fca5a5;
+
+    .tag {
+      background: #f0f2f5;
       border: none;
-      padding: 5px 9px;
       border-radius: 8px;
-      font-size: 11px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: var(--text);
       cursor: pointer;
     }
-    .label-small { font-size: 12px; color: var(--muted); margin-top: 10px; display: block; }
+
+    .tag:active {
+      background: #dce1e7;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 122, 255, 0.25);
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <img src="logo.png" alt="AM" onerror="this.style.display='none'">
-  <div>
-    <div class="brand-title">apsny_motors</div>
-    <div class="brand-sub">Каталог по узлам и схемам • Абхазия</div>
-  </div>
-</header>
-
-<div class="tabs">
-  <button class="tab-btn active" onclick="switchTab('catalog', this)">1. Схемы и узлы</button>
-  <button class="tab-btn" onclick="switchTab('vin', this)">2. Запрос по VIN</button>
-  <button class="tab-btn" onclick="switchTab('cart', this)">Заказ (<span id="cartCountTab">0</span>)</button>
-</div>
-
-<div class="container">
-
-  <div id="tab-catalog" class="section active">
-    <div class="card">
-      <div class="step-title"><span class="step-badge">Шаг 1</span> Автомобиль и расположение руля</div>
-      <div class="grid-brands" id="brandGrid"></div>
-      <div class="wheel-row">
-        <button class="wheel-btn selected" id="wheelLeft" onclick="setWheel('Левый руль')">Левый руль (Европа/США)</button>
-        <button class="wheel-btn" id="wheelRight" onclick="setWheel('Правый руль (Япония)')">Правый руль (Япония)</button>
-      </div>
-      <input type="text" id="modelInput" placeholder="Модель, год, кузов (напр. Lexus IS 250 / Camry XV50)" />
-    </div>
-
-    <div class="card">
-      <div class="step-title"><span class="step-badge">Шаг 2</span> Выберите узел на схеме</div>
-      <div class="grid-nodes" id="nodeGrid"></div>
-    </div>
-
-    <div class="card">
-      <div class="step-title"><span class="step-badge">Шаг 3</span> Схема узла и позиции деталей</div>
-      <div class="schema-box" id="schemaVisual"></div>
-      <div id="partsList"></div>
-
-      <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:10px;">
-        <div style="font-size:12px; color:var(--muted);">Нужна другая деталь из этого узла? Впишите:</div>
-        <div style="display:flex; gap:8px; margin-top:6px;">
-          <input type="text" id="customPartInput" placeholder="Название детали..." style="margin-top:0;" />
-          <button class="pick-btn" onclick="addCustomPart()" style="background:var(--accent); color:#fff; padding:0 14px;">+ Добавить</button>
-        </div>
-      </div>
-    </div>
+  <div class="welcome-screen" id="welcomeScreen">
+    <div class="badge">АБХАЗИЯ • В НАЛИЧИИ И ПОД ЗАКАЗ</div>
+    <h1>APSNY MOTORS</h1>
+    <p>Подбор автозапчастей для автомобилей с правым и левым рулём. Узнайте цену и наличие за 5 минут.</p>
+    <button class="btn-blue" onclick="openShop()">ОТКРЫТЬ МАГАЗИН</button>
   </div>
 
-  <div id="tab-vin" class="section">
+  <div class="shop-screen" id="shopScreen">
+    <div class="header">
+      <h2>Подбор запчастей</h2>
+      <button class="back-link" onclick="closeShop()">← Назад</button>
+    </div>
+
     <div class="card">
-      <div class="step-title">Подбор по VIN или номеру кузова (Frame)</div>
-      <span class="label-small">Марка и модель автомобиля *</span>
-      <input type="text" id="vinCar" placeholder="Например: Mitsubishi L200 / Honda Stepwgn RG1" />
+      <span class="label">1. Расположение руля</span>
+      <div class="wheel-switch">
+        <button type="button" class="wheel-btn active" id="btnRight" onclick="setWheel('Правый руль (Япония)')">🇯🇵 Правый руль</button>
+        <button type="button" class="wheel-btn" id="btnLeft" onclick="setWheel('Левый руль')">🌍 Левый руль</button>
+      </div>
 
-      <span class="label-small">VIN-код или номер кузова (для правого руля)</span>
-      <input type="text" id="vinCode" placeholder="Например: MMBJRKB407D016488 или RG1-1023456" />
+      <span class="label">2. Автомобиль</span>
+      <input type="text" id="carModel" placeholder="Марка, модель и год (напр. Toyota Camry 2015)" />
+      <input type="text" id="vinCode" placeholder="VIN или номер кузова / Frame (если есть)" />
 
-      <span class="label-small">Какие детали нужны *</span>
-      <textarea id="vinParts" rows="4" placeholder="Опишите детали своими словами или впишите артикулы..."></textarea>
+      <span class="label">3. Какие запчасти нужны?</span>
+      <div class="quick-tags">
+        <button type="button" class="tag" onclick="addPart('Масло и фильтры (ТО)')">+ Масло/Фильтры</button>
+        <button type="button" class="tag" onclick="addPart('Тормозные колодки')">+ Колодки</button>
+        <button type="button" class="tag" onclick="addPart('Ходовая часть')">+ Ходовая</button>
+        <button type="button" class="tag" onclick="addPart('Свечи / Катушки')">+ Свечи</button>
+        <button type="button" class="tag" onclick="addPart('Кузов / Оптика')">+ Кузов/Фары</button>
+      </div>
+      <textarea id="partsList" placeholder="Напишите список деталей своими словами..."></textarea>
 
-      <span class="label-small">Город в Абхазии</span>
-      <select id="vinCity">
+      <span class="label">4. Город доставки в Абхазии</span>
+      <select id="city">
         <option value="Сухум">Сухум</option>
         <option value="Гагра">Гагра</option>
         <option value="Гудаута">Гудаута</option>
@@ -276,345 +258,64 @@
         <option value="Очамчыра">Очамчыра</option>
         <option value="Ткуарчал">Ткуарчал</option>
         <option value="Гал">Гал</option>
+        <option value="Пицунда">Пицунда</option>
       </select>
 
-      <button class="primary-btn" onclick="sendVinOrder()">Отправить запрос на расчёт</button>
+      <button class="btn-submit" onclick="sendOrder()">УЗНАТЬ ЦЕНУ В TELEGRAM</button>
     </div>
   </div>
 
-  <div id="tab-cart" class="section">
-    <div class="card">
-      <div class="step-title">Выбранные позиции по схемам</div>
-      <div id="cartItemsContainer">
-        <div style="font-size:12px; color:var(--muted);">Список пуст. Выберите детали на схеме узла.</div>
-      </div>
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
 
-      <span class="label-small">Автомобиль и VIN / Номер кузова *</span>
-      <input type="text" id="cartCarSummary" placeholder="Укажите авто и VIN для точного расчёта цены" />
+    let selectedWheel = 'Правый руль (Япония)';
 
-      <span class="label-small">Какие бренды посчитать?</span>
-      <select id="cartQuality">
-        <option value="Посчитать оригинал и хороший аналог">Посчитать оригинал и хороший аналог</option>
-        <option value="Только оригинал (OEM)">Только оригинал (OEM)</option>
-        <option value="Качественный аналог">Качественный аналог</option>
-      </select>
-
-      <span class="label-small">Город получения в Абхазии</span>
-      <select id="cartCity">
-        <option value="Сухум">Сухум</option>
-        <option value="Гагра">Гагра</option>
-        <option value="Гудаута">Гудаута</option>
-        <option value="Новый Афон">Новый Афон</option>
-        <option value="Очамчыра">Очамчыра</option>
-        <option value="Ткуарчал">Ткуарчал</option>
-        <option value="Гал">Гал</option>
-      </select>
-
-      <button class="primary-btn" onclick="sendCartOrder()">Узнать точные цены в Telegram</button>
-    </div>
-  </div>
-
-</div>
-
-<div class="floating-cart" id="floatingCart" onclick="switchTab('cart', document.querySelectorAll('.tab-btn')[2])">
-  <span>Выбрано по схемам: <span id="floatCount">0</span> шт.</span>
-  <span>Отправить на расчёт →</span>
-</div>
-
-<script>
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) { tg.expand(); }
-
-  const brands = ["Toyota", "Lexus", "Mercedes-Benz", "BMW", "Honda", "Nissan", "Mitsubishi", "Volkswagen", "Hyundai / Kia", "ВАЗ / УАЗ", "Другая марка"];
-
-  const schemasData = {
-    "Передняя подвеска": {
-      caption: "Схема: Стойка, рычаг, ступица и стабилизатор (Передняя ось)",
-      svg: `<svg width="100%" height="125" viewBox="0 0 320 125">
-        <rect x="35" y="15" width="32" height="65" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <path d="M40 28 L62 36 L40 44 L62 52 L40 60" stroke="#6ee7b7" stroke-width="2" fill="none"/>
-        <circle cx="51" cy="12" r="9" fill="#10b981"/><text x="51" y="16" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
-        <circle cx="80" cy="45" r="9" fill="#10b981"/><text x="80" y="49" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
-        <line x1="67" y1="75" x2="155" y2="75" stroke="#94a3b8" stroke-width="4"/>
-        <circle cx="115" cy="62" r="9" fill="#10b981"/><text x="115" y="66" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
-        <path d="M55 95 L145 108 L185 88 Z" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="62" cy="95" r="9" fill="#10b981"/><text x="62" y="99" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
-        <circle cx="135" cy="105" r="9" fill="#10b981"/><text x="135" y="109" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
-        <circle cx="245" cy="65" r="28" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="245" cy="65" r="10" fill="#0b1120" stroke="#6ee7b7" stroke-width="2"/>
-        <circle cx="245" cy="30" r="9" fill="#10b981"/><text x="245" y="34" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
-        <line x1="185" y1="65" x2="217" y2="65" stroke="#6ee7b7" stroke-width="4"/>
-        <circle cx="195" cy="48" r="9" fill="#10b981"/><text x="195" y="52" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
-      </svg>`,
-      parts: [
-        { num: "1", name: "Опора амортизатора + опорный подшипник", sub: "Верхнее крепление стойки (Лев / Прав)" },
-        { num: "2", name: "Амортизатор передний + Пружина + Пыльник/отбойник", sub: "Передняя стойка в сборе или по отдельности" },
-        { num: "3", name: "Стойка стабилизатора + Втулки стабилизатора", sub: "Передний стабилизатор поперечной устойчивости" },
-        { num: "4", name: "Шаровая опора (нижняя / верхняя)", sub: "Крепление кулака к рычагу" },
-        { num: "5", name: "Рычаг передней подвески / Сайлентблоки рычага", sub: "Передний и задний сайлентблоки" },
-        { num: "6", name: "Подшипник ступицы / Ступица передняя в сборе", sub: "С магнитным кольцом ABS" },
-        { num: "7", name: "Привод в сборе / ШРУС наружный и внутренний + пыльники", sub: "Граната колеса" }
-      ]
-    },
-    "Рулевое управление": {
-      caption: "Схема: Рулевая рейка, тяги, наконечники и насос ГУР / ЭУР",
-      svg: `<svg width="100%" height="115" viewBox="0 0 320 115">
-        <rect x="95" y="50" width="130" height="18" rx="5" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="160" cy="42" r="9" fill="#10b981"/><text x="160" y="46" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
-        <line x1="50" y1="59" x2="95" y2="59" stroke="#6ee7b7" stroke-width="3"/>
-        <line x1="225" y1="59" x2="270" y2="59" stroke="#6ee7b7" stroke-width="3"/>
-        <circle cx="82" cy="44" r="9" fill="#10b981"/><text x="82" y="48" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
-        <circle cx="42" cy="59" r="10" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="42" cy="38" r="9" fill="#10b981"/><text x="42" y="42" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
-        <line x1="145" y1="50" x2="120" y2="18" stroke="#94a3b8" stroke-width="4"/>
-        <circle cx="115" cy="18" r="9" fill="#10b981"/><text x="115" y="22" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
-      </svg>`,
-      parts: [
-        { num: "1", name: "Рулевая рейка в сборе / Ремкомплект сальников рейки", sub: "Гидравлическая или электрическая (ЭУР)" },
-        { num: "2", name: "Тяга рулевая (левая / правая) + Пыльник рейки", sub: "Внутренний шарнир" },
-        { num: "3", name: "Наконечник рулевой тяги (левый / правый)", sub: "Наружный шарнир" },
-        { num: "4", name: "Карданчик рулевого вала / Насос ГУР / Шланг высокого давления", sub: "Рулевая колонка и гидроусилитель" }
-      ]
-    },
-    "Тормозная система": {
-      caption: "Схема: Тормозной диск, суппорт, колодки и шланги",
-      svg: `<svg width="100%" height="120" viewBox="0 0 320 120">
-        <circle cx="135" cy="62" r="42" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="135" cy="62" r="18" fill="#0b1120" stroke="#6ee7b7" stroke-width="2"/>
-        <circle cx="135" cy="25" r="9" fill="#10b981"/><text x="135" y="29" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
-        <path d="M165 35 L205 35 L205 88 L165 88 Z" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="185" cy="25" r="9" fill="#10b981"/><text x="185" y="29" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
-        <circle cx="185" cy="62" r="9" fill="#10b981"/><text x="185" y="66" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
-        <path d="M205 55 Q245 55 265 25" stroke="#6ee7b7" stroke-width="3" fill="none"/>
-        <circle cx="255" cy="45" r="9" fill="#10b981"/><text x="255" y="49" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
-      </svg>`,
-      parts: [
-        { num: "1", name: "Диск тормозной (Передний / Задний) или Барабан", sub: "Вентилируемый / Обычный" },
-        { num: "2", name: "Колодки тормозные (Передние / Задние / Ручника)", sub: "Комплект на ось" },
-        { num: "3", name: "Суппорт тормозной / Ремкомплект (поршень, пыльники, направляющие)", sub: "Обслуживание тормозного механизма" },
-        { num: "4", name: "Шланг тормозной / Трос ручного тормоза / Главный цилиндр", sub: "Гидравлика и привод стояночного тормоза" }
-      ]
-    },
-    "Двигатель и ГРМ": {
-      caption: "Схема: Головка блока, привод ГРМ, помпа и система зажигания",
-      svg: `<svg width="100%" height="120" viewBox="0 0 320 120">
-        <rect x="75" y="22" width="110" height="76" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="105" cy="45" r="14" fill="#0b1120" stroke="#6ee7b7" stroke-width="2"/>
-        <circle cx="155" cy="45" r="14" fill="#0b1120" stroke="#6ee7b7" stroke-width="2"/>
-        <circle cx="130" cy="80" r="11" fill="#0b1120" stroke="#6ee7b7" stroke-width="2"/>
-        <circle cx="62" cy="45" r="9" fill="#10b981"/><text x="62" y="49" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
-        <circle cx="130" cy="16" r="9" fill="#10b981"/><text x="130" y="20" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
-        <circle cx="202" cy="45" r="9" fill="#10b981"/><text x="202" y="49" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
-        <circle cx="202" cy="82" r="9" fill="#10b981"/><text x="202" y="86" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
-      </svg>`,
-      parts: [
-        { num: "1", name: "Комплект цепи ГРМ или Ремня ГРМ + Ролики и натяжитель", sub: "Газораспределительный механизм" },
-        { num: "2", name: "Прокладка клапанной крышки / Прокладка ГБЦ / Сальники", sub: "Уплотнения двигателя" },
-        { num: "3", name: "Катушка зажигания + Свечи зажигания + Бронепровода", sub: "Система зажигания" },
-        { num: "4", name: "Помпа водяная / Приводной ремень + Ролик натяжителя", sub: "Навесное оборудование ДВС" }
-      ]
-    },
-    "ТО и фильтры": {
-      caption: "Схема: Плановое техническое обслуживание (Масла и фильтры)",
-      svg: `<svg width="100%" height="110" viewBox="0 0 320 110">
-        <rect x="45" y="25" width="44" height="60" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="67" cy="18" r="9" fill="#10b981"/><text x="67" y="22" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
-        <rect x="115" y="32" width="40" height="53" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="135" cy="22" r="9" fill="#10b981"/><text x="135" y="26" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
-        <rect x="180" y="32" width="46" height="53" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="203" cy="22" r="9" fill="#10b981"/><text x="203" y="26" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
-        <rect x="248" y="32" width="40" height="53" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="268" cy="22" r="9" fill="#10b981"/><text x="268" y="26" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
-      </svg>`,
-      parts: [
-        { num: "1", name: "Масло моторное (подбор по допуску ДВС) + Сливная пробка/шайба", sub: "Синтетика 0W-20 / 5W-30 / 5W-40" },
-        { num: "2", name: "Фильтр масляный двигателя", sub: "Оригинал / Vic / Mann / Mahle" },
-        { num: "3", name: "Фильтр воздушный + Фильтр салонный (угольный)", sub: "Комплект воздушных фильтров" },
-        { num: "4", name: "Фильтр топливный + Масло и фильтр АКПП / Вариатора", sub: "Обслуживание трансмиссии и топливной системы" }
-      ]
-    },
-    "Охлаждение и кузов": {
-      caption: "Схема: Радиаторы, бампер, фары и кузовные элементы",
-      svg: `<svg width="100%" height="115" viewBox="0 0 320 115">
-        <rect x="85" y="20" width="150" height="55" rx="6" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="160" cy="14" r="9" fill="#10b981"/><text x="160" y="18" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
-        <rect x="35" y="30" width="40" height="30" rx="5" fill="#064e3b" stroke="#6ee7b7" stroke-width="2"/>
-        <rect x="245" y="30" width="40" height="30" rx="5" fill="#064e3b" stroke="#6ee7b7" stroke-width="2"/>
-        <circle cx="55" cy="22" r="9" fill="#10b981"/><text x="55" y="26" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
-        <rect x="45" y="82" width="230" height="22" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="2"/>
-        <circle cx="160" cy="93" r="9" fill="#10b981"/><text x="160" y="97" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
-      </svg>`,
-      parts: [
-        { num: "1", name: "Радиатор охлаждения ДВС / Радиатор кондиционера / Термостат", sub: "Система охлаждения и климата" },
-        { num: "2", name: "Фара передняя / Фонарь задний / Противотуманная фара (ПТФ)", sub: "Оптика для левого или правого руля" },
-        { num: "3", name: "Бампер передний/задний + Решетка радиатора + Подкрылок + Крыло", sub: "Кузовные детали и пластик" }
-      ]
+    function openShop() {
+      document.getElementById('welcomeScreen').style.display = 'none';
+      document.getElementById('shopScreen').style.display = 'block';
     }
-  };
 
-  let selectedBrand = "Toyota";
-  let selectedWheel = "Левый руль";
-  let selectedNode = "Передняя подвеска";
-  let cart = [];
-
-  function renderBrands() {
-    document.getElementById("brandGrid").innerHTML = brands.map(b => `
-      <div class="chip-btn ${b === selectedBrand ? 'selected' : ''}" onclick="selectBrand('${b}')">${b}</div>
-    `).join("");
-  }
-
-  function selectBrand(b) {
-    selectedBrand = b;
-    renderBrands();
-    updateCarSummary();
-  }
-
-  function setWheel(w) {
-    selectedWheel = w;
-    document.getElementById("wheelLeft").classList.toggle("selected", w === "Левый руль");
-    document.getElementById("wheelRight").classList.toggle("selected", w !== "Левый руль");
-    updateCarSummary();
-  }
-
-  function renderNodes() {
-    document.getElementById("nodeGrid").innerHTML = Object.keys(schemasData).map(n => `
-      <div class="chip-btn ${n === selectedNode ? 'selected' : ''}" onclick="selectNode('${n}')">${n}</div>
-    `).join("");
-  }
-
-  function selectNode(n) {
-    selectedNode = n;
-    renderNodes();
-    renderSchemaAndParts();
-  }
-
-  function renderSchemaAndParts() {
-    const nodeObj = schemasData[selectedNode];
-    document.getElementById("schemaVisual").innerHTML = `
-      ${nodeObj.svg}
-      <div class="schema-caption">${nodeObj.caption}</div>
-    `;
-    document.getElementById("partsList").innerHTML = nodeObj.parts.map(p => {
-      const fullTitle = `[${selectedNode} • Поз. №${p.num}] ${p.name}`;
-      const inCart = cart.includes(fullTitle);
-      return `
-        <div class="part-row ${inCart ? 'added' : ''}" onclick="toggleCart('${fullTitle.replace(/'/g, "\\'")}')">
-          <div>
-            <div class="part-name"><span class="part-num">${p.num}</span>${p.name}</div>
-            <div class="part-sub">${p.sub}</div>
-          </div>
-          <button class="pick-btn">${inCart ? '✓ Выбрано' : '+ На схеме'}</button>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function toggleCart(title) {
-    const idx = cart.indexOf(title);
-    if (idx > -1) { cart.splice(idx, 1); } else { cart.push(title); }
-    updateCartUI();
-    renderSchemaAndParts();
-  }
-
-  function addCustomPart() {
-    const inp = document.getElementById("customPartInput");
-    const val = inp.value.trim();
-    if (!val) return;
-    const title = `[${selectedNode}] ${val}`;
-    if (!cart.includes(title)) cart.push(title);
-    inp.value = "";
-    updateCartUI();
-  }
-
-  function removeFromCart(idx) {
-    cart.splice(idx, 1);
-    updateCartUI();
-    renderSchemaAndParts();
-  }
-
-  function updateCarSummary() {
-    const mod = document.getElementById("modelInput").value.trim();
-    document.getElementById("cartCarSummary").value = `${selectedBrand} ${mod} (${selectedWheel})`.trim();
-  }
-
-  document.getElementById("modelInput").addEventListener("input", updateCarSummary);
-
-  function updateCartUI() {
-    document.getElementById("cartCountTab").innerText = cart.length;
-    document.getElementById("floatCount").innerText = cart.length;
-    document.getElementById("floatingCart").style.display = cart.length > 0 ? "flex" : "none";
-
-    const container = document.getElementById("cartItemsContainer");
-    if (cart.length === 0) {
-      container.innerHTML = '<div style="font-size:12px; color:var(--muted);">Список пуст. Выберите детали на схеме узла.</div>';
-      return;
+    function closeShop() {
+      document.getElementById('shopScreen').style.display = 'none';
+      document.getElementById('welcomeScreen').style.display = 'flex';
     }
-    container.innerHTML = cart.map((item, i) => `
-      <div class="cart-item">
-        <span><strong>${i + 1}.</strong> ${item}</span>
-        <button class="del-btn" onclick="removeFromCart(${i})">Убрать</button>
-      </div>
-    `).join("");
-  }
 
-  function switchTab(name, btn) {
-    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById("tab-" + name).classList.add("active");
-    if (btn) btn.classList.add("active");
-    if (name === "cart") updateCarSummary();
-  }
+    function setWheel(wheel) {
+      selectedWheel = wheel;
+      document.getElementById('btnRight').classList.toggle('active', wheel.includes('Правый'));
+      document.getElementById('btnLeft').classList.toggle('active', wheel.includes('Левый'));
+    }
 
-  function sendToTelegram(text) {
-    const user = "apsny_motors_manager";
-    const url = "https:" + "//t.me/" + user + "?text=" + encodeURIComponent(text);
-    if (tg && tg.openTelegramLink) {
+    function addPart(text) {
+      const area = document.getElementById('partsList');
+      area.value = area.value ? area.value + ', ' + text : text;
+    }
+
+    function sendOrder() {
+      const car = document.getElementById('carModel').value.trim();
+      const vin = document.getElementById('vinCode').value.trim();
+      const parts = document.getElementById('partsList').value.trim();
+      const city = document.getElementById('city').value;
+
+      if (!car || !parts) {
+        alert('Пожалуйста, укажите марку авто и нужные запчасти.');
+        return;
+      }
+
+      const message =
+        `🚗 Заявка APSNY MOTORS\n` +
+        `• Руль: ${selectedWheel}\n` +
+        `• Авто: ${car}\n` +
+        `• VIN/Кузов: ${vin || 'Не указан'}\n` +
+        `• Запчасти: ${parts}\n` +
+        `• Город: ${city}`;
+
+      const domain = 't.me';
+      const user = 'apsny_motors_manager';
+      const url = `https://${domain}/${user}?text=${encodeURIComponent(message)}`;
       tg.openTelegramLink(url);
-    } else {
-      window.open(url, "_blank");
     }
-  }
-
-  function sendCartOrder() {
-    if (cart.length === 0) {
-      alert("Выберите хотя бы одну позицию на схеме!");
-      return;
-    }
-    const car = document.getElementById("cartCarSummary").value.trim() || `${selectedBrand} (${selectedWheel})`;
-    const quality = document.getElementById("cartQuality").value;
-    const city = document.getElementById("cartCity").value;
-    const listText = cart.map((item, i) => `${i + 1}. ${item}`).join("\n");
-
-    const msg = `🛠 Заказ по схемам узлов (apsny_motors)\n\n` +
-                `Авто: ${car}\n` +
-                `Вариант: ${quality}\n` +
-                `Город: ${city}\n\n` +
-                `Выбранные детали:\n${listText}\n\n` +
-                `Подскажите, пожалуйста, точную стоимость и сроки доставки.`;
-    sendToTelegram(msg);
-  }
-
-  function sendVinOrder() {
-    const car = document.getElementById("vinCar").value.trim();
-    const vin = document.getElementById("vinCode").value.trim();
-    const parts = document.getElementById("vinParts").value.trim();
-    const city = document.getElementById("vinCity").value;
-    if (!car || !parts) {
-      alert("Пожалуйста, укажите марку авто и нужные запчасти.");
-      return;
-    }
-    const msg = `🔍 Подбор по VIN (apsny_motors)\n\n` +
-                `Авто: ${car}\n` +
-                `VIN/Кузов: ${vin || "Не указан"}\n` +
-                `Город: ${city}\n\n` +
-                `Нужно:\n${parts}`;
-    sendToTelegram(msg);
-  }
-
-  renderBrands();
-  renderNodes();
-  renderSchemaAndParts();
-  updateCarSummary();
-</script>
+  </script>
 </body>
 </html>
