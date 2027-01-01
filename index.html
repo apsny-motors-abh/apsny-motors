@@ -213,20 +213,19 @@
 <script>
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) { tg.ready(); tg.expand(); }
-
 function calcPrice(basePrice, name, cat) {
   const lower = name.toLowerCase();
-  const is1L = /(^|[^0-9.,])1\s*(л|кг)\b/i.test(lower);
+  const is1L = /(^|[^0-9.,])1(?:[.,]0+)?\s*(л|l|кг|kg)\b/i.test(lower);
 
+  if ((cat === "motor" || cat === "trans") && is1L) {
+    return Math.round(basePrice + 500);
+  }
   if (cat === "filters" || cat === "brake" || cat === "chem" || cat === "trans") {
     return Math.round(basePrice * 2);
   }
   if (cat === "anti") {
     if (is1L) return Math.round(basePrice * 2);
     return Math.round(basePrice + 1000);
-  }
-  if (is1L) {
-    return Math.round(basePrice + 500);
   }
   if (basePrice < 1500) return Math.round(basePrice + 1300);
   if (basePrice < 2000) return Math.round(basePrice + 1200);
@@ -374,5 +373,7 @@ function checkoutCart() {
 
 renderCatalog();
 </script>
+
+
 </body>
 </html>
