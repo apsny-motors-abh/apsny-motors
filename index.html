@@ -342,6 +342,96 @@ function getLocalPhoto(name, cat) {
   }
   return "";
 }
+function getLocalPhoto(name, cat) {
+  const n = name.toUpperCase();
+  const is5w30 = /5[-\s\/]?W?[-\s\/]?30/.test(n);
+  const is5w40 = /5[-\s\/]?W?[-\s\/]?40/.test(n);
+  const is10w40 = /10[-\s\/]?W?[-\s\/]?40/.test(n);
+  const is0w20 = /0[-\s\/]?W?[-\s\/]?20/.test(n);
+
+  if (cat === "anti") {
+    if (n.includes("FELIX") && (n.includes("GREEN") || n.includes("ЗЕЛЕН") || n.includes("G11"))) return "img/IMG_4053.png";
+    if (n.includes("RED") || n.includes("КРАСН") || n.includes("G12")) return "img/IMG_4055.png";
+    if (n.includes("GREEN") || n.includes("ЗЕЛЕН") || n.includes("G11")) return "img/IMG_4054.png";
+    return "";
+  }
+
+  if (cat !== "motor" && cat !== "trans") return "";
+
+  if (n.includes("TOTACHI")) {
+    if (cat === "trans" || n.includes("ATF") || n.includes("CVT") || n.includes("DCTF")) return "img/IMG_4048.webp";
+    if (is5w30) return "img/IMG_4015.webp";
+    if (is10w40) return "img/IMG_3982.webp";
+    return "img/IMG_3983.jpeg";
+  }
+  if (n.includes("ZIC")) {
+    if (is10w40 || n.includes("X5") || n.includes("X7")) return "img/IMG_4017.jpeg";
+    return "img/IMG_4016.png";
+  }
+  if (n.includes("SHELL")) {
+    if (is10w40 || n.includes("HX7")) return "img/IMG_4021.png";
+    if (is5w30) return "img/IMG_4018.jpeg";
+    return "img/IMG_4020.jpeg";
+  }
+  if (n.includes("IDEMITSU")) {
+    if (is5w30) return "img/IMG_4024.jpeg";
+    return "img/IMG_4023.jpeg";
+  }
+  if (n.includes("ENEOS")) return "img/IMG_4025.webp";
+  if (n.includes("FORD")) return "img/IMG_4026.jpeg";
+  if (n.includes("GM")) return "img/IMG_4027.jpeg";
+  if (n.includes("HYUNDAI")) return "img/IMG_4028.jpeg";
+  if (n.includes("NISSAN")) return "img/IMG_4029.jpeg";
+  if (n.includes("VAG")) return "img/IMG_4030.jpeg";
+  if (n.includes("MB ") || n.includes("MERCEDES")) return "img/IMG_4031.webp";
+  if (n.includes("BARDAHL")) return "img/IMG_4034.png";
+  if (n.includes("PETRONAS")) return "img/IMG_4037.jpeg";
+  if (n.includes("REPSOL")) return "img/IMG_4039.jpeg";
+  if (n.includes("ЛУКОЙЛ") || n.includes("LUKOIL")) {
+    if (is10w40 || n.includes("ЛЮКС") || n.includes("СУПЕР")) return "img/IMG_4042.jpeg";
+    if (is5w30) return "img/IMG_4040.png";
+    return "img/IMG_4041.png";
+  }
+  if (n.includes("GAZPROM") || n.includes("ГАЗПРОМ")) {
+    if (cat === "trans") return "img/IMG_4051.jpeg";
+    if (is10w40 || n.includes("SUPER")) return "img/IMG_4044.webp";
+    return "img/IMG_4043.jpeg";
+  }
+  if (n.includes("G-ENERGY")) return "img/IMG_4045.png";
+  if (n.includes("SINTEC")) {
+    if (is10w40 || n.includes("SUPER")) return "img/IMG_4047.jpeg";
+    return "img/IMG_4046.webp";
+  }
+  if (n.includes("MANNOL")) {
+    return is5w30 ? "img/IMG_4012.jpeg" : "img/IMG_3984.webp";
+  }
+  if (n.includes("KIXX")) {
+    return is10w40 ? "img/IMG_3986.jpeg" : "img/IMG_3985.jpeg";
+  }
+  if (n.includes("ROLF")) {
+    return is10w40 ? "img/IMG_3988.jpeg" : "img/IMG_3987.webp";
+  }
+  if (n.includes("ЛМ ") || n.includes("LIQUI")) {
+    return is10w40 ? "img/IMG_4011.jpeg" : "img/IMG_3989.webp";
+  }
+  if (n.includes("TOYOTA")) {
+    if (cat === "trans" || n.includes("CVT") || n.includes("WS")) return "img/IMG_4049.webp";
+    return is0w20 ? "img/IMG_3991.jpeg" : "img/IMG_3990.jpeg";
+  }
+  if (n.includes("MOTUL")) {
+    return is5w30 ? "img/IMG_4014.webp" : "img/IMG_3992.webp";
+  }
+  if (n.includes("TOTAL")) {
+    return is5w40 ? "img/IMG_3993.webp" : "img/IMG_3994.jpeg";
+  }
+  if (n.includes("ЭЛЬФ") || n.includes("ELF")) {
+    return is10w40 ? "img/IMG_3996.webp" : "img/IMG_3995.jpeg";
+  }
+  if (n.includes("TAKAYAMA")) {
+    return is5w40 ? "img/IMG_3998.png" : "img/IMG_3997.jpeg";
+  }
+  return "";
+}
 
 function getOilImage(name, cat) {
   const photoUrl = getLocalPhoto(name, cat);
