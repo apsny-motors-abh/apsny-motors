@@ -580,7 +580,25 @@ function checkoutCart() {
   window.open(TG_MANAGER + "?text=" + encodeURIComponent(msg), "_blank");
 }
 
-renderCatalog();
+renderCatalog();document.body.insertAdjacentHTML("beforeend",
+  '<div id="zoomBox" onclick="this.style.display=\'none\'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;flex-direction:column;padding:20px;">' +
+    '<div id="zoomInner" style="background:#fff;border-radius:16px;padding:14px;width:270px;height:310px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,0.6);"></div>' +
+    '<div id="zoomTitle" style="color:#fff;font-size:14px;font-weight:600;text-align:center;margin-top:12px;max-width:300px;"></div>' +
+    '<div style="color:#9ca3af;font-size:12px;margin-top:6px;">Нажмите в любое место, чтобы закрыть</div>' +
+  '</div>'
+);
+
+document.getElementById("catalogList").addEventListener("click", function(e) {
+  const pic = e.target.closest(".item-pic");
+  if (!pic) return;
+  const inner = document.getElementById("zoomInner");
+  inner.innerHTML = pic.innerHTML;
+  inner.style.background = pic.classList.contains("is-svg") ? "#111318" : "#ffffff";
+  const nameEl = pic.closest(".item").querySelector(".item-name");
+  document.getElementById("zoomTitle").textContent = nameEl ? nameEl.textContent : "";
+  document.getElementById("zoomBox").style.display = "flex";
+});
+
 </script>
 </body>
 </html>
