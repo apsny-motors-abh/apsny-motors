@@ -91,7 +91,7 @@
       align-items: center;
       gap: 10px;
     }
-    .item-img {
+    .item-svg {
       width: 54px;
       height: 64px;
       flex-shrink: 0;
@@ -99,8 +99,11 @@
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 3px;
-      object-fit: contain;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+    .item-svg svg { width: 100%; height: 100%; }
     .item-info { flex: 1; }
     .item-code { font-size: 11px; color: var(--muted); font-family: monospace; }
     .item-name { font-size: 14px; font-weight: 600; margin: 3px 0; line-height: 1.3; }
@@ -258,12 +261,15 @@ function getOilImage(name, cat) {
   if (n.includes("TOTACHI")) { brand = "TOTACHI"; color = "#c62828"; }
   else if (n.includes("ZIC X9")) { brand = "ZIC X9"; color = "#d4af37"; textColor = "#111111"; }
   else if (n.includes("ZIC")) { brand = "ZIC"; color = "#1565c0"; }
+  else if (n.includes("MANNOL")) { brand = "MANNOL"; color = "#1b5e20"; }
+  else if (n.includes("ВОЛГА")) { brand = "ВОЛГА"; color = "#0277bd"; }
+  else if (n.includes("FAVORIT")) { brand = "FAVORIT"; color = "#455a64"; }
   else if (n.includes("ENEOS")) { brand = "ENEOS"; color = "#ef6c00"; }
   else if (n.includes("FORD")) { brand = "FORD"; color = "#0d47a1"; }
   else if (n.includes("GM")) { brand = "GM"; color = "#1976d2"; }
   else if (n.includes("HYUNDAI")) { brand = "HYUNDAI"; color = "#283593"; }
   else if (n.includes("IDEMITSU")) { brand = "IDEMITSU"; color = "#90a4ae"; textColor = "#111111"; }
-  else if (n.startsWith("MB ") || n.includes("MERCEDES")) { brand = "MB"; color = "#263238"; }
+  else if (n.includes("MB ") || n.includes("MERCEDES")) { brand = "MB"; color = "#263238"; }
   else if (n.includes("MICKING")) { brand = "MICKING"; color = "#ad1457"; }
   else if (n.includes("MITSUBISHI")) { brand = "MITSUBISHI"; color = "#b71c1c"; }
   else if (n.includes("MOTUL")) { brand = "MOTUL"; color = "#d32f2f"; }
@@ -273,7 +279,7 @@ function getOilImage(name, cat) {
   else if (n.includes("TOYOTA")) { brand = "TOYOTA"; color = "#212121"; }
   else if (n.includes("VAG")) { brand = "VAG"; color = "#455a64"; }
   else if (n.includes("CASTROL")) { brand = "CASTROL"; color = "#2e7d32"; }
-  else if (n.startsWith("ЛМ ") || n.includes("LIQUI")) { brand = "LIQUI MOLY"; color = "#1565c0"; }
+  else if (n.includes("ЛМ ") || n.includes("LIQUI")) { brand = "LIQUI MOLY"; color = "#1565c0"; }
   else if (n.includes("ЛУКОЙЛ") || n.includes("LUKOIL")) { brand = "ЛУКОЙЛ"; color = "#d32f2f"; }
   else if (n.includes("MOBIL")) { brand = "MOBIL"; color = "#37474f"; }
   else if (n.includes("SHELL")) { brand = "SHELL"; color = "#fbc02d"; textColor = "#c62828"; }
@@ -283,24 +289,24 @@ function getOilImage(name, cat) {
   else if (cat === "brake") { brand = "DOT-4"; color = "#f57c00"; }
   else if (cat === "chem") { brand = "AUTO CHEM"; color = "#6a1b9a"; }
 
-  const viscMatch = n.match(/(\d+W[-\s]?\d+|ATF|CVT|WS|DOT\s?\d|G11|G12\+?)/);
+  const viscMatch = n.match(/(\d+W[-\s]?\d+|2T|ATF|CVT|WS|DOT\s?\d|G11|G12\+?)/);
   const visc = viscMatch ? viscMatch[0].replace(/\s+/, "-") : (cat === "filters" ? "OEM" : "PRO");
   const titleColor = color === "#fbc02d" ? "#c62828" : color;
-  const svgNs = "http://w3.org" + "2000/svg";
 
-  const svg =
-    '<svg xmlns="' + svgNs + '" viewBox="0 0 120 145">' +
-      '<rect x="44" y="8" width="22" height="12" rx="2" fill="#9ca3af"/>' +
-      '<path d="M28 20 h50 l16 20 v86 a9 9 0 0 1 -9 9 h-58 a9 9 0 0 1 -9 -9 v-86 z" fill="' + color + '"/>' +
-      '<rect x="68" y="28" width="12" height="25" rx="5" fill="#111318"/>' +
-      '<rect x="24" y="58" width="64" height="60" rx="5" fill="#ffffff" fill-opacity="0.96"/>' +
-      '<text x="56" y="77" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="' + titleColor + '" text-anchor="middle">' + brand + '</text>' +
-      '<rect x="29" y="84" width="54" height="20" rx="4" fill="' + color + '"/>' +
-      '<text x="56" y="98" font-family="Arial,sans-serif" font-weight="bold" font-size="11" fill="' + textColor + '" text-anchor="middle">' + visc + '</text>' +
-      '<text x="56" y="112" font-family="Arial,sans-serif" font-size="7" fill="#555555" text-anchor="middle">APSNY MOTORS</text>' +
-    '</svg>';
-
-  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  return (
+    '<div class="item-svg">' +
+      '<svg viewBox="0 0 120 145">' +
+        '<rect x="44" y="8" width="22" height="12" rx="2" fill="#9ca3af"/>' +
+        '<path d="M28 20 h50 l16 20 v86 a9 9 0 0 1 -9 9 h-58 a9 9 0 0 1 -9 -9 v-86 z" fill="' + color + '"/>' +
+        '<rect x="68" y="28" width="12" height="25" rx="5" fill="#111318"/>' +
+        '<rect x="24" y="58" width="64" height="60" rx="5" fill="#ffffff" fill-opacity="0.96"/>' +
+        '<text x="56" y="77" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="' + titleColor + '" text-anchor="middle">' + brand + '</text>' +
+        '<rect x="29" y="84" width="54" height="20" rx="4" fill="' + color + '"/>' +
+        '<text x="56" y="98" font-family="Arial,sans-serif" font-weight="bold" font-size="11" fill="' + textColor + '" text-anchor="middle">' + visc + '</text>' +
+        '<text x="56" y="112" font-family="Arial,sans-serif" font-size="7" fill="#555555" text-anchor="middle">APSNY MOTORS</text>' +
+      '</svg>' +
+    '</div>'
+  );
 }
 const CAT_ORDER = ["motor", "trans", "anti", "filters", "brake", "chem"];
 const CAT_LABELS = {
@@ -352,7 +358,7 @@ function renderCatalog() {
   document.getElementById("countInfo").textContent = "Найдено позиций: " + filtered.length + " (по брендам по алфавиту)";
   list.innerHTML = filtered.map(item =>
     '<div class="item">' +
-      '<img class="item-img" src="' + getOilImage(item.name, item.cat) + '" alt="' + item.brand + '" />' +
+      getOilImage(item.name, item.cat) +
       '<div class="item-info">' +
         '<div class="item-code">Арт: ' + item.code + '</div>' +
         '<div class="item-name">' + item.name + '</div>' +
@@ -420,7 +426,7 @@ function switchTab(name, el) {
   if (name === "cart") updateCartUI();
 }
 
-const TG_MANAGER = "https://t.me" + "apsny_motors_manager";
+const TG_MANAGER = ["https:", "", "t.me", "apsny_motors_manager"].join("/");
 
 function sendVinOrder() {
   const car = document.getElementById("vinCar").value.trim();
