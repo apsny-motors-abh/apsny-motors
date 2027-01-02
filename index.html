@@ -91,19 +91,22 @@
       align-items: center;
       gap: 10px;
     }
-    .item-svg {
-      width: 54px;
-      height: 64px;
+    .item-pic {
+      width: 56px;
+      height: 66px;
       flex-shrink: 0;
-      background: #111318;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
-    .item-svg svg { width: 100%; height: 100%; }
+    .item-pic img { width: 100%; height: 100%; object-fit: contain; }
+    .item-pic.is-svg { background: #111318; }
+    .item-pic svg { width: 100%; height: 100%; }
     .item-info { flex: 1; }
     .item-code { font-size: 11px; color: var(--muted); font-family: monospace; }
     .item-name { font-size: 14px; font-weight: 600; margin: 3px 0; line-height: 1.3; }
@@ -230,20 +233,10 @@ if (tg) { tg.ready(); tg.expand(); }
 function calcPrice(basePrice, name, cat) {
   const lower = name.toLowerCase();
   const is1L = /(^|[^0-9.,])1(?:[.,]0+)?\s*(?:л|l|кг|kg)(?![а-яёa-z0-9])/i.test(lower);
-  if ((lower.includes("totachi") || lower.includes("total")) && !is1L) {
-    return Math.round(basePrice + 1000);
-  }
-
-  if ((cat === "motor" || cat === "trans") && is1L) {
-    return Math.round(basePrice + 500);
-  }
-  if (cat === "filters" || cat === "brake" || cat === "chem" || cat === "trans") {
-    return Math.round(basePrice * 2);
-  }
-  if (cat === "anti") {
-    if (is1L) return Math.round(basePrice * 2);
-    return Math.round(basePrice + 1000);
-  }
+  if ((lower.includes("totachi") || lower.includes("total")) && !is1L) return Math.round(basePrice + 1000);
+  if ((cat === "motor" || cat === "trans") && is1L) return Math.round(basePrice + 500);
+  if (cat === "filters" || cat === "brake" || cat === "chem" || cat === "trans") return Math.round(basePrice * 2);
+  if (cat === "anti") return is1L ? Math.round(basePrice * 2) : Math.round(basePrice + 1000);
   if (basePrice < 1500) return Math.round(basePrice + 1300);
   if (basePrice <= 3000) return Math.round(basePrice + 1500);
   if (basePrice < 3500) return Math.round(basePrice + 1700);
@@ -251,62 +244,121 @@ function calcPrice(basePrice, name, cat) {
   if (basePrice < 10000) return Math.round(basePrice + 3000);
   return Math.round(basePrice * 2);
 }
+const H = "https:/" + "/";
+const REAL_PHOTOS = {
+  TOTACHI_NIRO: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1657512/560x504/52470933.jpg",
+  TOTACHI_GT: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1657509/560x504/52470924.jpg",
+  ZIC_X9: H + "mosautoshina.ru/i/oil/zic-x9-5w-30.jpg",
+  ZIC_X7: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1245638/560x504/52472285.jpg",
+  SHELL: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1055794/560x504/51565400.jpg",
+  IDEMITSU: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1479700/560x504/52470615.jpg",
+  CASTROL: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/6607063/560x504/126273921.jpg",
+  MOBIL: H + "s-avto.ru/upload/iblock/303/30363e826b6e01c8819621963943c326.jpg",
+  MOTUL: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1252440/560x504/51566039.jpg",
+  LUKOIL_GEN: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/4826329/560x504/106423438.jpg",
+  LUKOIL_LUX: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1055829/560x504/51565432.jpg",
+  TOYOTA: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/11838767/560x504/161844270.jpg",
+  MANNOL: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1146703/560x504/51565728.jpg",
+  TOTAL: H + "www.edkm.ru/upload/iblock/a5f/a5f429589f2e1f19950b4d16c216e74c.jpg",
+  KIXX: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1479748/560x504/52470663.jpg",
+  ROLF: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1479801/560x504/52470716.jpg",
+  GAZPROM: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1146652/560x504/51565677.jpg",
+  G_ENERGY: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1146635/560x504/51565660.jpg",
+  TAKAYAMA: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1657489/560x504/52470904.jpg",
+  FELIX: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/1055748/560x504/51565354.jpg",
+  SINTEC: H + "cdn.vseinstrumenti.ru/images/goods/avtotovary/avtohimiya/11838820/560x504/161844323.jpg"
+};
+
+const BRAND_MAP = [
+  ["TOTACHI","#c62828"],["ZIC X9","#d4af37"],["ZIC","#1565c0"],["MANNOL","#1b5e20"],["KIXX","#e65100"],
+  ["GAZPROM","#0277bd"],["G-ENERGY","#ef6c00"],["ROLF","#2e7d32"],["SINTEC","#1565c0"],["FELIX","#c62828"],
+  ["MOLYGR","#2e7d32"],["BARDAHL","#fbc02d"],["PETRONAS","#00897b"],["REPSOL","#ef6c00"],["MICHI","#ad1457"],
+  ["MIRAX","#283593"],["MOZER","#37474f"],["TAUBERG","#455a64"],["TAUBREG","#455a64"],["AUTOBACS","#ef6c00"],
+  ["NORD","#0277bd"],["REWOIL","#37474f"],["ROSNEFT","#fbc02d"],["RAVENOL","#1565c0"],["ENEOS","#ef6c00"],
+  ["FORD","#0d47a1"],["GM","#1976d2"],["HYUNDAI","#283593"],["IDEMITSU","#90a4ae"],["MB ","#263238"],
+  ["MICKING","#ad1457"],["MITSUBISHI","#b71c1c"],["MOTUL","#d32f2f"],["NISSAN","#424242"],["TAKAYAMA","#c62828"],
+  ["TOTAL","#e53935"],["TOYOTA","#212121"],["VAG","#455a64"],["CASTROL","#2e7d32"],["LIQUI","#1565c0"],
+  ["ЛМ ","#1565c0"],["ЛУКОЙЛ","#d32f2f"],["LUKOIL","#d32f2f"],["MOBIL","#37474f"],["SHELL","#fbc02d"],
+  ["ЭЛЬФ","#0277bd"],["ELF","#0277bd"],["LUXE","#1565c0"],["OILRIGHT","#2e7d32"],["OIL RIGHT","#2e7d32"],
+  ["UNIX","#0277bd"],["WEZZER","#c62828"],["WEZER","#c62828"],["FAVORIT","#455a64"],["ВОЛГА","#0277bd"],
+  ["PILOTS","#37474f"],["HIGHWAY","#1565c0"],["STIHL","#ef6c00"],["3TON","#d32f2f"],["COUNTRY","#d32f2f"],
+  ["GRASS","#2e7d32"],["PROFOAM","#ef6c00"],["ABRO","#c62828"],["LAVR","#212121"],["SCT","#1565c0"],
+  ["ABSEL","#37474f"],["ЕВРАЗИЯ","#0277bd"],["EUROAZIA","#0277bd"],["СТАРЕКС","#2e7d32"],["СПУТНИК","#1565c0"],
+  ["АЛЯСКА","#0288d1"],["SIBIRIA","#c62828"]
+];
+
+function buildSvgFallback(name, cat) {
+  const n = name.toUpperCase();
+  let brand = "OIL", color = "#37474f";
+  for (let i = 0; i < BRAND_MAP.length; i++) {
+    if (n.includes(BRAND_MAP[i][0])) {
+      brand = BRAND_MAP[i][0].trim();
+      color = BRAND_MAP[i][1];
+      break;
+    }
+  }
+  if (brand === "ЛМ") brand = "LIQUI MOLY";
+  if (brand === "MOLYGR") brand = "MOLYGREEN";
+  if (brand === "TAUBREG") brand = "TAUBERG";
+  if (cat === "anti") {
+    if (n.includes("RED") || n.includes("КРАСН") || n.includes("G12")) color = "#c62828";
+    else if (n.includes("GREEN") || n.includes("ЗЕЛЕН") || n.includes("G11")) color = "#2e7d32";
+    else if (n.includes("YELLOW") || n.includes("ЖЕЛТ") || n.includes("G13")) color = "#fbc02d";
+    else if (n.includes("VIOLET") || n.includes("ФИОЛЕТ")) color = "#6a1b9a";
+    else color = "#0277bd";
+  } else if (cat === "filters") color = "#455a64";
+  else if (cat === "brake") color = "#ef6c00";
+
+  const isLight = (color === "#fbc02d" || color === "#d4af37" || color === "#90a4ae");
+  const textColor = isLight ? "#111111" : "#ffffff";
+  const titleColor = color === "#fbc02d" ? "#c62828" : color;
+  const viscMatch = n.match(/(\d+W[-\s]?\d+|2T|4T|ATF|CVT|WS|DOT[-\s]?\d|G11|G12\+?)/);
+  const visc = viscMatch ? viscMatch[0].replace(/\s+/, "-") : (cat === "filters" ? "FILTER" : "PRO");
+
+  return '<svg viewBox="0 0 120 145">' +
+    '<rect x="44" y="8" width="22" height="12" rx="2" fill="#9ca3af"/>' +
+    '<path d="M28 20 h50 l16 20 v86 a9 9 0 0 1 -9 9 h-58 a9 9 0 0 1 -9 -9 v-86 z" fill="' + color + '"/>' +
+    '<rect x="68" y="28" width="12" height="25" rx="5" fill="#111318"/>' +
+    '<rect x="24" y="58" width="64" height="60" rx="5" fill="#ffffff" fill-opacity="0.96"/>' +
+    '<text x="56" y="77" font-family="Arial,sans-serif" font-weight="900" font-size="10.5" fill="' + titleColor + '" text-anchor="middle">' + brand + '</text>' +
+    '<rect x="29" y="84" width="54" height="20" rx="4" fill="' + color + '"/>' +
+    '<text x="56" y="98" font-family="Arial,sans-serif" font-weight="bold" font-size="11" fill="' + textColor + '" text-anchor="middle">' + visc + '</text>' +
+    '<text x="56" y="112" font-family="Arial,sans-serif" font-size="7" fill="#555555" text-anchor="middle">APSNY MOTORS</text>' +
+  '</svg>';
+}
 
 function getOilImage(name, cat) {
   const n = name.toUpperCase();
-  let brand = "OIL";
-  let color = "#37474f";
-  let textColor = "#ffffff";
-
-  if (n.includes("TOTACHI")) { brand = "TOTACHI"; color = "#c62828"; }
-  else if (n.includes("ZIC X9")) { brand = "ZIC X9"; color = "#d4af37"; textColor = "#111111"; }
-  else if (n.includes("ZIC")) { brand = "ZIC"; color = "#1565c0"; }
-  else if (n.includes("MANNOL")) { brand = "MANNOL"; color = "#1b5e20"; }
-  else if (n.includes("ВОЛГА")) { brand = "ВОЛГА"; color = "#0277bd"; }
-  else if (n.includes("FAVORIT")) { brand = "FAVORIT"; color = "#455a64"; }
-  else if (n.includes("ENEOS")) { brand = "ENEOS"; color = "#ef6c00"; }
-  else if (n.includes("FORD")) { brand = "FORD"; color = "#0d47a1"; }
-  else if (n.includes("GM")) { brand = "GM"; color = "#1976d2"; }
-  else if (n.includes("HYUNDAI")) { brand = "HYUNDAI"; color = "#283593"; }
-  else if (n.includes("IDEMITSU")) { brand = "IDEMITSU"; color = "#90a4ae"; textColor = "#111111"; }
-  else if (n.includes("MB ") || n.includes("MERCEDES")) { brand = "MB"; color = "#263238"; }
-  else if (n.includes("MICKING")) { brand = "MICKING"; color = "#ad1457"; }
-  else if (n.includes("MITSUBISHI")) { brand = "MITSUBISHI"; color = "#b71c1c"; }
-  else if (n.includes("MOTUL")) { brand = "MOTUL"; color = "#d32f2f"; }
-  else if (n.includes("NISSAN")) { brand = "NISSAN"; color = "#424242"; }
-  else if (n.includes("TAKAYAMA")) { brand = "TAKAYAMA"; color = "#c62828"; }
-  else if (n.includes("TOTAL")) { brand = "TOTAL"; color = "#e53935"; }
-  else if (n.includes("TOYOTA")) { brand = "TOYOTA"; color = "#212121"; }
-  else if (n.includes("VAG")) { brand = "VAG"; color = "#455a64"; }
-  else if (n.includes("CASTROL")) { brand = "CASTROL"; color = "#2e7d32"; }
-  else if (n.includes("ЛМ ") || n.includes("LIQUI")) { brand = "LIQUI MOLY"; color = "#1565c0"; }
-  else if (n.includes("ЛУКОЙЛ") || n.includes("LUKOIL")) { brand = "ЛУКОЙЛ"; color = "#d32f2f"; }
-  else if (n.includes("MOBIL")) { brand = "MOBIL"; color = "#37474f"; }
-  else if (n.includes("SHELL")) { brand = "SHELL"; color = "#fbc02d"; textColor = "#c62828"; }
-  else if (n.includes("ЭЛЬФ") || n.includes("ELF")) { brand = "ELF"; color = "#0277bd"; }
-  else if (cat === "anti") { brand = "ANTIFREEZE"; color = "#00897b"; }
-  else if (cat === "filters") { brand = "FILTER"; color = "#546e7a"; }
-  else if (cat === "brake") { brand = "DOT-4"; color = "#f57c00"; }
-  else if (cat === "chem") { brand = "AUTO CHEM"; color = "#6a1b9a"; }
-
-  const viscMatch = n.match(/(\d+W[-\s]?\d+|2T|ATF|CVT|WS|DOT\s?\d|G11|G12\+?)/);
-  const visc = viscMatch ? viscMatch[0].replace(/\s+/, "-") : (cat === "filters" ? "OEM" : "PRO");
-  const titleColor = color === "#fbc02d" ? "#c62828" : color;
-
-  return (
-    '<div class="item-svg">' +
-      '<svg viewBox="0 0 120 145">' +
-        '<rect x="44" y="8" width="22" height="12" rx="2" fill="#9ca3af"/>' +
-        '<path d="M28 20 h50 l16 20 v86 a9 9 0 0 1 -9 9 h-58 a9 9 0 0 1 -9 -9 v-86 z" fill="' + color + '"/>' +
-        '<rect x="68" y="28" width="12" height="25" rx="5" fill="#111318"/>' +
-        '<rect x="24" y="58" width="64" height="60" rx="5" fill="#ffffff" fill-opacity="0.96"/>' +
-        '<text x="56" y="77" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="' + titleColor + '" text-anchor="middle">' + brand + '</text>' +
-        '<rect x="29" y="84" width="54" height="20" rx="4" fill="' + color + '"/>' +
-        '<text x="56" y="98" font-family="Arial,sans-serif" font-weight="bold" font-size="11" fill="' + textColor + '" text-anchor="middle">' + visc + '</text>' +
-        '<text x="56" y="112" font-family="Arial,sans-serif" font-size="7" fill="#555555" text-anchor="middle">APSNY MOTORS</text>' +
-      '</svg>' +
-    '</div>'
-  );
+  let photoUrl = "";
+  if (cat === "motor" || cat === "trans") {
+    if (n.includes("TOTACHI") && (n.includes("GRAND") || n.includes("ULTIMA") || n.includes("HYPER") || n.includes("ECO"))) photoUrl = REAL_PHOTOS.TOTACHI_GT;
+    else if (n.includes("TOTACHI")) photoUrl = REAL_PHOTOS.TOTACHI_NIRO;
+    else if (n.includes("ZIC X9")) photoUrl = REAL_PHOTOS.ZIC_X9;
+    else if (n.includes("ZIC")) photoUrl = REAL_PHOTOS.ZIC_X7;
+    else if (n.includes("SHELL")) photoUrl = REAL_PHOTOS.SHELL;
+    else if (n.includes("IDEMITSU")) photoUrl = REAL_PHOTOS.IDEMITSU;
+    else if (n.includes("CASTROL")) photoUrl = REAL_PHOTOS.CASTROL;
+    else if (n.includes("MOBIL")) photoUrl = REAL_PHOTOS.MOBIL;
+    else if (n.includes("MOTUL")) photoUrl = REAL_PHOTOS.MOTUL;
+    else if ((n.includes("ЛУКОЙЛ") || n.includes("LUKOIL")) && n.includes("GENESIS")) photoUrl = REAL_PHOTOS.LUKOIL_GEN;
+    else if (n.includes("ЛУКОЙЛ") || n.includes("LUKOIL")) photoUrl = REAL_PHOTOS.LUKOIL_LUX;
+    else if (n.includes("TOYOTA")) photoUrl = REAL_PHOTOS.TOYOTA;
+    else if (n.includes("MANNOL")) photoUrl = REAL_PHOTOS.MANNOL;
+    else if (n.includes("TOTAL")) photoUrl = REAL_PHOTOS.TOTAL;
+    else if (n.includes("KIXX")) photoUrl = REAL_PHOTOS.KIXX;
+    else if (n.includes("ROLF")) photoUrl = REAL_PHOTOS.ROLF;
+    else if (n.includes("GAZPROM")) photoUrl = REAL_PHOTOS.GAZPROM;
+    else if (n.includes("G-ENERGY")) photoUrl = REAL_PHOTOS.G_ENERGY;
+    else if (n.includes("TAKAYAMA")) photoUrl = REAL_PHOTOS.TAKAYAMA;
+    else if (n.includes("SINTEC")) photoUrl = REAL_PHOTOS.SINTEC;
+  } else if (cat === "anti" && n.includes("FELIX")) {
+    photoUrl = REAL_PHOTOS.FELIX;
+  }
+  const svgHtml = buildSvgFallback(name, cat);
+  if (photoUrl) {
+    return '<div class="item-pic"><img src="' + photoUrl + '" loading="lazy" onerror="var p=this.parentNode;p.classList.add(\'is-svg\');p.innerHTML=decodeURIComponent(\'' + encodeURIComponent(svgHtml) + '\');" /></div>';
+  }
+  return '<div class="item-pic is-svg">' + svgHtml + '</div>';
 }
 const CAT_ORDER = ["motor", "trans", "anti", "filters", "brake", "chem"];
 const CAT_LABELS = {
