@@ -217,6 +217,9 @@ if (tg) { tg.ready(); tg.expand(); }
 function calcPrice(basePrice, name, cat) {
   const lower = name.toLowerCase();
   const is1L = /(^|[^0-9.,])1(?:[.,]0+)?\s*(?:л|l|кг|kg)(?![а-яёa-z0-9])/i.test(lower);
+  if ((lower.includes("totachi") || lower.includes("total")) && !is1L) {
+    return Math.round(basePrice + 1000);
+  }
 
   if ((cat === "motor" || cat === "trans") && is1L) {
     return Math.round(basePrice + 500);
