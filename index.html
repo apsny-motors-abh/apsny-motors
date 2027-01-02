@@ -327,7 +327,7 @@
   <div class="header">
     <div class="brand-wrap">
       <div class="logo-box">
-        <img src="logo.png" alt="APSNY" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=\'font-weight:800;font-size:14px;color:#fff\'>AM</span>';" />
+        <img src="logo.png" alt="APSNY" onerror="tryNextLogo(this)" />
       </div>
       <div class="brand">
         <h1>APSNY MOTORS</h1>
@@ -398,6 +398,17 @@
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
+
+const LOGO_LIST = ["Logo.png", "logo.jpg", "Logo.jpg", "logo.jpeg", "logo.webp", "img/logo.png", "img/logo.jpg", "img/logo.jpeg"];
+let logoIdx = 0;
+function tryNextLogo(el) {
+  if (logoIdx < LOGO_LIST.length) {
+    el.src = LOGO_LIST[logoIdx++];
+  } else {
+    el.style.display = "none";
+    el.parentNode.innerHTML = '<span style="font-weight:800;font-size:14px;color:#fff">AM</span>';
+  }
+}
 
 function calcPrice(basePrice, name, cat) {
   const lower = name.toLowerCase();
