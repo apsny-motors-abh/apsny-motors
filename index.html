@@ -9,13 +9,15 @@
     :root {
       --bg: #111318;
       --card: #1b1f27;
+      --card-active: #1f2937;
       --border: #2c323f;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #ef4444;
+      --green: #22c55e;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 80px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 95px; }
     .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .brand-wrap { display: flex; align-items: center; gap: 10px; }
     .logo-box {
@@ -53,20 +55,56 @@
       font-weight: 600;
       text-align: center;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
-    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35); }
+    .search-box { position: relative; margin-bottom: 8px; }
     .search-box input {
       width: 100%;
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px 14px;
+      padding: 12px 38px 12px 14px;
       border-radius: 12px;
       font-size: 14px;
       outline: none;
-      margin-bottom: 10px;
+      transition: border-color 0.2s;
     }
-    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+    .search-box input:focus { border-color: #60a5fa; }
+    .clear-search {
+      display: none;
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #2c323f;
+      color: #fff;
+      border: none;
+      font-size: 14px;
+      line-height: 24px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .clear-search.show { display: block; }
+    .quick-tags { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; scrollbar-width: none; }
+    .quick-tags::-webkit-scrollbar { display: none; }
+    .q-tag {
+      background: rgba(96, 165, 250, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #93c5fd;
+      padding: 5px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .q-tag.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; scrollbar-width: none; }
     .cats::-webkit-scrollbar { display: none; }
     .cat-btn {
       background: var(--card);
@@ -77,6 +115,7 @@
       font-size: 13px;
       white-space: nowrap;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
     .cat-btn.active { background: #fff; color: #111; font-weight: 700; border-color: #fff; }
     .count-info { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
@@ -90,7 +129,9 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      transition: border-color 0.2s, background 0.2s;
     }
+    .item.in-cart { border-color: rgba(34, 197, 94, 0.55); background: var(--card-active); }
     .item-pic {
       width: 56px;
       height: 66px;
@@ -112,7 +153,7 @@
     .item-code { font-size: 11px; color: var(--muted); font-family: monospace; }
     .item-name { font-size: 14px; font-weight: 600; margin: 3px 0; line-height: 1.3; }
     .item-cat { font-size: 11px; color: #60a5fa; }
-    .item-right { text-align: right; min-width: 95px; }
+    .item-right { text-align: right; min-width: 98px; }
     .item-price { font-size: 15px; font-weight: 800; color: #4ade80; margin-bottom: 6px; }
     .add-btn {
       background: var(--accent);
@@ -123,6 +164,32 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .add-btn:active { transform: scale(0.95); }
+    .inline-qty {
+      display: inline-flex;
+      align-items: center;
+      background: #14532d;
+      border: 1px solid #22c55e;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .inline-qty button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .inline-qty span {
+      padding: 0 7px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #4ade80;
     }
     .section { display: none; }
     .section.active { display: block; }
@@ -138,7 +205,7 @@
     }
     .submit-btn {
       width: 100%;
-      background: #22c55e;
+      background: var(--green);
       color: #052e16;
       border: none;
       padding: 13px;
@@ -169,6 +236,47 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .floating-cart {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      border-radius: 14px;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 900;
+      cursor: pointer;
+      transform: translateY(130%);
+      transition: transform 0.25s ease;
+    }
+    .floating-cart.show { transform: translateY(0); }
+    .scroll-top-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #2c323f;
+      border: 1px solid #4b5563;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      z-index: 890;
+      cursor: pointer;
+    }
+    .scroll-top-btn.show { display: flex; }
     .img-modal {
       display: none;
       position: fixed;
@@ -224,14 +332,24 @@
   </div>
 
   <div class="tabs">
-    <div class="tab active" onclick="switchTab('catalog', this)">🛢 Масла и прайс</div>
-    <div class="tab" onclick="switchTab('vin', this)">🚙 Подбор по VIN</div>
-    <div class="tab" onclick="switchTab('cart', this)">🛒 Корзина (<span id="cartCount">0</span>)</div>
+    <div class="tab active" id="tabBtn-catalog" onclick="switchTab('catalog', this)">🛢 Масла и прайс</div>
+    <div class="tab" id="tabBtn-vin" onclick="switchTab('vin', this)">🚙 Подбор по VIN</div>
+    <div class="tab" id="tabBtn-cart" onclick="switchTab('cart', this)">🛒 Корзина (<span id="cartCount">0</span>)</div>
   </div>
 
   <div id="tab-catalog" class="section active">
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Поиск по бренду, вязкости (5W-40) или артикулу..." oninput="renderCatalog()" />
+      <input type="text" id="searchInput" placeholder="Поиск по бренду, вязкости (5W-40) или артикулу..." oninput="onSearchInput()" />
+      <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()" title="Очистить">×</button>
+    </div>
+    <div class="quick-tags" id="quickTags">
+      <button class="q-tag" onclick="toggleQuickTag('5w30', this)">5W-30</button>
+      <button class="q-tag" onclick="toggleQuickTag('5w40', this)">5W-40</button>
+      <button class="q-tag" onclick="toggleQuickTag('10w40', this)">10W-40</button>
+      <button class="q-tag" onclick="toggleQuickTag('0w20', this)">0W-20</button>
+      <button class="q-tag" onclick="toggleQuickTag('atf', this)">ATF / АКПП</button>
+      <button class="q-tag" onclick="toggleQuickTag('4л', this)">4л</button>
+      <button class="q-tag" onclick="toggleQuickTag('1л', this)">1л</button>
     </div>
     <div class="cats" id="catBar">
       <button class="cat-btn active" onclick="setCat('all', this)">Все позиции</button>
@@ -261,6 +379,13 @@
     <div id="cartTotal" style="font-size:17px;font-weight:800;margin:12px 0;text-align:right;"></div>
     <input type="text" id="orderPhone" placeholder="Ваш телефон или адрес доставки в Абхазии" style="width:100%;background:var(--card);border:1px solid var(--border);color:#fff;padding:12px;border-radius:10px;margin-bottom:10px;" />
     <button class="submit-btn" onclick="checkoutCart()">Оформить заказ</button>
+  </div>
+
+  <button class="scroll-top-btn" id="scrollTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Наверх">↑</button>
+
+  <div class="floating-cart" id="floatingCart" onclick="switchTab('cart', document.getElementById('tabBtn-cart'))">
+    <span id="floatingCartText">🛒 В корзине: 0 шт.</span>
+    <span id="floatingCartSum">0 ₽ →</span>
   </div>
 
 <script src="data.js"></script>
@@ -426,7 +551,37 @@ if (typeof RAW_ITEMS !== "undefined") {
 }
 
 let currentCat = "all";
+let currentTab = "catalog";
 let cart = [];
+
+function syncQuickTags(q) {
+  document.querySelectorAll(".q-tag").forEach(btn => {
+    const tag = btn.textContent.toLowerCase().replace(/[^a-zа-я0-9]/g, "");
+    const cleanQ = q.toLowerCase().replace(/[^a-zа-я0-9]/g, "");
+    btn.classList.toggle("active", cleanQ !== "" && cleanQ === tag);
+  });
+}
+
+function toggleQuickTag(val, btn) {
+  const input = document.getElementById("searchInput");
+  const isAlready = btn.classList.contains("active");
+  input.value = isAlready ? "" : val;
+  onSearchInput();
+}
+
+function clearSearch() {
+  const input = document.getElementById("searchInput");
+  input.value = "";
+  onSearchInput();
+  input.focus();
+}
+
+function onSearchInput() {
+  const val = document.getElementById("searchInput").value;
+  document.getElementById("clearSearchBtn").classList.toggle("show", val.length > 0);
+  syncQuickTags(val);
+  renderCatalog();
+}
 
 function setCat(cat, btn) {
   currentCat = cat;
@@ -441,16 +596,24 @@ function renderCatalog() {
     list.innerHTML = '<div style="color:#ef4444;padding:14px;background:#1b1f27;border-radius:10px;">Файл data.js пока не загружен или в конце массива RAW_ITEMS не закрыта скобка ];</div>';
     return;
   }
-  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const rawQ = document.getElementById("searchInput").value.trim().toLowerCase();
+  const normQ = rawQ.replace(/[-\s\/]/g, "");
   const filtered = ITEMS.filter(item => {
     const matchCat = currentCat === "all" || item.cat === currentCat;
-    const matchQ = !q || item.name.toLowerCase().includes(q) || item.code.toLowerCase().includes(q);
+    if (!rawQ) return matchCat;
+    const normName = item.name.toLowerCase().replace(/[-\s\/]/g, "");
+    const matchQ = item.name.toLowerCase().includes(rawQ) || normName.includes(normQ) || item.code.toLowerCase().includes(rawQ);
     return matchCat && matchQ;
   });
 
   document.getElementById("countInfo").textContent = "Найдено позиций: " + filtered.length + " (по брендам по алфавиту)";
-  list.innerHTML = filtered.map(item =>
-    '<div class="item">' +
+  list.innerHTML = filtered.map(item => {
+    const inCart = cart.find(c => c.code === item.code);
+    const actionHtml = inCart
+      ? '<div class="inline-qty"><button onclick="changeQty(\'' + item.code + '\', -1)">-</button><span>' + inCart.qty + '</span><button onclick="changeQty(\'' + item.code + '\', 1)">+</button></div>'
+      : '<button class="add-btn" onclick="addToCart(\'' + item.code + '\')">+ В корзину</button>';
+
+    return '<div class="item' + (inCart ? ' in-cart' : '') + '">' +
       getOilImage(item.name, item.cat) +
       '<div class="item-info">' +
         '<div class="item-code">Арт: ' + item.code + '</div>' +
@@ -459,10 +622,10 @@ function renderCatalog() {
       '</div>' +
       '<div class="item-right">' +
         '<div class="item-price">' + item.price.toLocaleString("ru-RU") + ' ₽</div>' +
-        '<button class="add-btn" onclick="addToCart(\'' + item.code + '\')">+ В корзину</button>' +
+        actionHtml +
       '</div>' +
-    '</div>'
-  ).join("");
+    '</div>';
+  }).join("");
 }
 
 function addToCart(code) {
@@ -472,6 +635,7 @@ function addToCart(code) {
   if (inCart) inCart.qty += 1;
   else cart.push({ ...found, qty: 1 });
   updateCartUI();
+  renderCatalog();
   if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
 }
 
@@ -481,14 +645,25 @@ function changeQty(code, delta) {
   cart[idx].qty += delta;
   if (cart[idx].qty <= 0) cart.splice(idx, 1);
   updateCartUI();
+  if (currentTab === "catalog") renderCatalog();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
 }
 
 function updateCartUI() {
   const totalQty = cart.reduce((s, i) => s + i.qty, 0);
   const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
   document.getElementById("cartCount").textContent = totalQty;
-  const cartList = document.getElementById("cartList");
 
+  const floatBar = document.getElementById("floatingCart");
+  if (totalQty > 0 && currentTab !== "cart") {
+    document.getElementById("floatingCartText").textContent = "🛒 В корзине: " + totalQty + " шт.";
+    document.getElementById("floatingCartSum").textContent = totalSum.toLocaleString("ru-RU") + " ₽ →";
+    floatBar.classList.add("show");
+  } else {
+    floatBar.classList.remove("show");
+  }
+
+  const cartList = document.getElementById("cartList");
   if (!cart.length) {
     cartList.innerHTML = '<p style="color:var(--muted);text-align:center;padding:24px 0;">Корзина пока пуста</p>';
     document.getElementById("cartTotal").textContent = "";
@@ -512,12 +687,18 @@ function updateCartUI() {
 }
 
 function switchTab(name, el) {
+  currentTab = name;
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
   el.classList.add("active");
   document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
   document.getElementById("tab-" + name).classList.add("active");
-  if (name === "cart") updateCartUI();
+  updateCartUI();
 }
+
+window.addEventListener("scroll", function () {
+  const btn = document.getElementById("scrollTopBtn");
+  if (btn) btn.classList.toggle("show", window.scrollY > 450);
+});
 
 const TG_MANAGER = ["https:", "", "t.me", "apsny_motors_manager"].join("/");
 
