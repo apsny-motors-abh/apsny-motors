@@ -1,230 +1,3 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>APSNY MOTORS — Автозапчасти и масла</title>
-  <script src="https://telegram.org"></script>
-  <style>
-    :root {
-      --bg: #111318;
-      --card: #1b1f27;
-      --border: #2c323f;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 80px; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
-    .logo-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #17202a;
-      border: 2px solid #ef4444;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
-    .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
-    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .badge-abh {
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      color: #4ade80;
-      padding: 5px 9px;
-      border-radius: 8px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .tab {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 6px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      text-align: center;
-      cursor: pointer;
-    }
-    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .search-box input {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      outline: none;
-      margin-bottom: 10px;
-    }
-    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
-    .cats::-webkit-scrollbar { display: none; }
-    .cat-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .cat-btn.active { background: #fff; color: #111; font-weight: 700; border-color: #fff; }
-    .count-info { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
-    .item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .item-pic {
-      width: 56px;
-      height: 66px;
-      flex-shrink: 0;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .item-pic img { width: 100%; height: 100%; object-fit: contain; }
-    .item-pic.is-svg { background: #111318; }
-    .item-pic svg { width: 100%; height: 100%; }
-    .item-info { flex: 1; }
-    .item-code { font-size: 11px; color: var(--muted); font-family: monospace; }
-    .item-name { font-size: 14px; font-weight: 600; margin: 3px 0; line-height: 1.3; }
-    .item-cat { font-size: 11px; color: #60a5fa; }
-    .item-right { text-align: right; min-width: 95px; }
-    .item-price { font-size: 15px; font-weight: 800; color: #4ade80; margin-bottom: 6px; }
-    .add-btn {
-      background: var(--accent);
-      border: none;
-      color: #fff;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .section { display: none; }
-    .section.active { display: block; }
-    .vin-form input, .vin-form textarea {
-      width: 100%;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      font-size: 14px;
-    }
-    .submit-btn {
-      width: 100%;
-      background: #22c55e;
-      color: #052e16;
-      border: none;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .cart-row {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .qty-controls { display: flex; align-items: center; gap: 8px; }
-    .qty-btn {
-      background: #2c323f;
-      color: #fff;
-      border: none;
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-  </style>
-</head>
-<body>
-
-  <div class="header">
-    <div class="brand-wrap">
-      <div class="logo-box">
-        <img src="logo.png" alt="APSNY" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=\'font-weight:800;font-size:14px;color:#fff\'>AM</span>';" />
-      </div>
-      <div class="brand">
-        <h1>APSNY MOTORS</h1>
-        <p>Автозапчасти и масла • Абхазия</p>
-      </div>
-    </div>
-    <div class="badge-abh">В наличии</div>
-  </div>
-
-  <div class="tabs">
-    <div class="tab active" onclick="switchTab('catalog', this)">🛢 Масла и прайс</div>
-    <div class="tab" onclick="switchTab('vin', this)">🚙 Подбор по VIN</div>
-    <div class="tab" onclick="switchTab('cart', this)">🛒 Корзина (<span id="cartCount">0</span>)</div>
-  </div>
-
-  <div id="tab-catalog" class="section active">
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Поиск по бренду, вязкости (5W-40) или артикулу..." oninput="renderCatalog()" />
-    </div>
-    <div class="cats" id="catBar">
-      <button class="cat-btn active" onclick="setCat('all', this)">Все позиции</button>
-      <button class="cat-btn" onclick="setCat('motor', this)">Моторные масла</button>
-      <button class="cat-btn" onclick="setCat('trans', this)">Трансмиссия / АКПП</button>
-      <button class="cat-btn" onclick="setCat('anti', this)">Антифриз / Тосол</button>
-      <button class="cat-btn" onclick="setCat('filters', this)">Фильтры</button>
-      <button class="cat-btn" onclick="setCat('brake', this)">Тормозные жидкости</button>
-      <button class="cat-btn" onclick="setCat('chem', this)">Смазки и химия</button>
-    </div>
-    <div class="count-info" id="countInfo"></div>
-    <div id="catalogList"></div>
-  </div>
-
-  <div id="tab-vin" class="section">
-    <div class="vin-form">
-      <input type="text" id="vinCar" placeholder="Марка, модель, год (например: Toyota Camry 2015)" />
-      <input type="text" id="vinCode" placeholder="VIN или номер кузова (Frame)" />
-      <textarea id="vinParts" rows="4" placeholder="Какие запчасти нужны? (фильтр масляный, колодки и т.д.)"></textarea>
-      <input type="text" id="vinPhone" placeholder="Ваш телефон или @username для связи" />
-      <button class="submit-btn" onclick="sendVinOrder()">Отправить запрос менеджеру</button>
-    </div>
-  </div>
-
-  <div id="tab-cart" class="section">
-    <div id="cartList"></div>
-    <div id="cartTotal" style="font-size:17px;font-weight:800;margin:12px 0;text-align:right;"></div>
-    <input type="text" id="orderPhone" placeholder="Ваш телефон или адрес доставки в Абхазии" style="width:100%;background:var(--card);border:1px solid var(--border);color:#fff;padding:12px;border-radius:10px;margin-bottom:10px;" />
-    <button class="submit-btn" onclick="checkoutCart()">Оформить заказ</button>
-  </div>
-
 <script src="data.js"></script>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -244,6 +17,7 @@ function calcPrice(basePrice, name, cat) {
   if (basePrice < 10000) return Math.round(basePrice + 3000);
   return Math.round(basePrice * 2);
 }
+
 const BRAND_MAP = [
   ["TOTACHI","#c62828"],["ZIC X9","#d4af37"],["ZIC","#1565c0"],["MANNOL","#1b5e20"],["KIXX","#e65100"],
   ["GAZPROM","#0277bd"],["G-ENERGY","#ef6c00"],["ROLF","#2e7d32"],["SINTEC","#1565c0"],["FELIX","#c62828"],
@@ -302,48 +76,28 @@ function buildSvgFallback(name, cat) {
   '</svg>';
 }
 
-function getLocalPhoto(name, cat) {
-  if (cat !== "motor" && cat !== "trans") return "";
-  const n = name.toUpperCase();
-  const is5w30 = /5[-\s\/]?W?[-\s\/]?30/.test(n);
-  const is5w40 = /5[-\s\/]?W?[-\s\/]?40/.test(n);
-  const is10w40 = /10[-\s\/]?W?[-\s\/]?40/.test(n);
-  const is0w20 = /0[-\s\/]?W?[-\s\/]?20/.test(n);
-
-  if (n.includes("TOTACHI")) {
-    return is10w40 ? "img/IMG_3982.webp" : "img/IMG_3983.jpeg";
+function getVolumeTag(name) {
+  const n = name.toLowerCase();
+  if (n.includes("туб") || n.includes("картуш")) return "tube";
+  const lit = n.match(/(?:^|[^0-9.,])(\d+(?:[.,]\d+)?)\s*(?:л|l)(?![а-яёa-z0-9])/i);
+  if (lit) {
+    const v = parseFloat(lit[1].replace(",", "."));
+    if (v >= 50) return "бочка " + v + "л";
+    if (v >= 10) return "канистра " + v + "л";
+    return v + "л";
   }
-  if (n.includes("MANNOL")) {
-    return "img/IMG_3984.webp";
+  const kg = n.match(/(?:^|[^0-9.,])(\d+(?:[.,]\d+)?)\s*кг(?![а-яёa-z0-9])/i);
+  if (kg) {
+    const k = parseFloat(kg[1].replace(",", "."));
+    return k >= 5 ? "ведро " + k + "кг" : "банка " + k + "кг";
   }
-  if (n.includes("KIXX")) {
-    return is10w40 ? "img/IMG_3986.jpeg" : "img/IMG_3985.jpeg";
-  }
-  if (n.includes("ROLF")) {
-    return is10w40 ? "img/IMG_3988.jpeg" : "img/IMG_3987.webp";
-  }
-  if (n.includes("ЛМ ") || n.includes("LIQUI")) {
-    return "img/IMG_3989.webp";
-  }
-  if (n.includes("TOYOTA")) {
-    return is0w20 ? "img/IMG_3991.jpeg" : "img/IMG_3990.jpeg";
-  }
-  if (n.includes("MOTUL")) {
-    return "img/IMG_3992.webp";
-  }
-  if (n.includes("TOTAL")) {
-    return is5w40 ? "img/IMG_3993.webp" : "img/IMG_3994.jpeg";
-  }
-  if (n.includes("ЭЛЬФ") || n.includes("ELF")) {
-    return is10w40 ? "img/IMG_3996.webp" : "img/IMG_3995.jpeg";
-  }
-  if (n.includes("TAKAYAMA")) {
-    return is5w40 ? "img/IMG_3998.png" : "img/IMG_3997.jpeg";
-  }
-  return "";
+  return "4л";
 }
+
 function getLocalPhoto(name, cat) {
   const n = name.toUpperCase();
+  const vol = getVolumeTag(name);
+  const isStdCan = (vol === "4л" || vol === "5л");
   const is5w30 = /5[-\s\/]?W?[-\s\/]?30/.test(n);
   const is5w40 = /5[-\s\/]?W?[-\s\/]?40/.test(n);
   const is10w40 = /10[-\s\/]?W?[-\s\/]?40/.test(n);
@@ -356,7 +110,7 @@ function getLocalPhoto(name, cat) {
     return "";
   }
 
-  if (cat !== "motor" && cat !== "trans") return "";
+  if ((cat !== "motor" && cat !== "trans") || !isStdCan) return "";
 
   if (n.includes("TOTACHI")) {
     if (cat === "trans" || n.includes("ATF") || n.includes("CVT") || n.includes("DCTF")) return "img/IMG_4048.webp";
@@ -373,10 +127,7 @@ function getLocalPhoto(name, cat) {
     if (is5w30) return "img/IMG_4018.jpeg";
     return "img/IMG_4020.jpeg";
   }
-  if (n.includes("IDEMITSU")) {
-    if (is5w30) return "img/IMG_4024.jpeg";
-    return "img/IMG_4023.jpeg";
-  }
+  if (n.includes("IDEMITSU")) return is5w30 ? "img/IMG_4024.jpeg" : "img/IMG_4023.jpeg";
   if (n.includes("ENEOS")) return "img/IMG_4025.webp";
   if (n.includes("FORD")) return "img/IMG_4026.jpeg";
   if (n.includes("GM")) return "img/IMG_4027.jpeg";
@@ -388,6 +139,7 @@ function getLocalPhoto(name, cat) {
   if (n.includes("PETRONAS")) return "img/IMG_4037.jpeg";
   if (n.includes("REPSOL")) return "img/IMG_4039.jpeg";
   if (n.includes("ЛУКОЙЛ") || n.includes("LUKOIL")) {
+    if (cat === "trans" || n.includes("GEAR") || n.includes("ТМ-5")) return "img/IMG_4041.png";
     if (is10w40 || n.includes("ЛЮКС") || n.includes("СУПЕР")) return "img/IMG_4042.jpeg";
     if (is5w30) return "img/IMG_4040.png";
     return "img/IMG_4041.png";
@@ -402,45 +154,47 @@ function getLocalPhoto(name, cat) {
     if (is10w40 || n.includes("SUPER")) return "img/IMG_4047.jpeg";
     return "img/IMG_4046.webp";
   }
-  if (n.includes("MANNOL")) {
-    return is5w30 ? "img/IMG_4012.jpeg" : "img/IMG_3984.webp";
-  }
-  if (n.includes("KIXX")) {
-    return is10w40 ? "img/IMG_3986.jpeg" : "img/IMG_3985.jpeg";
-  }
-  if (n.includes("ROLF")) {
-    return is10w40 ? "img/IMG_3988.jpeg" : "img/IMG_3987.webp";
-  }
-  if (n.includes("ЛМ ") || n.includes("LIQUI")) {
-    return is10w40 ? "img/IMG_4011.jpeg" : "img/IMG_3989.webp";
-  }
+  if (n.includes("MANNOL")) return is5w30 ? "img/IMG_4012.jpeg" : "img/IMG_3984.webp";
+  if (n.includes("KIXX")) return is10w40 ? "img/IMG_3986.jpeg" : "img/IMG_3985.jpeg";
+  if (n.includes("ROLF")) return is10w40 ? "img/IMG_3988.jpeg" : "img/IMG_3987.webp";
+  if (n.includes("ЛМ ") || n.includes("LIQUI")) return is10w40 ? "img/IMG_4011.jpeg" : "img/IMG_3989.webp";
   if (n.includes("TOYOTA")) {
     if (cat === "trans" || n.includes("CVT") || n.includes("WS")) return "img/IMG_4049.webp";
     return is0w20 ? "img/IMG_3991.jpeg" : "img/IMG_3990.jpeg";
   }
-  if (n.includes("MOTUL")) {
-    return is5w30 ? "img/IMG_4014.webp" : "img/IMG_3992.webp";
-  }
-  if (n.includes("TOTAL")) {
-    return is5w40 ? "img/IMG_3993.webp" : "img/IMG_3994.jpeg";
-  }
-  if (n.includes("ЭЛЬФ") || n.includes("ELF")) {
-    return is10w40 ? "img/IMG_3996.webp" : "img/IMG_3995.jpeg";
-  }
-  if (n.includes("TAKAYAMA")) {
-    return is5w40 ? "img/IMG_3998.png" : "img/IMG_3997.jpeg";
-  }
+  if (n.includes("MOTUL")) return is5w30 ? "img/IMG_4014.webp" : "img/IMG_3992.webp";
+  if (n.includes("TOTAL")) return is5w40 ? "img/IMG_3993.webp" : "img/IMG_3994.jpeg";
+  if (n.includes("ЭЛЬФ") || n.includes("ELF")) return is10w40 ? "img/IMG_3996.webp" : "img/IMG_3995.jpeg";
+  if (n.includes("TAKAYAMA")) return is5w40 ? "img/IMG_3998.png" : "img/IMG_3997.jpeg";
   return "";
+}
+
+const NET_PIC_BASE = ["https:", "", "tse2.mm.bing.net", "th"].join("/");
+
+function getNetPhoto(name) {
+  const vol = getVolumeTag(name);
+  const pack = vol === "tube" ? "смазка туба" : (vol.includes("бочка") || vol.includes("ведро") || vol.includes("банка") ? vol : "канистра " + vol);
+  const clean = name
+    .replace(/,\s*шт.*$/i, "")
+    .replace(/\(.*?\)/g, "")
+    .replace(/син\.|синт\.|п\/с|п\/синт\.|мот\.масло|моторное масло|масло моторное|масло мот\.?/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return NET_PIC_BASE + "?q=" + encodeURIComponent(clean + " " + pack) + "&w=200&h=200&c=7&rs=1&p=0";
 }
 
 function getOilImage(name, cat) {
   const photoUrl = getLocalPhoto(name, cat);
+  const netUrl = getNetPhoto(name);
   const svgHtml = buildSvgFallback(name, cat);
-  if (photoUrl) {
-    return '<div class="item-pic"><img src="' + photoUrl + '" loading="lazy" onerror="var p=this.parentNode;p.classList.add(\'is-svg\');p.innerHTML=decodeURIComponent(\'' + encodeURIComponent(svgHtml) + '\');" /></div>';
-  }
-  return '<div class="item-pic is-svg">' + svgHtml + '</div>';
+  const firstUrl = photoUrl || netUrl;
+  const onErr = photoUrl
+    ? "if(!this.dataset.net){this.dataset.net='1';this.src='" + netUrl + "';return;}var p=this.parentNode;p.classList.add('is-svg');p.innerHTML=decodeURIComponent('" + encodeURIComponent(svgHtml) + "');"
+    : "var p=this.parentNode;p.classList.add('is-svg');p.innerHTML=decodeURIComponent('" + encodeURIComponent(svgHtml) + "');";
+
+  return '<div class="item-pic"><img src="' + firstUrl + '" loading="lazy" onerror="' + onErr + '" /></div>';
 }
+
 const CAT_ORDER = ["motor", "trans", "anti", "filters", "brake", "chem"];
 const CAT_LABELS = {
   motor: "Моторные масла",
@@ -576,29 +330,11 @@ function checkoutCart() {
   const phone = document.getElementById("orderPhone").value.trim();
   const lines = cart.map((i, idx) => (idx + 1) + ". " + i.name + " (" + i.code + ") — " + i.qty + " шт. × " + i.price + " ₽");
   const totalSum = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const msg = "Новый заказ APSNY MOTORS:\n" + lines.join("\n") + "\n\nИтого: " + totalSum + " ₽\nКонтакт/Адрес: " + (phone || "не указан");
+  const msg = "Новый заказ (APSNY MOTORS):\n\n" + lines.join("\n") + "\n\nИтого: " + totalSum.toLocaleString("ru-RU") + " ₽\nКонтакт/адрес: " + (phone || "не указан");
   window.open(TG_MANAGER + "?text=" + encodeURIComponent(msg), "_blank");
 }
 
-renderCatalog();document.body.insertAdjacentHTML("beforeend",
-  '<div id="zoomBox" onclick="this.style.display=\'none\'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;flex-direction:column;padding:20px;">' +
-    '<div id="zoomInner" style="background:#fff;border-radius:16px;padding:14px;width:270px;height:310px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,0.6);"></div>' +
-    '<div id="zoomTitle" style="color:#fff;font-size:14px;font-weight:600;text-align:center;margin-top:12px;max-width:300px;"></div>' +
-    '<div style="color:#9ca3af;font-size:12px;margin-top:6px;">Нажмите в любое место, чтобы закрыть</div>' +
-  '</div>'
-);
-
-document.getElementById("catalogList").addEventListener("click", function(e) {
-  const pic = e.target.closest(".item-pic");
-  if (!pic) return;
-  const inner = document.getElementById("zoomInner");
-  inner.innerHTML = pic.innerHTML;
-  inner.style.background = pic.classList.contains("is-svg") ? "#111318" : "#ffffff";
-  const nameEl = pic.closest(".item").querySelector(".item-name");
-  document.getElementById("zoomTitle").textContent = nameEl ? nameEl.textContent : "";
-  document.getElementById("zoomBox").style.display = "flex";
-});
-
+renderCatalog();
 </script>
 </body>
 </html>
