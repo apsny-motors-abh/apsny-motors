@@ -1,3 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>APSNY MOTORS — Автозапчасти и масла</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: #111318;
+      --card: #1b1f27;
+      --border: #2c323f;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 80px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .logo-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #17202a;
+      border: 2px solid #ef4444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .brand h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge-abh {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .tab {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .search-box input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-btn.active { background: #fff; color: #111; font-weight: 700; border-color: #fff; }
+    .count-info { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-pic {
+      width: 56px;
+      height: 66px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .item-pic img { width: 100%; height: 100%; object-fit: contain; }
+    .item-pic.is-svg { background: #111318; }
+    .item-pic svg { width: 100%; height: 100%; }
+    .item-info { flex: 1; }
+    .item-code { font-size: 11px; color: var(--muted); font-family: monospace; }
+    .item-name { font-size: 14px; font-weight: 600; margin: 3px 0; line-height: 1.3; }
+    .item-cat { font-size: 11px; color: #60a5fa; }
+    .item-right { text-align: right; min-width: 95px; }
+    .item-price { font-size: 15px; font-weight: 800; color: #4ade80; margin-bottom: 6px; }
+    .add-btn {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    .vin-form input, .vin-form textarea {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .submit-btn {
+      width: 100%;
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cart-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      background: #2c323f;
+      color: #fff;
+      border: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="brand-wrap">
+      <div class="logo-box">
+        <img src="logo.png" alt="APSNY" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=\'font-weight:800;font-size:14px;color:#fff\'>AM</span>';" />
+      </div>
+      <div class="brand">
+        <h1>APSNY MOTORS</h1>
+        <p>Автозапчасти и масла • Абхазия</p>
+      </div>
+    </div>
+    <div class="badge-abh">В наличии</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('catalog', this)">🛢 Масла и прайс</div>
+    <div class="tab" onclick="switchTab('vin', this)">🚙 Подбор по VIN</div>
+    <div class="tab" onclick="switchTab('cart', this)">🛒 Корзина (<span id="cartCount">0</span>)</div>
+  </div>
+
+  <div id="tab-catalog" class="section active">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Поиск по бренду, вязкости (5W-40) или артикулу..." oninput="renderCatalog()" />
+    </div>
+    <div class="cats" id="catBar">
+      <button class="cat-btn active" onclick="setCat('all', this)">Все позиции</button>
+      <button class="cat-btn" onclick="setCat('motor', this)">Моторные масла</button>
+      <button class="cat-btn" onclick="setCat('trans', this)">Трансмиссия / АКПП</button>
+      <button class="cat-btn" onclick="setCat('anti', this)">Антифриз / Тосол</button>
+      <button class="cat-btn" onclick="setCat('filters', this)">Фильтры</button>
+      <button class="cat-btn" onclick="setCat('brake', this)">Тормозные жидкости</button>
+      <button class="cat-btn" onclick="setCat('chem', this)">Смазки и химия</button>
+    </div>
+    <div class="count-info" id="countInfo"></div>
+    <div id="catalogList"></div>
+  </div>
+
+  <div id="tab-vin" class="section">
+    <div class="vin-form">
+      <input type="text" id="vinCar" placeholder="Марка, модель, год (например: Toyota Camry 2015)" />
+      <input type="text" id="vinCode" placeholder="VIN или номер кузова (Frame)" />
+      <textarea id="vinParts" rows="4" placeholder="Какие запчасти нужны? (фильтр масляный, колодки и т.д.)"></textarea>
+      <input type="text" id="vinPhone" placeholder="Ваш телефон или @username для связи" />
+      <button class="submit-btn" onclick="sendVinOrder()">Отправить запрос менеджеру</button>
+    </div>
+  </div>
+
+  <div id="tab-cart" class="section">
+    <div id="cartList"></div>
+    <div id="cartTotal" style="font-size:17px;font-weight:800;margin:12px 0;text-align:right;"></div>
+    <input type="text" id="orderPhone" placeholder="Ваш телефон или адрес доставки в Абхазии" style="width:100%;background:var(--card);border:1px solid var(--border);color:#fff;padding:12px;border-radius:10px;margin-bottom:10px;" />
+    <button class="submit-btn" onclick="checkoutCart()">Оформить заказ</button>
+  </div>
+
 <script src="data.js"></script>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -232,7 +459,7 @@ function setCat(cat, btn) {
 function renderCatalog() {
   const list = document.getElementById("catalogList");
   if (!ITEMS.length) {
-    list.innerHTML = '<div style="color:#ef4444;padding:14px;background:#1b1f27;border-radius:10px;">Файл data.js пока не загружен или содержит ошибку.</div>';
+    list.innerHTML = '<div style="color:#ef4444;padding:14px;background:#1b1f27;border-radius:10px;">Файл data.js пока не загружен или в конце массива RAW_ITEMS не закрыта скобка ];</div>';
     return;
   }
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
