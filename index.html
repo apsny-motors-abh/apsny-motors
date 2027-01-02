@@ -44,8 +44,11 @@
       justify-content: center;
       flex-shrink: 0;
       overflow: hidden;
+      cursor: zoom-in;
       box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+      transition: transform 0.18s ease;
     }
+    .logo-box:active { transform: scale(0.94); }
     .logo-box img {
       width: 100%;
       height: 100%;
@@ -315,6 +318,7 @@
       width: 100%;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      transition: transform 0.2s ease;
     }
     .img-modal-box img {
       width: 100%;
@@ -339,7 +343,7 @@
 
   <div class="header">
     <div class="brand-wrap">
-      <div class="logo-box">
+      <div class="logo-box" onclick="openLogoModal(this.querySelector('img'))">
         <img src="logo.png.jpeg" alt="APSNY" onerror="tryNextLogo(this)" />
       </div>
       <div class="brand">
@@ -416,6 +420,8 @@ function tryNextLogo(el) {
     el.src = LOGO_LIST[logoIdx++];
   } else {
     el.style.display = "none";
+    el.parentNode.style.cursor = "default";
+    el.parentNode.onclick = null;
     el.parentNode.innerHTML = '<span style="font-weight:800;font-size:14px;color:#fff">AM</span>';
   }
 }
@@ -531,8 +537,7 @@ function getNetPhoto(name) {
   return NET_PIC_BASE + "?q=" + encodeURIComponent(clean + " " + pack) + "&w=200&h=200&c=7&rs=1&p=0";
 }
 
-function openPhotoModal(src, title) {
-  if (!src) return;
+function ensurePhotoModal() {
   let modal = document.getElementById("photoModal");
   if (!modal) {
     modal = document.createElement("div");
@@ -542,10 +547,37 @@ function openPhotoModal(src, title) {
     modal.innerHTML = '<div class="img-modal-box"><img id="photoModalImg" src="" /><div class="img-modal-title" id="photoModalTitle"></div><div class="img-modal-hint">Нажмите в любое место, чтобы закрыть</div></div>';
     document.body.appendChild(modal);
   }
-  const hiResSrc = src.replace("&w=200&h=200", "&w=600&h=600");
-  document.getElementById("photoModalImg").src = hiResSrc;
-  document.getElementById("photoModalTitle").textContent = title;
+  return modal;
+}
+
+function openPhotoModal(src, title) {
+  if (!src) return;
+  const modal = ensurePhotoModal();
+  const box = modal.querySelector(".img-modal-box");
+  const modalImg = document.getElementById("photoModalImg");
+  const modalTitle = document.getElementById("photoModalTitle");
+  box.style.background = "#ffffff";
+  modalTitle.style.color = "#111318";
+  modalImg.style.cssText = "width:100%;max-height:320px;object-fit:contain;";
+  modalImg.src = src.replace("&w=200&h=200", "&w=600&h=600");
+  modalTitle.textContent = title;
   modal.classList.add("open");
+}
+
+function openLogoModal(imgEl) {
+  if (!imgEl || !imgEl.src || imgEl.style.display === "none") return;
+  const modal = ensurePhotoModal();
+  const box = modal.querySelector(".img-modal-box");
+  const modalImg = document.getElementById("photoModalImg");
+  const modalTitle = document.getElementById("photoModalTitle");
+  box.style.background = "#17202a";
+  modalTitle.style.color = "#f3f4f6";
+  modalImg.style.cssText = "width:230px;height:230px;border-radius:50%;border:3px solid #ef4444;object-fit:cover;margin:0 auto;display:block;";
+  modalImg.src = imgEl.src;
+  modalTitle.textContent = "APSNY MOTORS • Автозапчасти и масла • Абхазия";
+  modal.classList.add("open");
+  const tg = getTg();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
 }
 
 function getOilImage(name, cat) {
